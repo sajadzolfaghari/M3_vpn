@@ -8,3 +8,6 @@ Acceptance: rotation, process recreation, RTL, TalkBack, offline, empty list, pe
 
 ## Selection profiles
 Server list exposes Gemini (default), Developer and Speed. Persist user selection locally. Gemini prioritizes Web/App, API and AI Studio; Developer prioritizes API and AI Studio; Speed prioritizes measured network quality. Show per-service status: reachable, failed, unknown, not checked; timestamp and evidence level. Recommended means relative to verified evidence, not guaranteed compatibility. No automatic connection or background probing. Persian labels: جمنای، توسعه‌دهنده، سرعت.
+
+## Extended design reference
+See [12-ui-design-system.md](12-ui-design-system.md) for semantic design tokens, reusable components, Android navigation, future tools and Windows principles. This is a design reference, not an implementation or feature commitment.
