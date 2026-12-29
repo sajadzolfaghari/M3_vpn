@@ -4,6 +4,7 @@ import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.compose.material3.Surface
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.getValue
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
@@ -21,7 +22,7 @@ class MainActivity : ComponentActivity() {
             )
             val state by vm.uiState.collectAsStateWithLifecycle()
             M3VpnTheme {
-                Surface {
+                Surface(color = MaterialTheme.colorScheme.background) {
                     HomeScreen(state)
                 }
             }
