@@ -70,7 +70,14 @@ fun M3VpnApp(observeConnectionState: ObserveConnectionStateUseCase) {
                     factory = HomeViewModel.factory(observeConnectionState)
                 )
                 val state by homeViewModel.uiState.collectAsStateWithLifecycle()
-                HomeScreen(state)
+                HomeScreen(
+                    state = state,
+                    onBrowseServers = {
+                        navController.navigate(AppDestination.SERVERS.route) {
+                            launchSingleTop = true
+                        }
+                    }
+                )
             }
             composable(AppDestination.SERVERS.route) {
                 PlaceholderSectionScreen(AppDestination.SERVERS)

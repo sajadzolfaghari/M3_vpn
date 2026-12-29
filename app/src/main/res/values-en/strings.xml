@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">M3 VPN</string>
+    <string name="foundation_message">M3 VPN — Android Foundation</string>
+    <string name="nav_home">Home</string>
+    <string name="nav_servers">Servers</string>
+    <string name="nav_subscription">Subscription</string>
+    <string name="nav_settings">Settings</string>
+    <string name="section_home_title">Home</string>
+    <string name="section_home_description">Your connection status and selected server will appear here.</string>
+    <string name="section_servers_title">Servers</string>
+    <string name="section_servers_description">Server list, search, and selection will be implemented in the servers screen stage.</string>
+    <string name="section_subscription_title">Subscription</string>
+    <string name="section_subscription_description">Adding and managing subscription links will be implemented in the subscription screen stage.</string>
+    <string name="section_settings_title">Settings</string>
+    <string name="section_settings_description">App preferences and settings will be implemented in the settings screen stage.</string>
+    <string name="home_brand_title">M3 VPN</string>
+    <string name="home_brand_subtitle">Secure, simple, intelligent connectivity</string>
+    <string name="home_connection_title">Connection status</string>
+    <string name="connection_idle">Ready to connect</string>
+    <string name="connection_preparing">Preparing</string>
+    <string name="connection_connecting">Connecting</string>
+    <string name="connection_connected">Connected</string>
+    <string name="connection_disconnecting">Disconnecting</string>
+    <string name="connection_error">Connection error</string>
+    <string name="home_connection_idle_description">Choose a server to get started.</string>
+    <string name="home_connection_in_progress_description">Your connection request is being processed.</string>
+    <string name="home_connection_connected_description">The VPN connection is active.</string>
+    <string name="home_connection_disconnecting_description">The VPN connection is being closed.</string>
+    <string name="home_connection_error_description">Connection failed. Detailed error handling will be added in a later stage.</string>
+    <string name="home_connect_button">Connect</string>
+    <string name="home_connect_unavailable_hint">Real VPN connection will be enabled after the VPN engine is implemented.</string>
+    <string name="home_selected_server_title">Selected server</string>
+    <string name="home_no_server_selected">No server selected yet</string>
+    <string name="home_server_selection_description">Open the Servers section to browse and select an available server.</string>
+    <string name="home_browse_servers">Browse servers</string>
+</resources>
