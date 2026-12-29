@@ -74,4 +74,22 @@
     <string name="subscription_delete_message">اشتراک «%1$s» حذف شود؟</string>
     <string name="action_save">ذخیره</string>
     <string name="action_cancel">انصراف</string>
+
+    <string name="settings_description">ترجیحات و اطلاعات برنامه را مدیریت کن.</string>
+    <string name="settings_profile_section">پروفایل پیش‌فرض</string>
+    <string name="settings_profile_section_description">پروفایلی را انتخاب کن که بعداً برای رتبه‌بندی و پیشنهاد سرورها استفاده می‌شود.</string>
+    <string name="settings_profile_gemini">Gemini</string>
+    <string name="settings_profile_gemini_description">اولویت برای سرویس‌ها و ابزارهای Gemini</string>
+    <string name="settings_profile_developer">Developer</string>
+    <string name="settings_profile_developer_description">اولویت برای APIها و ابزارهای توسعه‌دهندگان</string>
+    <string name="settings_profile_speed">Speed</string>
+    <string name="settings_profile_speed_description">اولویت برای سرعت و پایداری اندازه‌گیری‌شده</string>
+    <string name="settings_data_section">داده‌ها و حریم خصوصی</string>
+    <string name="settings_confirm_clear_title">تأیید پیش از پاک‌سازی</string>
+    <string name="settings_confirm_clear_description">پیش از پاک‌کردن داده‌های محلی، تأیید گرفته شود.</string>
+    <string name="settings_data_notice">ذخیره دائمی این ترجیحات و عملیات مدیریت داده در مراحل ذخیره‌سازی اضافه می‌شود.</string>
+    <string name="settings_about_section">درباره برنامه</string>
+    <string name="settings_app_name">نام برنامه</string>
+    <string name="settings_version">نسخه</string>
+    <string name="settings_about_description">نسخه اولیه اندروید M3 VPN</string>
 </resources>
