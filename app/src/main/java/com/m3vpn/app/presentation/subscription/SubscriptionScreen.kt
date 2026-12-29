@@ -33,7 +33,7 @@ private data class SubscriptionItem(
     val id: String,
     val url: String,
     val host: String,
-    val refreshMessage: String? = null
+    val refreshNotice: Boolean = false
 )
 
 @Composable
@@ -116,7 +116,7 @@ fun SubscriptionScreen() {
                                 style = MaterialTheme.typography.labelMedium,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant
                             )
-                            item.refreshMessage?.let { message ->
+                            if (item.refreshNotice) {
                                 Text(
                                     text = stringResource(R.string.subscription_refresh_not_ready),
                                     style = MaterialTheme.typography.bodySmall,
@@ -130,7 +130,7 @@ fun SubscriptionScreen() {
                                 TextButton(onClick = {
                                     val index = subscriptions.indexOfFirst { it.id == item.id }
                                     if (index >= 0) {
-                                        subscriptions[index] = item.copy(refreshMessage = "not_ready")
+                                        subscriptions[index] = item.copy(refreshNotice = true)
                                     }
                                 }) {
                                     Text(stringResource(R.string.subscription_refresh))
