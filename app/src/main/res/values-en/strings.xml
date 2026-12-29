@@ -34,4 +34,24 @@
     <string name="home_no_server_selected">No server selected yet</string>
     <string name="home_server_selection_description">Open the Servers section to browse and select an available server.</string>
     <string name="home_browse_servers">Browse servers</string>
+
+    <string name="servers_add">Add server</string>
+    <string name="servers_search">Search by name or protocol</string>
+    <string name="servers_favorites_filter">Favorites only</string>
+    <string name="servers_empty_title">No servers added yet</string>
+    <string name="servers_empty_description">You can manually add your first server.</string>
+    <string name="servers_add_first">Add your first server</string>
+    <string name="servers_no_favorites">No favorite servers yet.</string>
+    <string name="servers_no_search_results">No servers match your search.</string>
+    <string name="servers_count">Servers: %1$d</string>
+    <string name="servers_add_title">New server</string>
+    <string name="servers_edit_title">Edit server</string>
+    <string name="servers_name">Server name</string>
+    <string name="servers_protocol">Protocol</string>
+    <string name="servers_edit">Edit</string>
+    <string name="servers_delete">Delete</string>
+    <string name="servers_delete_title">Delete server</string>
+    <string name="servers_delete_message">Are you sure you want to delete “%1$s”?</string>
+    <string name="action_save">Save</string>
+    <string name="action_cancel">Cancel</string>
 </resources>
