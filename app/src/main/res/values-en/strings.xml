@@ -55,6 +55,23 @@
     <string name="servers_delete">Delete</string>
     <string name="servers_delete_title">Delete server</string>
     <string name="servers_delete_message">Are you sure you want to delete “%1$s”?</string>
+    <string name="subscription_add">Add subscription</string>
+    <string name="subscription_description">Manage HTTPS subscription links. Network fetching and synchronization will be added in a later stage.</string>
+    <string name="subscription_empty_title">No subscriptions yet</string>
+    <string name="subscription_empty_description">Add an HTTPS subscription URL to get started.</string>
+    <string name="subscription_add_first">Add your first subscription</string>
+    <string name="subscription_count">Subscriptions: %1$d</string>
+    <string name="subscription_add_title">Add subscription link</string>
+    <string name="subscription_url_label">Subscription URL</string>
+    <string name="subscription_url_hint">https://example.com/...</string>
+    <string name="subscription_invalid_url">Enter a valid HTTPS URL.</string>
+    <string name="subscription_duplicate_url">This link has already been added.</string>
+    <string name="subscription_url_hidden">The full URL is hidden to protect sensitive information.</string>
+    <string name="subscription_not_refreshed">Not fetched yet</string>
+    <string name="subscription_refresh">Refresh</string>
+    <string name="subscription_refresh_not_ready">Online subscription fetching will be enabled in stage 13.</string>
+    <string name="subscription_delete_title">Delete subscription</string>
+    <string name="subscription_delete_message">Delete the “%1$s” subscription?</string>
     <string name="action_save">Save</string>
     <string name="action_cancel">Cancel</string>
 </resources>
