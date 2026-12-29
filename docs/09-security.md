@@ -1,9 +1,9 @@
-# Security and privacy
+# امنیت و حریم خصوصی
 
-No telemetry, accounts, ads or backend. User-controlled subscription URLs and optional speed endpoint only. Network security config denies cleartext by default; HTTPS for subscription/speed. Protocol-specific encrypted transport depends on user config; clearly warn or reject insecure combinations according to engine policy, never silently change.
+بدون Telemetry، حساب، تبلیغات یا بک‌اند. فقط URL اشتراک و endpoint سرعت اختیاری تحت کنترل کاربر. پیکربندی امنیت شبکه به‌طور پیش‌فرض Cleartext را رد کند؛ HTTPS برای اشتراک/سرعت. انتقال رمز‌شده پروتکل به پیکربندی کاربر وابسته است؛ ترکیب ناامن طبق سیاست موتور هشدار داده یا رد شود، هرگز بی‌صدا تغییر نکند.
 
-Secrets encrypted at rest; Android Keystore non-exportable key. AES-GCM random nonce per encryption; HMAC identity key separate. Never log URLs, UUIDs, passwords, config or raw exception. Disable backup until encrypted restore design verified. Screenshot protection optional, not default. Debug logs sanitized.
+اسرار در حالت سکون رمز شوند؛ کلید غیرقابل‌استخراج Android Keystore. Nonce تصادفی AES-GCM برای هر رمزنگاری؛ کلید HMAC هویت جدا باشد. URL، UUID، رمز، پیکربندی و استثنای خام لاگ نشوند. Backup تا تأیید بازیابی غیرفعال؛ محافظت Screenshot اختیاری و پیش‌فرض خاموش. لاگ Debug پالایش شود.
 
-Subscription fetch: HTTPS, bounded response, timeout, redirect cap, no cross-origin credentials, DNS/IP private range rejection including IPv4/IPv6, recheck every hop and actual socket address; test proxy/DNS rebinding. Speed endpoint requires explicit consent. No WebView for untrusted subscription content.
+دریافت اشتراک: HTTPS، پاسخ محدود، Timeout، سقف Redirect، عدم انتقال credential بین مبدأها، رد بازه خصوصی IPv4/IPv6 و بررسی هر گام و آدرس واقعی سوکت؛ تست Proxy/DNS rebinding. endpoint سرعت رضایت صریح می‌خواهد. WebView برای محتوای اشتراک غیرقابل اعتماد استفاده نشود.
 
-Threat boundaries: rooted device, malicious provider, malicious subscription, network interception, key invalidation. Do not promise anonymity, no-log guarantees beyond app behavior, kill switch, or leak protection until tested. Security tests: log scan, plaintext scan, private address tests, malformed parser fuzz, backup/restore and key invalidation.
+مرز تهدید: دستگاه Root، ارائه‌دهنده مخرب، اشتراک مخرب، شنود شبکه و بی‌اعتباری کلید. ناشناس‌بودن، تضمین بدون لاگ فراتر از رفتار برنامه، Kill switch یا حفاظت از نشت بدون تست ادعا نشوند. تست امنیت: اسکن لاگ و متن خام، آدرس خصوصی، Fuzz ورودی خراب، Backup/Restore و بی‌اعتباری کلید.

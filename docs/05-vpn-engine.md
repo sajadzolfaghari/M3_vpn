@@ -1,15 +1,16 @@
-# VPN engine and lifecycle contract
+# قرارداد موتور VPN و چرخه حیات
 
-Candidate: sing-box/libbox. Decision is provisional until exact upstream version, license obligations, Android integration API, ABI support and protocol/transport matrix are reviewed and recorded. Do not copy unofficial binaries or claim support from marketing lists. Pin source/version and verify integrity. If license or API is incompatible, document blocker and choose another maintained engine.
+نامزد: sing-box/libbox. انتخاب موقت است تا نسخه دقیق بالادست، مجوز، API اندروید، ABI و جدول پروتکل/انتقال بررسی و ثبت شود. باینری غیررسمی کپی نشود و از فهرست تبلیغاتی ادعای پشتیبانی نشود. منبع/نسخه تثبیت و یکپارچگی بررسی شود. در ناسازگاری مجوز یا API، مانع ثبت و موتور نگهداری‌شده دیگری انتخاب شود.
 
 ## Adapter
-VpnEngine.prepare(config), start(sessionId, fd), stop(sessionId), close(). Events: Starting, Ready, Stopped, Failed(code). Adapter owns engine-specific JSON and redacts all logs. Config validator rejects unsupported protocol/transport/TLS combinations before service start.
+`VpnEngine.prepare(config), start(sessionId, fd), stop(sessionId), close()`.
+رویدادها: Starting، Ready، Stopped، Failed(code). Adapter مالک JSON اختصاصی موتور و پالایش لاگ است. Validator پیش از شروع Service ترکیب‌های پشتیبانی‌نشده پروتکل/انتقال/TLS را رد کند.
 
-## Android lifecycle
-Use VpnService.prepare and ActivityResult API. Start service only after permission; foreground notification and service type/permissions per target SDK. VpnService.Builder configures addresses, routes, DNS, MTU and allowed/disallowed apps only after design review. Protect engine outbound sockets to avoid routing loops. Establish TUN, pass file descriptor per verified engine API, close on stop/failure/revoke. Handle onRevoke, process death, cancellation, notification stop and network changes. No reconnect loop in MVP.
+## چرخه حیات اندروید
+از VpnService.prepare و ActivityResult استفاده شود. Service فقط پس از مجوز شروع شود؛ اعلان Foreground و نوع Service/مجوز متناسب با target SDK رعایت شود. VpnService.Builder پس از بازبینی طراحی، آدرس، مسیر، DNS، MTU و برنامه‌های مجاز/غیرمجاز را تنظیم کند. سوکت خروجی موتور محافظت شود تا حلقه مسیریابی رخ ندهد. TUN ایجاد، FD طبق API تأییدشده منتقل و هنگام توقف/شکست/لغو بسته شود. onRevoke، مرگ فرایند، لغو، توقف از اعلان و تغییر شبکه مدیریت شوند. حلقه اتصال مجدد در MVP وجود ندارد.
 
-## Verification
-Unit-test state reducer and fake engine; integration test actual adapter with pinned engine. Device: connect/disconnect, revoke, repeated start, process kill, no traffic leak and DNS behavior. Validate actual outbound IP through user-approved endpoint; never claim connection from UI state alone. No kill switch claim unless independently tested.
+## تأیید
+Reducer و موتور Fake تست واحد شوند؛ Adapter واقعی با موتور تثبیت‌شده تست یکپارچه شود. دستگاه: اتصال/قطع، لغو مجوز، شروع مکرر، قتل فرایند، نبود نشت ترافیک و رفتار DNS. IP خروجی واقعی از endpoint مورد تأیید کاربر بررسی شود؛ وضعیت UI به‌تنهایی اثبات اتصال نیست. Kill switch بدون تست مستقل ادعا نشود.
 
-## Service-aware verification
-Run optional, user-initiated service reachability checks through the active VPN only, using separately configured approved HTTPS endpoints for Gemini Web/App, API and AI Studio. No API key, account cookie or personal prompt in probes. Record reachability separately from authenticated/model success; DNS/TLS/timeout/HTTP errors remain distinct. Do not infer native app compatibility solely from a browser probe. If no approved endpoint or active tunnel exists, mark unknown, not failed. Do not bypass provider regional or access restrictions.
+## تأیید سرویس‌محور
+بررسی اختیاری و آغازشده توسط کاربر فقط از تونل فعال و با HTTPS endpoint تأییدشده جداگانه برای Gemini Web/App، API و AI Studio. کلید API، کوکی حساب و Prompt شخصی ارسال نشود. دسترسی شبکه از موفقیت احراز هویت/مدل جدا ثبت شود؛ خطاهای DNS/TLS/Timeout/HTTP تفکیک شوند. Probe وب اثبات سازگاری برنامه بومی نیست. بدون endpoint تأییدشده یا تونل فعال، وضعیت نامعلوم است، نه شکست. محدودیت منطقه‌ای یا دسترسی ارائه‌دهنده دور زده نشود.

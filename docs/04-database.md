@@ -1,16 +1,17 @@
-# Local persistence contract
+# قرارداد ذخیره‌سازی محلی
 
-Room is proposed for structured data; DataStore for selectedServerId and UI preferences. Raw configs and subscription URLs encrypted with Android Keystore-backed AES-GCM; store nonce alongside ciphertext. No backup of encrypted database or secrets until restore behavior is tested; disable backup for MVP.
+Room برای داده ساخت‌یافته و DataStore برای selectedServerId و ترجیحات UI پیشنهاد شده‌اند. پیکربندی خام و URL اشتراک با AES-GCM و کلید Android Keystore رمز شود؛ nonce کنار ciphertext ذخیره شود. تا زمان تست بازیابی، پشتیبان‌گیری از داده رمز‌شده و اسرار غیرفعال باشد؛ برای MVP backup غیرفعال شود.
 
-## Entities
-Server(id UUID, displayName, protocol, host, port, encryptedConfig, fingerprint, favorite, createdAt, updatedAt).
-Subscription(id UUID, displayName, encryptedUrl, lastSuccessAt, lastErrorCode, createdAt, updatedAt).
-ServerSubscription(serverId, subscriptionId) composite key; many-to-many supports manual and multiple subscriptions.
-Measurement(serverId, kind, value, measuredAt, status) optional bounded history; MVP may keep latest only.
-Fingerprint is keyed HMAC over canonical connection-affecting fields; never expose or log. Key rotation/migration deferred but invalidation must surface recoverable error; do not overwrite existing data silently.
+## موجودیت‌ها
+- Server(id UUID, displayName, protocol, host, port, encryptedConfig, fingerprint, favorite, createdAt, updatedAt).
+- Subscription(id UUID, displayName, encryptedUrl, lastSuccessAt, lastErrorCode, createdAt, updatedAt).
+- ServerSubscription(serverId, subscriptionId): کلید مرکب و رابطه چندبه‌چند برای اشتراک‌های متعدد.
+- Measurement(serverId, kind, value, measuredAt, status): تاریخچه محدود اختیاری؛ MVP می‌تواند فقط آخرین نتیجه را نگه دارد.
 
-## Operations
-Import parse and validate outside transaction; transaction upsert server, preserve favorite, reconcile membership only after successful complete parse. Delete orphan only if no manual ownership and no remaining subscription; manual ownership must be modeled explicitly (isManual). Remove selected ID if server deleted. Keep previous data on network or parse failure. Define explicit behavior for valid empty subscription: confirmation before removing membership.
+اثر انگشت HMAC کلیددار روی فیلدهای مؤثر اتصال است؛ نمایش یا لاگ نشود. چرخش کلید و مهاجرت به آینده موکول است، ولی بی‌اعتباری کلید باید خطای قابل بازیابی ایجاد کند؛ داده قبلی بی‌صدا بازنویسی نشود.
 
-## Tests
-CRUD, restart, selection deletion, shared membership, favorites, rollback, key invalidation and no plaintext in logs. Migration schema export enabled before release; destructive migration forbidden.
+## عملیات
+ورود ابتدا خارج از تراکنش تجزیه و اعتبارسنجی شود؛ سپس در تراکنش Upsert سرور، حفظ علاقه‌مندی و تطبیق عضویت فقط پس از تجزیه کامل موفق انجام شود. حذف یتیم فقط بدون مالکیت دستی و اشتراک باقی‌مانده؛ مالکیت دستی باید صریح مدل شود (isManual). در حذف سرور، انتخاب پاک شود. در شکست شبکه یا Parser داده قبلی حفظ شود. اشتراک معتبر خالی پیش از حذف عضویت نیاز به تأیید دارد.
+
+## تست
+CRUD، راه‌اندازی مجدد، حذف انتخاب، عضویت مشترک، علاقه‌مندی، Rollback، بی‌اعتباری کلید و نبود متن خام در لاگ. پیش از انتشار، خروجی Schema مهاجرت فعال شود؛ مهاجرت مخرب ممنوع است.

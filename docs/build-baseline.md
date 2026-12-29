@@ -1,11 +1,13 @@
-# Build baseline
+# خط پایه بیلد
 
-Proposed starter: Android minSdk 26, compile/target 35, JDK 17, AGP 8.7.3, Kotlin 2.0.21, Gradle 8.9. Pin and verify dependencies before release; API 35 meets AGP 8.6+ minimum. See https://developer.android.com/build/releases/about-agp.
+خط پایه فعلی: minSdk 26، compile/target 35، JDK 17، AGP 8.7.3، Kotlin 2.0.21 و Gradle 8.9. وابستگی‌ها پیش از انتشار تثبیت و تأیید شوند. مرجع AGP: https://developer.android.com/build/releases/about-agp
 
-## Required validation
-- Commit Gradle wrapper scripts, properties and official wrapper JAR; pin distribution SHA-256 from Gradle.
-- Run ./gradlew --version, ./gradlew testDebugUnitTest and ./gradlew assembleDebug on a clean environment with Android SDK 35.
-- Add CI on this branch with JDK 17 and Android SDK; do not claim APK until successful build and artifact verification.
-- Never store subscription credentials in source or logs. Test VPN lifecycle on real Android 8+ devices separately.
+## وضعیت واقعی
+Wrapper، برنامه اولیه و بیلد Debug وجود دارند. کاربر در ویندوز بیلد پاک موفق را در 2026-12-29 گزارش کرد. این سند قبلاً طراحی اولیه بود؛ نتیجه واقعی در [03-build.md](03-build.md) ثبت شده است. CI، تست واحد و دستگاه هنوز به‌عنوان موفقیت تأیید نشده‌اند.
 
-Status: documentation only; wrapper, app and build remain unverified. Keep main unchanged.
+## اعتبارسنجی لازم
+- Wrapper رسمی و SHA-256 توزیع در مخزن موجودند؛ اعتبارسنجی خودکار CI بررسی شود.
+- اجرای `./gradlew --version`، `./gradlew testDebugUnitTest` و `./gradlew assembleDebug` در محیط پاک با SDK 35.
+- CI با JDK 17 و SDK؛ نتیجه و Artifact پیش از ادعا بررسی شوند.
+- اسرار اشتراک در سورس/لاگ نباشند؛ چرخه VPN جداگانه روی دستگاه واقعی تست شود.
+- تغییر فقط در شاخه نسخه1.0؛ main خارج از این کار است.

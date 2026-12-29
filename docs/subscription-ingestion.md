@@ -1,24 +1,24 @@
-# Subscription ingestion MVP
+# خط لوله ورود اشتراک در MVP
 
-Status: design only; no executable parser or Android build yet.
+وضعیت: طراحی Parser و دریافت اشتراک؛ پیاده‌سازی و تست شبکه/دستگاه انجام نشده‌اند. بیلد پایه اندروید جداگانه در مرحله ۰۱ گزارش شده است.
 
-## Pipeline
-1. User supplies HTTPS URL explicitly; no background fetching by default.
-2. Fetch with timeouts, response size cap (2 MiB), no credential logging, and redirect limit. Reject local/private destinations after DNS resolution and on every redirect to reduce SSRF risk. Avoid sending credentials across origins.
-3. Accept UTF-8 plaintext lines or strict Base64-encoded subscription payload; reject malformed input and cap decoded size.
-4. Parse each supported scheme independently: vless, vmess, trojan, ss. VMess may use Base64 JSON; Shadowsocks has legacy and SIP002 variants. Unsupported or malformed lines are counted, not logged with secrets.
-5. Normalize host (IDN ASCII/lowercase), validate port 1..65535, validate required protocol fields. Preserve transport/TLS parameters; do not silently downgrade encryption.
-6. Deduplicate using a canonical representation of all connection-affecting fields including credentials and transport security, excluding display label. Use keyed hashing for local identity; never expose credential-bearing fingerprints in logs. Keep first display label deterministically.
-7. Refresh transaction: parse first, then reconcile subscription-owned entries. Preserve manual entries and user favorites when canonical identity matches. Failed fetch must not erase prior entries.
+## خط لوله
+1. کاربر URL HTTPS را صریح وارد می‌کند؛ دریافت پس‌زمینه پیش‌فرض خاموش.
+2. دریافت با Timeout، سقف پاسخ 2 MiB، بدون لاگ credential و سقف Redirect. مقصد خصوصی/محلی پس از DNS و در هر Redirect برای کاهش SSRF رد شود. credential بین مبدأها ارسال نشود.
+3. خطوط متن UTF-8 یا محتوای Base64 سخت‌گیرانه پذیرفته شود؛ ورودی خراب رد و اندازه رمزگشایی محدود شود.
+4. هر طرح مستقل: vless، vmess، trojan، ss. VMess ممکن است JSON Base64 باشد؛ Shadowsocks نسخه قدیمی و SIP002 دارد. خط ناشناخته/خراب شمارش شود، اسرار لاگ نشوند.
+5. Host به IDN ASCII/حروف کوچک نرمال، پورت 1..65535 و فیلد لازم اعتبارسنجی شود. پارامتر TLS/انتقال حفظ؛ رمزنگاری بی‌صدا تنزل نیابد.
+6. Canonical همه فیلدهای مؤثر اتصال، از جمله credential و امنیت انتقال، به‌جز برچسب. هویت محلی با Hash کلیددار؛ اثرانگشت حاوی credential در لاگ نباشد. برچسب اول قطعی حفظ شود.
+7. تراکنش تازه‌سازی: ابتدا Parse، سپس تطبیق ورودی اشتراک. ورودی دستی و علاقه‌مندی در هویت مشترک حفظ شود. شکست دریافت داده قبلی را حذف نکند.
 
-## Acceptance cases
-- duplicate URI with different fragment yields one entry
-- same host/port with different credential remains distinct
-- same credential with different TLS/transport remains distinct
-- malformed Base64 and invalid port rejected
-- refresh failure preserves previous data
-- private-address redirect rejected
-- secret-free error messages
+## پذیرش
+- URI تکراری با Fragment متفاوت یک ورودی.
+- Host/port یکسان با credential متفاوت جدا بماند.
+- credential یکسان با TLS/انتقال متفاوت جدا بماند.
+- Base64 خراب و پورت نامعتبر رد شوند.
+- شکست تازه‌سازی داده قبلی را حفظ کند.
+- Redirect به آدرس خصوصی رد شود.
+- پیام خطا بدون اسرار باشد.
 
-## Implementation order
-Build Android module and wrapper first; add pure Kotlin parser tests, then repository integration. No network or device test has been performed for this document.
+## ترتیب
+بیلد پایه و Wrapper مرحله ۰۱ انجام شده‌اند؛ سپس تست Parser خالص Kotlin و یکپارچگی Repository. هنوز تست Parser، شبکه یا دستگاه انجام نشده است.

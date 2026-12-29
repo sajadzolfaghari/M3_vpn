@@ -1,28 +1,29 @@
-# Architecture contract
+# قرارداد معماری
 
-Single Android app module for MVP, Kotlin, Compose, MVVM, Room, DataStore, Coroutines/Flow. No DI framework required initially; use explicit application graph. Pin versions in version catalog after compatibility validation.
+یک ماژول برنامه اندروید برای MVP، با Kotlin، Compose، MVVM، Room، DataStore و Coroutines/Flow. در ابتدا چارچوب DI لازم نیست؛ گراف وابستگی صریح برنامه استفاده شود. نسخه‌ها پس از بررسی سازگاری در Version Catalog تثبیت شوند.
 
-## Layers
-app/src/main/java/<namespace>/
-- data/local: Room entities, DAO, database
-- data/repository: implementations, mappers
-- data/security: Keystore encryption and keyed fingerprint
-- domain/model: Server, Subscription, ConnectionState, Measurement
-- domain/repository: interfaces
-- domain/usecase: CRUD, import, refresh, connect, disconnect, probe, rank
-- parser: pure Kotlin protocol parsers and normalization
-- engine: VpnEngine interface and adapter
-- service: VpnService lifecycle, notification, state ownership
-- presentation/home, servers, subscription, settings: ViewModel + Compose
-- di: application graph
+## لایه‌ها
+مسیر پایه: `app/src/main/java/<namespace>/`
 
-Dependencies point inward. UI never receives raw credentials. Repository owns transactions. Engine adapter is the only layer allowed to translate normalized config to engine JSON.
+- `data/local`: Entity، DAO و پایگاه داده Room
+- `data/repository`: پیاده‌سازی‌ها و Mapperها
+- `data/security`: رمزنگاری Keystore و اثرانگشت کلیددار
+- `domain/model`: Server، Subscription، ConnectionState، Measurement
+- `domain/repository`: رابط‌ها
+- `domain/usecase`: CRUD، ورود، تازه‌سازی، اتصال، قطع اتصال، Probe و رتبه‌بندی
+- `parser`: Parserهای خالص Kotlin و نرمال‌سازی
+- `engine`: رابط VpnEngine و Adapter
+- `service`: چرخه حیات VpnService، اعلان و مالکیت وضعیت
+- `presentation/home, servers, subscription, settings`: ViewModel و Compose
+- `di`: گراف برنامه
 
-## State
-ConnectionState = Idle, Preparing, Connecting(serverId), Connected(serverId, since), Disconnecting, Error(code). Single active session; mutex/serialized command queue; stale callback ignored by session token. Persist selection, not a claim of connected state. Service is source of truth while alive.
+وابستگی‌ها به سمت داخل باشند. UI اطلاعات خام محرمانه دریافت نکند. Repository مالک تراکنش‌هاست. فقط Adapter موتور مجاز است پیکربندی نرمال را به JSON موتور تبدیل کند.
 
-## Errors
-Stable codes: InvalidInput, UnsupportedFeature, NetworkUnavailable, Timeout, PermissionDenied, EngineUnavailable, EngineFailure, StorageFailure, KeyInvalidated, Cancelled. Persian user text mapped in UI; no raw exception or secret-bearing URI.
+## وضعیت
+ConnectionState شامل Idle، Preparing، Connecting(serverId)، Connected(serverId, since)، Disconnecting و Error(code) است. فقط یک نشست فعال؛ Mutex یا صف دستورات سریالی؛ Callback قدیمی با Session Token نادیده گرفته شود. انتخاب سرور ذخیره شود، نه ادعای اتصال. هنگام زنده بودن Service، آن منبع اصلی وضعیت است.
 
-## Testing
-Pure unit tests for parser, ranking, reducer; repository tests for transactions; instrumentation for Room and service lifecycle; device tests for tunnel. Fakes must not be presented as real VPN tests.
+## خطاها
+کدهای پایدار: InvalidInput، UnsupportedFeature، NetworkUnavailable، Timeout، PermissionDenied، EngineUnavailable، EngineFailure، StorageFailure، KeyInvalidated، Cancelled. متن فارسی در UI نگاشت شود؛ استثنای خام یا URI حاوی رمز نمایش داده نشود.
+
+## تست
+تست واحد خالص برای Parser، رتبه‌بندی و Reducer؛ تست Repository برای تراکنش؛ Instrumentation برای Room و چرخه حیات Service؛ تست دستگاه برای تونل. Fake جای تست واقعی VPN نیست.

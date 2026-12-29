@@ -1,14 +1,14 @@
-# Release checklist
+# چک‌لیست انتشار
 
-Branch نسخه1.0 only. No main mutation. Freeze scope at deadline; unresolved blockers listed explicitly.
+فقط شاخه نسخه1.0؛ بدون تغییر main. در مهلت، محدوده ثابت و موانع صریح ثبت شوند.
 
-1 Verify branch head and commit.
-2 Clean CI build with pinned wrapper and SDK.
-3 Inspect APK package, version, minSdk/targetSdk and SHA-256.
-4 Install debug APK on real device; record OS, device, permission, CRUD, import, engine connection and disconnect results.
-5 Scan logs and APK for credentials; verify backup disabled.
-6 Publish artifact link only after successful build and checksum. Label debug, not production signed.
-7 Update README with features actually verified, limitations and known bugs.
-8 If build fails, publish logs and blockers; no placeholder APK.
+1. سر شاخه و Commit بررسی شوند.
+2. بیلد پاک CI با Wrapper و SDK تثبیت‌شده.
+3. بررسی Package، نسخه، minSdk/targetSdk و SHA-256 APK.
+4. نصب Debug APK روی دستگاه واقعی؛ ثبت OS، دستگاه، مجوز، CRUD، ورود، اتصال و قطع.
+5. اسکن لاگ/APK برای اسرار؛ بررسی غیرفعال بودن Backup.
+6. لینک Artifact فقط پس از بیلد و Checksum؛ با برچسب Debug، نه امضای تولید.
+7. README با قابلیت‌های واقعاً تأییدشده، محدودیت‌ها و باگ‌های شناخته‌شده به‌روز شود.
+8. در شکست بیلد، لاگ و موانع ثبت شوند؛ APK ساختگی ممنوع.
 
-Version proposal 1.0.0-debug; applicationId/namespace must be chosen once and documented before code. No signing key committed. Release signing and store distribution are post-MVP.
+نسخه پیشنهادی 1.0.0-debug. شناسه applicationId/namespace فعلی `com.m3vpn.app` است. کلید امضا Commit نشود. امضای Release و توزیع فروشگاهی بعد از MVP هستند.

@@ -1,11 +1,16 @@
-# Subscription parser contract
+# قرارداد Parser اشتراک
 
-Existing subscription-ingestion.md remains the pipeline source. This document adds implementation boundaries.
+فایل [subscription-ingestion.md](subscription-ingestion.md) مرجع خط لوله است. این سند مرزهای پیاده‌سازی را تکمیل می‌کند.
 
-Input: HTTPS subscription URL or pasted config. Max encoded and decoded payload 2 MiB, max 5000 lines, explicit timeout and cancellation. Accept plaintext URI lines or strict standard/url-safe Base64 after bounded decode; reject ambiguity. Never follow cross-origin credential forwarding. Validate DNS/private address on each redirect and actual connection target; implementation must account for DNS rebinding and proxy behavior.
+ورودی: URL اشتراک HTTPS یا پیکربندی Paste‌شده. حداکثر ورودی کدشده و رمزگشایی‌شده 2 MiB و 5000 خط؛ Timeout و لغو صریح. خطوط URI متن ساده یا Base64 استاندارد/URL-safe سخت‌گیرانه پس از رمزگشایی محدود پذیرفته شوند؛ ابهام رد شود. اطلاعات محرمانه بین مبدأها در Redirect منتقل نشود. DNS/آدرس خصوصی در هر Redirect و مقصد واقعی بررسی شود؛ DNS rebinding و Proxy لحاظ شوند.
 
-NormalizedConfig: protocol, host, port, credential (secret), transport, tls, extras. Preserve unknown parameters only if engine supports and semantics are unambiguous; otherwise return UnsupportedFeature. Never downgrade TLS. Canonicalization uses protocol + host + port + credential + transport + TLS + connection-affecting extras, excluding label. HMAC fingerprint; deterministic first label.
+NormalizedConfig شامل protocol، host، port، credential محرمانه، transport، tls و extras است. پارامتر ناشناخته فقط با پشتیبانی موتور و معنای بدون ابهام حفظ شود؛ در غیر این صورت UnsupportedFeature. TLS تنزل نیابد. Canonicalization شامل پروتکل، میزبان، پورت، credential، انتقال، TLS و extras مؤثر است و برچسب را حذف می‌کند. اثر انگشت HMAC؛ برچسب اول به‌صورت قطعی حفظ شود.
 
-VLESS: UUID, transport/security parameters. VMess: Base64 JSON, required fields and version validation. Trojan: password, TLS/SNI/transport. Shadowsocks: SIP002 and legacy URI; validate method and plugin support. Exact supported combinations come from engine matrix. Unknown or invalid lines counted separately; no raw values in errors.
+- VLESS: UUID و پارامترهای انتقال/امنیت.
+- VMess: JSON کدشده Base64، فیلدهای لازم و اعتبار نسخه.
+- Trojan: رمز، TLS/SNI/انتقال.
+- Shadowsocks: SIP002 و URI قدیمی؛ روش و Plugin اعتبارسنجی شوند.
 
-Tests: duplicate label, distinct credential, distinct TLS, IPv6/IDN, invalid port, malformed base64, unknown parameters, empty input, 2 MiB boundary, cancellation, redirect private address, failed refresh preserving data. Fixtures synthetic only; no real subscription secrets.
+ترکیب‌های دقیق از جدول موتور می‌آیند. خطوط نامعتبر و ناشناخته جدا شمارش شوند؛ مقدار خام در خطا نباشد.
+
+تست: برچسب تکراری، credential متفاوت، TLS متفاوت، IPv6/IDN، پورت نامعتبر، Base64 خراب، پارامتر ناشناخته، ورودی خالی، مرز 2 MiB، لغو، Redirect به آدرس خصوصی و حفظ داده پس از شکست تازه‌سازی. Fixtureها ساختگی و بدون اسرار واقعی باشند.

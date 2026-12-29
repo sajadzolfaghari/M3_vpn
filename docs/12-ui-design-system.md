@@ -1,52 +1,53 @@
-# M3 VPN design system and future UI roadmap
+# سیستم طراحی M3 VPN و نقشه رابط آینده
 
-Status: proposed design reference, not implemented UI or release commitment. Android MVP first; Windows and future features are deferred. Branch: نسخه1.0.
+وضعیت: مرجع طراحی پیشنهادی، نه رابط پیاده‌سازی‌شده یا تعهد انتشار. اندروید MVP اول؛ ویندوز و قابلیت‌های آینده به تعویق افتاده‌اند. شاخه: نسخه1.0.
 
-## 1. Product identity
-Premium, minimal, Persian-first RTL, AMOLED dark, accessible and fast. Gemini is the default server ranking profile; Developer and Speed are user-selectable. Do not equate profile selection with automatic connection. Never show fake connection, server measurements, or service compatibility.
+## 1. هویت محصول
+حرفه‌ای، مینیمال، فارسی‌اول RTL، AMOLED تیره، دسترس‌پذیر و سریع. Gemini پیش‌فرض رتبه‌بندی؛ Developer و Speed انتخابی. انتخاب پروفایل به معنی اتصال خودکار نیست. اتصال، اندازه‌گیری یا سازگاری جعلی نمایش داده نشود.
 
-## 2. Design tokens
-Use semantic tokens, not hardcoded screen colors:
-- Background #000000; surface #101114; elevated surface #191C20.
-- Primary emerald #00D68F; recommended gold #D4AF37.
-- Gemini blue #4285F4; Developer purple #8B5CF6; error #EF4444.
-- Foreground #F5F5F5; muted foreground #B8BDC5; outline #424750.
-- Verify contrast in rendered components; do not rely on color alone. Provide text/icons for all statuses. Avoid gold on black for small text unless contrast passes.
-- Spacing scale 4, 8, 12, 16, 24, 32 dp; touch targets >=48dp.
-- Suggested radii 8/12/16/24dp for controls/cards/panels/sheets; adjust after device review.
-- Typography: select a licensed Persian font with Latin fallback after verifying distribution rights and readability; use Material text roles, dynamic font scaling, no fixed text clipping.
-- Motion: subtle 150–250ms transitions, reduced-motion alternative, no continuous animation required for basic operation.
+## 2. توکن‌های طراحی
+توکن معنایی به‌جای رنگ ثابت در صفحه:
+- پس‌زمینه #000000؛ سطح #101114؛ سطح برجسته #191C20.
+- زمردی اصلی #00D68F؛ طلایی پیشنهادی #D4AF37.
+- آبی Gemini #4285F4؛ بنفش Developer #8B5CF6؛ خطا #EF4444.
+- متن #F5F5F5؛ متن کم‌رنگ #B8BDC5؛ حاشیه #424750.
+- کنتراست در اجزای واقعی بررسی شود؛ رنگ تنها نشانه نباشد. متن/آیکون برای وضعیت‌ها؛ طلایی کوچک روی مشکی فقط با کنتراست مناسب.
+- فاصله 4، 8، 12، 16، 24، 32 dp؛ هدف لمس حداقل 48dp.
+- شعاع پیشنهادی 8/12/16/24dp برای کنترل/کارت/پنل/Sheet؛ پس از بازبینی دستگاه تنظیم شود.
+- تایپوگرافی: فونت فارسی دارای مجوز با جایگزین لاتین پس از بررسی حق توزیع و خوانایی؛ نقش متن Material، مقیاس پویا و بدون برش ثابت.
+- حرکت: انتقال ظریف 150–250ms، جایگزین کم‌حرکت؛ انیمیشن پیوسته برای عملیات پایه لازم نیست.
 
-## 3. Shared components
-App scaffold, top bar, bottom navigation, primary button, connection button, status chip, server card, profile selector, subscription card, confirmation dialog, loading/empty/error states, masked credential field, snackbar and accessibility semantics. Define states and callbacks separately from visual components. Preview RTL, large text, narrow screens and long translations.
+## 3. اجزای مشترک
+Scaffold، نوار بالا، ناوبری پایین، دکمه اصلی، دکمه اتصال، Chip وضعیت، کارت سرور، انتخاب پروفایل، کارت اشتراک، دیالوگ تأیید، حالت بارگذاری/خالی/خطا، فیلد credential ماسک‌شده، Snackbar و Semantics دسترس‌پذیری. وضعیت و Callback از ظاهر جدا باشند. Preview در RTL، متن بزرگ، صفحه باریک و ترجمه بلند.
 
-## 4. Android navigation
-MVP tabs: Home, Servers, Subscription, Settings. Tools is a future destination, not a required MVP tab. Use stable routes and feature-owned screens. Persist profile selection locally; preserve navigation and state across recreation where appropriate. Deep links and Windows navigation are future decisions.
+## 4. ناوبری اندروید
+تب‌های MVP: Home، Servers، Subscription، Settings. Tools مقصد آینده است نه تب لازم MVP. Route پایدار و صفحه متعلق به Feature. انتخاب پروفایل محلی؛ ناوبری و وضعیت در بازسازی تا حد مناسب حفظ شود. Deep Link و ناوبری ویندوز تصمیم آینده‌اند.
 
-## 5. Home
-Header/logo, connection state and explicit connect/disconnect, selected server card, latency only if measured, profile selector with Gemini default, error/retry and permission states. Optional traffic/session information only if implemented and accurately measured. No decorative demo data in production. Provide offline, no server, unsupported config and VPN permission denied states.
+## 5. خانه
+هدر/لوگو، وضعیت اتصال و دکمه صریح، کارت سرور انتخاب‌شده، تأخیر فقط در صورت اندازه‌گیری، انتخاب پروفایل Gemini پیش‌فرض، خطا/تلاش مجدد و مجوز. اطلاعات ترافیک/نشست فقط در صورت پیاده‌سازی و اندازه‌گیری صحیح. داده نمایشی در تولید ممنوع. آفلاین، نبود سرور، پیکربندی پشتیبانی‌نشده و رد مجوز VPN پوشش داده شوند.
 
-## 6. Servers
-Search/filter, favorites, add/edit/delete, country/name, measured latency, evidence status and ranking. Profiles:
-- Gemini: Web/App, API, AI Studio evidence.
-- Developer: API and AI Studio prioritized.
-- Speed: measured stability/latency.
-Show reachable/failed/unknown/not checked and timestamp. Recommended is relative to verified evidence, not guaranteed compatibility. Manual selection remains possible. Delete active server requires disconnect.
+## 6. سرورها
+جست‌وجو/فیلتر، علاقه‌مندی، افزودن/ویرایش/حذف، کشور/نام، تأخیر، شواهد و رتبه.
+- Gemini: شواهد Web/App، API و AI Studio.
+- Developer: اولویت API و AI Studio.
+- Speed: پایداری/تأخیر اندازه‌گیری‌شده.
 
-## 7. Subscription
-URL entry, explicit refresh, source name, last update, counts and errors. Mask sensitive URL parts; do not log credentials. Future: multiple sources, QR and file import only after parser/security review.
+قابل دسترس/شکست/نامعلوم/بررسی‌نشده و زمان نمایش داده شوند. پیشنهادی نسبی است نه تضمین. انتخاب دستی مجاز؛ حذف فعال نیازمند قطع اتصال.
 
-## 8. Settings
-MVP: fixed dark theme, profile preferences, clear local data confirmation, app version. DNS controls only after engine validation. Future: language, light theme, split tunneling, advanced privacy controls and diagnostics. Do not expose unsupported toggles.
+## 7. اشتراک
+ورود URL، تازه‌سازی صریح، نام منبع، آخرین به‌روزرسانی، تعداد و خطا. بخش حساس URL ماسک و credential لاگ نشود. آینده: چند منبع، QR و ورود فایل فقط پس از بازبینی Parser/امنیت.
 
-## 9. Future Tools
-Potential modules: advanced speed test, AI compatibility evidence, DNS diagnostics, connection statistics. Each tool must define consent, endpoint, privacy and verification requirements before implementation. No automatic external probes. Future features are not MVP promises.
+## 8. تنظیمات
+MVP: تم تیره ثابت، ترجیح پروفایل، تأیید پاک‌سازی محلی و نسخه برنامه. DNS فقط پس از تأیید موتور. آینده: زبان، تم روشن، Split tunneling، حریم خصوصی پیشرفته و عیب‌یابی. گزینه پشتیبانی‌نشده نمایش داده نشود.
 
-## 10. Accessibility and localization
-Persian RTL and English LTR architecture; Android resource strings and bidi-safe dynamic values. TalkBack labels, 48dp targets, dynamic text, keyboard navigation where applicable, contrast verification and reduced motion. Do not encode semantic meaning in color only.
+## 9. ابزارهای آینده
+تست پیشرفته سرعت، شواهد سازگاری AI، عیب‌یابی DNS و آمار اتصال. هر ابزار باید رضایت، endpoint، حریم خصوصی و تأیید را پیش از پیاده‌سازی مشخص کند. Probe بیرونی خودکار ممنوع. این‌ها تعهد MVP نیستند.
 
-## 11. Windows design principles
-Deferred: adaptive desktop navigation rail/sidebar, resizable panels, keyboard shortcuts, mouse and focus states, shared semantic tokens where practical. Native desktop layout, not stretched mobile UI. Shared business rules must remain independent of UI toolkit.
+## 10. دسترس‌پذیری و محلی‌سازی
+معماری فارسی RTL و انگلیسی LTR؛ رشته منابع اندروید و مقادیر پویا با پشتیبانی Bidi. TalkBack، هدف 48dp، متن پویا، ناوبری صفحه‌کلید در صورت نیاز، کنتراست و کاهش حرکت. معنا فقط با رنگ منتقل نشود.
 
-## 12. Implementation boundaries and acceptance
-Compose Material 3 with centralized theme and reusable components. Feature screens consume state and emit events; VPN engine, parser and ranking stay outside UI. MVP acceptance: Home/Servers/Subscription/Settings previews, RTL, font scaling, offline/empty/error states, profile persistence, permission denial, rotation and process recreation. Screenshot references are not implementation evidence. Validate on real device when available. Future features must update this reference before or alongside implementation.
+## 11. اصول طراحی ویندوز
+آینده: Rail/Sidebar تطبیقی، پنل تغییراندازه، میانبر صفحه‌کلید، حالت ماوس و Focus و توکن مشترک در صورت امکان. چیدمان بومی دسکتاپ، نه موبایل کشیده. قواعد کسب‌وکار مستقل از ابزار UI بمانند.
+
+## 12. مرز پیاده‌سازی و پذیرش
+Compose Material 3 با تم مرکزی و اجزای مشترک. صفحه Feature وضعیت دریافت و رویداد ارسال کند؛ موتور، Parser و رتبه‌بندی خارج از UI باشند. پذیرش MVP: Preview چهار صفحه، RTL، مقیاس فونت، آفلاین/خالی/خطا، ذخیره پروفایل، رد مجوز، چرخش و بازسازی فرایند. تصویر مرجع اثبات پیاده‌سازی نیست. در دسترس بودن، دستگاه واقعی تست شود. قابلیت آینده پیش یا همراه پیاده‌سازی مستند شود.

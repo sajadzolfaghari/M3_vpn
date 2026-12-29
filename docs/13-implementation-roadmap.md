@@ -1,308 +1,228 @@
-# M3 VPN — Android MVP implementation roadmap
+# M3 VPN — نقشه راه پیاده‌سازی MVP اندروید
 
-Source of truth for Android version 1.0. Design contracts: docs/01–12.
+مرجع اصلی نسخه ۱.۰ اندروید. قراردادهای طراحی: مستندات 01–12.
 
-## Progress
+## پیشرفت
 
-Completed: **1 / 20 (5%)** · In progress: **0** · Needs test: **0** · Blocked: **0** · Pending: **19**
+تکمیل‌شده: **1 / 20 (5%)** · در حال انجام: **0** · نیازمند تست: **0** · مسدود: **0** · در انتظار: **19**
 
-Progress = completed / 20 × 100. Update this summary, stage index and README together.
+پیشرفت = تعداد تکمیل‌شده / 20 × 100. این خلاصه، فهرست مراحل و README هم‌زمان به‌روز شوند.
 
-| Phase | Stages | Completed | Status |
+| فاز | مراحل | تکمیل | وضعیت |
 |---|---|---:|---|
-| Foundation | 1–8 | 1 / 8 | In Progress |
-| Persistence | 9–11 | 0 / 3 | Pending |
-| Subscriptions | 12–13 | 0 / 2 | Pending |
-| VPN core | 14–16 | 0 / 3 | Pending |
-| Intelligent selection | 17–19 | 0 / 3 | Pending |
-| Release | 20–20 | 0 / 1 | Pending |
+| زیرساخت | 1–8 | 1 / 8 | در حال انجام |
+| ذخیره‌سازی | 9–11 | 0 / 3 | در انتظار |
+| اشتراک‌ها | 12–13 | 0 / 2 | در انتظار |
+| هسته VPN | 14–16 | 0 / 3 | در انتظار |
+| انتخاب هوشمند | 17–19 | 0 / 3 | در انتظار |
+| انتشار | 20 | 0 / 1 | در انتظار |
 
-## Status rules
+## قواعد وضعیت
+- در انتظار: شروع نشده.
+- در حال انجام: کار فعال است.
+- مسدود: مانع و اقدام بعدی ثبت شود.
+- نیازمند تست: پیاده‌سازی وجود دارد ولی تأیید ناقص است.
+- تکمیل‌شده: تمام معیارهای پذیرش مرحله با شواهد تأیید شده‌اند.
 
-- Pending: not started.
-- In Progress: work underway.
-- Blocked: record blocker and next action.
-- Needs Test: implementation exists but verification is incomplete.
-- Completed: all acceptance criteria verified with evidence.
+کار تست‌نشده تکمیل محسوب نشود. دستورات، فایل‌ها و نتیجه دقیق ثبت شوند؛ تست دستگاه نیازمند شواهد دستگاه است. اسرار و URL اشتراک ثبت نشوند. وضعیت مرحله ۰۱ محدود به پذیرش بیلد پایه است، نه تأیید VPN یا دستگاه.
 
-Do not count untested work as complete. Record exact commands, files and results; device tests require device evidence. Never record secrets or subscription URLs.
+## فهرست مراحل
 
-## Stage index
-
-| # | Stage | Dependencies | Status |
+| # | مرحله | وابستگی | وضعیت |
 |---|---|---|---|
-| 1 | Android project | None | Completed |
-| 2 | Architecture | 01 | Pending |
-| 3 | Design system | 02 | Pending |
-| 4 | Navigation | 02 | Pending |
-| 5 | Home screen | 03–04 | Pending |
-| 6 | Servers screen | 03–04 | Pending |
-| 7 | Subscription screen | 03–04 | Pending |
-| 8 | Settings screen | 03–04 | Pending |
-| 9 | Room database | 02 | Pending |
-| 10 | DataStore | 02 | Pending |
-| 11 | Repositories | 09–10 | Pending |
-| 12 | Subscription parser | 11 | Pending |
-| 13 | Subscription fetcher | 12 | Pending |
-| 14 | Engine integration | 12–13 | Pending |
-| 15 | Android VpnService | 14 | Pending |
-| 16 | Connection manager | 14–15 | Pending |
-| 17 | Server measurement | 16 | Pending |
-| 18 | Smart ranking | 17 | Pending |
-| 19 | Gemini compatibility | 17–18 | Pending |
-| 20 | Testing, security and release | 01–19 | Pending |
+| 1 | پروژه اندروید | ندارد | تکمیل‌شده |
+| 2 | معماری | 01 | در انتظار |
+| 3 | سیستم طراحی | 02 | در انتظار |
+| 4 | ناوبری | 02 | در انتظار |
+| 5 | صفحه خانه | 03–04 | در انتظار |
+| 6 | صفحه سرورها | 03–04 | در انتظار |
+| 7 | صفحه اشتراک | 03–04 | در انتظار |
+| 8 | صفحه تنظیمات | 03–04 | در انتظار |
+| 9 | پایگاه Room | 02 | در انتظار |
+| 10 | DataStore | 02 | در انتظار |
+| 11 | Repositoryها | 09–10 | در انتظار |
+| 12 | Parser اشتراک | 11 | در انتظار |
+| 13 | دریافت اشتراک | 12 | در انتظار |
+| 14 | یکپارچگی موتور | 12–13 | در انتظار |
+| 15 | Android VpnService | 14 | در انتظار |
+| 16 | مدیر اتصال | 14–15 | در انتظار |
+| 17 | اندازه‌گیری سرور | 16 | در انتظار |
+| 18 | رتبه‌بندی هوشمند | 17 | در انتظار |
+| 19 | سازگاری Gemini | 17–18 | در انتظار |
+| 20 | تست، امنیت و انتشار | 01–19 | در انتظار |
 
-## Stage checklists
+## چک‌لیست مراحل
 
-### Foundation
+### زیرساخت
 
-#### 01. Android project
+#### 01. پروژه اندروید
+- وضعیت: تکمیل‌شده؛ وابستگی: ندارد.
+- [x] پیاده‌سازی: Gradle Wrapper، Kotlin، Compose، SDK و بیلد پاک.
+- [x] پذیرش: بیلد پاک Debug موفق.
+- [x] ثبت فایل‌ها، دستور و شواهد.
+- تست: کاربر در 2026-12-29 دستور `.\gradlew.bat clean assembleDebug` را در Windows PowerShell اجرا کرد؛ BUILD SUCCESSFUL در 10m 5s؛ 36 کار (35 اجرا، 1 به‌روز). از خروجی ارائه‌شده تأیید شده، نه اجرای مجدد توسط ویرایشگر.
+- Commit: سورس پایه `e5796e9f50be3fdafb8b13912bf3d4db67b5d2eb`؛ Wrapper `c5380b6154d214cab0daced49d9db923b4cb7e77`.
+- پیاده‌شده: Gradle Kotlin DSL ریشه و app، Manifest، منابع، MainActivity، راه‌اندازی Compose، .gitignore و Wrapper رسمی Gradle 8.9 با checksum توزیع.
+- Package/application ID: `com.m3vpn.app`؛ min/compile SDK 26/35؛ Java 17.
+- شواهد: Temurin JDK 17.0.21.1، Gradle 8.9، SDK android-35 و build-tools 35.0.0؛ Gradle همچنین 34.0.0 را نصب کرد. کاربر APK با حجم 9,445,788 بایت و output-metadata.json با حجم 397 بایت در 2026-12-29 ساعت 14:14 محلی گزارش کرد. فایل و checksum مستقلاً بررسی نشده‌اند.
+- پیام‌های غیرمسدود: هشدار سازگاری SDK XML v4؛ بسته‌بندی libandroidx.graphics.path.so بدون strip. بررسی بعدی Toolchain/انتشار.
+- مانع/اقدام بعدی: مانع پذیرش بیلد پایه ندارد؛ مرحله ۰۲ معماری. نصب/اجرای دستگاه و تست واحد جداگانه انجام نشده و ادعا نمی‌شوند.
 
-- Status: Completed
-- Dependencies: None
-- [x] Implement: Gradle wrapper, Kotlin, Compose, SDK, clean build
-- [x] Acceptance: Clean debug build succeeds
-- [x] Record files, commands and evidence.
-- Tests: User-reported Windows PowerShell execution on 2026-12-29: ` .\gradlew.bat clean assembleDebug ` (without surrounding spaces: `.\gradlew.bat clean assembleDebug`) — BUILD SUCCESSFUL in 10m 5s; 36 actionable tasks (35 executed, 1 up-to-date). Verified from supplied output, not rerun by documentation editor.
-- Commit: Foundation source e5796e9f50be3fdafb8b13912bf3d4db67b5d2eb; wrapper c5380b6154d214cab0daced49d9db923b4cb7e77.
-- Blocker / next action: None for Stage 01 acceptance. Stage 02 architecture is next. Device install/launch not tested and not claimed.
-- Implemented: root and app Gradle Kotlin DSL, Android manifest, resources, MainActivity, Compose bootstrap and .gitignore; official Gradle 8.9 wrapper with pinned distribution checksum.
-- Package/application ID configured: com.m3vpn.app; min/compile SDK 26/35; Java 17.
-- Evidence: User reported Temurin JDK 17.0.21.1, Gradle 8.9, SDK platform android-35 and build-tools 35.0.0 installed; Gradle also installed build-tools 34.0.0 during build. PowerShell listed app/build/outputs/apk/debug/app-debug.apk (9,445,788 bytes) and output-metadata.json (397 bytes), dated 2026-12-29 14:14 local time. APK bytes/checksum not independently verified by editor.
-- Non-blocking build messages: SDK XML v4 compatibility warning; libandroidx.graphics.path.so packaged unstripped. Track for later toolchain/release review.
+#### 02. معماری
+- وضعیت: در انتظار؛ وابستگی: 01.
+- [ ] پیاده‌سازی: MVVM، ساختار Package، DI و مدل وضعیت.
+- [ ] پذیرش: معماری کامپایل و تست وضعیت موفق.
+- [ ] ثبت فایل‌ها، دستورات و شواهد.
+- تست: اجرا نشده؛ Commit: —؛ مانع/اقدام بعدی: —.
 
-#### 02. Architecture
+#### 03. سیستم طراحی
+- وضعیت: در انتظار؛ وابستگی: 02.
+- [ ] پیاده‌سازی: توکن AMOLED، RTL فارسی و اجزای دسترس‌پذیر.
+- [ ] پذیرش: Preview RTL، کنتراست و هدف لمس تأیید شوند.
+- [ ] ثبت فایل‌ها، دستورات و شواهد.
+- تست: اجرا نشده؛ Commit: —؛ مانع/اقدام بعدی: —.
 
-- Status: Pending
-- Dependencies: 01
-- [ ] Implement: MVVM, package structure, DI and state models
-- [ ] Acceptance: Architecture compiles and state tests pass
-- [ ] Record files, commands and evidence.
-- Tests: Not run
-- Commit: —
-- Blocker / next action: —
+#### 04. ناوبری
+- وضعیت: در انتظار؛ وابستگی: 02.
+- [ ] پیاده‌سازی: چهار تب، Back stack و بازیابی وضعیت.
+- [ ] پذیرش: تست ناوبری موفق.
+- [ ] ثبت فایل‌ها، دستورات و شواهد.
+- تست: اجرا نشده؛ Commit: —؛ مانع/اقدام بعدی: —.
 
-#### 03. Design system
+#### 05. صفحه خانه
+- وضعیت: در انتظار؛ وابستگی: 03–04.
+- [ ] پیاده‌سازی: دکمه اتصال، سرور و وضعیت/خطا.
+- [ ] پذیرش: تست وضعیت و خطا موفق.
+- [ ] ثبت فایل‌ها، دستورات و شواهد.
+- تست: اجرا نشده؛ Commit: —؛ مانع/اقدام بعدی: —.
 
-- Status: Pending
-- Dependencies: 02
-- [ ] Implement: AMOLED tokens, Persian RTL, accessible components
-- [ ] Acceptance: RTL previews and contrast/touch targets verified
-- [ ] Record files, commands and evidence.
-- Tests: Not run
-- Commit: —
-- Blocker / next action: —
+#### 06. صفحه سرورها
+- وضعیت: در انتظار؛ وابستگی: 03–04.
+- [ ] پیاده‌سازی: فهرست، جست‌وجو، علاقه‌مندی، CRUD و حالت خالی.
+- [ ] پذیرش: تست CRUD رابط موفق.
+- [ ] ثبت فایل‌ها، دستورات و شواهد.
+- تست: اجرا نشده؛ Commit: —؛ مانع/اقدام بعدی: —.
 
-#### 04. Navigation
+#### 07. صفحه اشتراک
+- وضعیت: در انتظار؛ وابستگی: 03–04.
+- [ ] پیاده‌سازی: افزودن URL، تازه‌سازی، حذف و خطا.
+- [ ] پذیرش: تست اعتبارسنجی و UI موفق.
+- [ ] ثبت فایل‌ها، دستورات و شواهد.
+- تست: اجرا نشده؛ Commit: —؛ مانع/اقدام بعدی: —.
 
-- Status: Pending
-- Dependencies: 02
-- [ ] Implement: Four tabs, back stack and state restoration
-- [ ] Acceptance: Navigation tests pass
-- [ ] Record files, commands and evidence.
-- Tests: Not run
-- Commit: —
-- Blocker / next action: —
+#### 08. صفحه تنظیمات
+- وضعیت: در انتظار؛ وابستگی: 03–04.
+- [ ] پیاده‌سازی: ترجیحات، حالت‌ها و اطلاعات برنامه.
+- [ ] پذیرش: تست ترجیحات و RTL موفق.
+- [ ] ثبت فایل‌ها، دستورات و شواهد.
+- تست: اجرا نشده؛ Commit: —؛ مانع/اقدام بعدی: —.
 
-#### 05. Home screen
+### ذخیره‌سازی
 
-- Status: Pending
-- Dependencies: 03–04
-- [ ] Implement: Connection button, server and state/error UI
-- [ ] Acceptance: State and error UI tests pass
-- [ ] Record files, commands and evidence.
-- Tests: Not run
-- Commit: —
-- Blocker / next action: —
-
-#### 06. Servers screen
-
-- Status: Pending
-- Dependencies: 03–04
-- [ ] Implement: List, search, favorites, CRUD and empty states
-- [ ] Acceptance: CRUD UI tests pass
-- [ ] Record files, commands and evidence.
-- Tests: Not run
-- Commit: —
-- Blocker / next action: —
-
-#### 07. Subscription screen
-
-- Status: Pending
-- Dependencies: 03–04
-- [ ] Implement: Add URL, refresh, remove and error UI
-- [ ] Acceptance: Validation and UI tests pass
-- [ ] Record files, commands and evidence.
-- Tests: Not run
-- Commit: —
-- Blocker / next action: —
-
-#### 08. Settings screen
-
-- Status: Pending
-- Dependencies: 03–04
-- [ ] Implement: Preferences, modes and app information
-- [ ] Acceptance: Preferences and RTL tests pass
-- [ ] Record files, commands and evidence.
-- Tests: Not run
-- Commit: —
-- Blocker / next action: —
-
-### Persistence
-
-#### 09. Room database
-
-- Status: Pending
-- Dependencies: 02
-- [ ] Implement: Entities, DAOs and migrations
-- [ ] Acceptance: DAO and migration tests pass
-- [ ] Record files, commands and evidence.
-- Tests: Not run
-- Commit: —
-- Blocker / next action: —
+#### 09. پایگاه Room
+- وضعیت: در انتظار؛ وابستگی: 02.
+- [ ] پیاده‌سازی: Entity، DAO و Migration.
+- [ ] پذیرش: تست DAO و Migration موفق.
+- [ ] ثبت فایل‌ها، دستورات و شواهد.
+- تست: اجرا نشده؛ Commit: —؛ مانع/اقدام بعدی: —.
 
 #### 10. DataStore
+- وضعیت: در انتظار؛ وابستگی: 02.
+- [ ] پیاده‌سازی: ترجیح حالت و سرور.
+- [ ] پذیرش: تست ماندگاری موفق.
+- [ ] ثبت فایل‌ها، دستورات و شواهد.
+- تست: اجرا نشده؛ Commit: —؛ مانع/اقدام بعدی: —.
 
-- Status: Pending
-- Dependencies: 02
-- [ ] Implement: Mode and server preferences
-- [ ] Acceptance: Persistence tests pass
-- [ ] Record files, commands and evidence.
-- Tests: Not run
-- Commit: —
-- Blocker / next action: —
+#### 11. Repositoryها
+- وضعیت: در انتظار؛ وابستگی: 09–10.
+- [ ] پیاده‌سازی: رابط Repository، Flow و خطا.
+- [ ] پذیرش: تست Repository با Fake موفق.
+- [ ] ثبت فایل‌ها، دستورات و شواهد.
+- تست: اجرا نشده؛ Commit: —؛ مانع/اقدام بعدی: —.
 
-#### 11. Repositories
+### اشتراک‌ها
 
-- Status: Pending
-- Dependencies: 09–10
-- [ ] Implement: Repository interfaces, flows and errors
-- [ ] Acceptance: Repository tests with fakes pass
-- [ ] Record files, commands and evidence.
-- Tests: Not run
-- Commit: —
-- Blocker / next action: —
+#### 12. Parser اشتراک
+- وضعیت: در انتظار؛ وابستگی: 11.
+- [ ] پیاده‌سازی: اعتبارسنجی و حذف تکرار VLESS، VMess، Trojan، Shadowsocks.
+- [ ] پذیرش: تست Fixture معتبر و خراب موفق.
+- [ ] ثبت فایل‌ها، دستورات و شواهد.
+- تست: اجرا نشده؛ Commit: —؛ مانع/اقدام بعدی: —.
 
-### Subscriptions
+#### 13. دریافت اشتراک
+- وضعیت: در انتظار؛ وابستگی: 12.
+- [ ] پیاده‌سازی: HTTPS، Timeout، سقف اندازه و تازه‌سازی اتمی.
+- [ ] پذیرش: تست Mock HTTP موفق؛ credential لاگ نشود.
+- [ ] ثبت فایل‌ها، دستورات و شواهد.
+- تست: اجرا نشده؛ Commit: —؛ مانع/اقدام بعدی: —.
 
-#### 12. Subscription parser
+### هسته VPN
 
-- Status: Pending
-- Dependencies: 11
-- [ ] Implement: VLESS, VMess, Trojan, Shadowsocks validation and deduplication
-- [ ] Acceptance: Valid and malformed fixture tests pass
-- [ ] Record files, commands and evidence.
-- Tests: Not run
-- Commit: —
-- Blocker / next action: —
-
-#### 13. Subscription fetcher
-
-- Status: Pending
-- Dependencies: 12
-- [ ] Implement: HTTPS, timeouts, size limits and atomic refresh
-- [ ] Acceptance: Mock HTTP tests pass; no credentials logged
-- [ ] Record files, commands and evidence.
-- Tests: Not run
-- Commit: —
-- Blocker / next action: —
-
-### VPN core
-
-#### 14. Engine integration
-
-- Status: Pending
-- Dependencies: 12–13
-- [ ] Implement: Engine selection, license, adapter and config mapping
-- [ ] Acceptance: Pinned engine builds and compatibility/license verified
-- [ ] Record files, commands and evidence.
-- Tests: Not run
-- Commit: —
-- Blocker / next action: —
+#### 14. یکپارچگی موتور
+- وضعیت: در انتظار؛ وابستگی: 12–13.
+- [ ] پیاده‌سازی: انتخاب موتور، مجوز، Adapter و نگاشت پیکربندی.
+- [ ] پذیرش: بیلد موتور تثبیت‌شده و تأیید سازگاری/مجوز.
+- [ ] ثبت فایل‌ها، دستورات و شواهد.
+- تست: اجرا نشده؛ Commit: —؛ مانع/اقدام بعدی: —.
 
 #### 15. Android VpnService
+- وضعیت: در انتظار؛ وابستگی: 14.
+- [ ] پیاده‌سازی: مجوز، Foreground Service، اعلان و چرخه حیات.
+- [ ] پذیرش: مجوز، اعلان و چرخه حیات روی دستگاه تأیید شوند.
+- [ ] ثبت فایل‌ها، دستورات و شواهد.
+- تست: اجرا نشده؛ Commit: —؛ مانع/اقدام بعدی: —.
 
-- Status: Pending
-- Dependencies: 14
-- [ ] Implement: Permission, foreground service, notification and lifecycle
-- [ ] Acceptance: Device permission, notification and lifecycle verified
-- [ ] Record files, commands and evidence.
-- Tests: Not run
-- Commit: —
-- Blocker / next action: —
+#### 16. مدیر اتصال
+- وضعیت: در انتظار؛ وابستگی: 14–15.
+- [ ] پیاده‌سازی: ماشین وضعیت، عملیات سریالی و پاک‌سازی.
+- [ ] پذیرش: تست Race و قطع اتصال موفق.
+- [ ] ثبت فایل‌ها، دستورات و شواهد.
+- تست: اجرا نشده؛ Commit: —؛ مانع/اقدام بعدی: —.
 
-#### 16. Connection manager
+### انتخاب هوشمند
 
-- Status: Pending
-- Dependencies: 14–15
-- [ ] Implement: State machine, serialized operations and cleanup
-- [ ] Acceptance: Race and disconnect tests pass
-- [ ] Record files, commands and evidence.
-- Tests: Not run
-- Commit: —
-- Blocker / next action: —
+#### 17. اندازه‌گیری سرور
+- وضعیت: در انتظار؛ وابستگی: 16.
+- [ ] پیاده‌سازی: تأخیر، قابلیت اطمینان و Throughput محدود با رضایت.
+- [ ] پذیرش: تست اندازه‌گیری تکرارپذیر موفق.
+- [ ] ثبت فایل‌ها، دستورات و شواهد.
+- تست: اجرا نشده؛ Commit: —؛ مانع/اقدام بعدی: —.
 
-### Intelligent selection
+#### 18. رتبه‌بندی هوشمند
+- وضعیت: در انتظار؛ وابستگی: 17.
+- [ ] پیاده‌سازی: وزن Gemini/Developer/Speed، صلاحیت و داده غایب.
+- [ ] پذیرش: تست رتبه قطعی و حالت‌ها موفق.
+- [ ] ثبت فایل‌ها، دستورات و شواهد.
+- تست: اجرا نشده؛ Commit: —؛ مانع/اقدام بعدی: —.
 
-#### 17. Server measurement
+#### 19. سازگاری Gemini
+- وضعیت: در انتظار؛ وابستگی: 17–18.
+- [ ] پیاده‌سازی: شواهد جداگانه Web/App و API/AI Studio و محدودیت‌ها.
+- [ ] پذیرش: تست سازگاری مثبت و منفی موفق.
+- [ ] ثبت فایل‌ها، دستورات و شواهد.
+- تست: اجرا نشده؛ Commit: —؛ مانع/اقدام بعدی: —.
 
-- Status: Pending
-- Dependencies: 16
-- [ ] Implement: Latency, reliability and bounded opt-in throughput
-- [ ] Acceptance: Repeatable measurement tests pass
-- [ ] Record files, commands and evidence.
-- Tests: Not run
-- Commit: —
-- Blocker / next action: —
+### انتشار
 
-#### 18. Smart ranking
+#### 20. تست، امنیت و انتشار
+- وضعیت: در انتظار؛ وابستگی: 01–19.
+- [ ] پیاده‌سازی: تست واحد، یکپارچه و دستگاه؛ بازبینی امنیت؛ checksum و منشأ APK.
+- [ ] پذیرش: تست‌های لازم موفق؛ checksum و محدودیت‌ها ثبت شوند.
+- [ ] ثبت فایل‌ها، دستورات و شواهد.
+- تست: اجرا نشده؛ Commit: —؛ مانع/اقدام بعدی: —.
 
-- Status: Pending
-- Dependencies: 17
-- [ ] Implement: Gemini/Developer/Speed weights, eligibility and missing data
-- [ ] Acceptance: Deterministic ranking and mode tests pass
-- [ ] Record files, commands and evidence.
-- Tests: Not run
-- Commit: —
-- Blocker / next action: —
+## روش به‌روزرسانی
+1. مرحله فعال را در حال انجام کنید.
+2. فایل‌های تغییرکرده را ثبت کنید.
+3. تست مرتبط را اجرا و نتیجه دقیق ثبت کنید.
+4. فقط با شواهد، معیار پذیرش را تیک بزنید.
+5. تأیید ناقص را نیازمند تست یا مسدود ثبت کنید.
+6. فقط پس از موفقیت معیارهای قابل اعمال، تکمیل‌شده ثبت شود.
+7. شمارنده، فاز و README را به‌روز کنید.
+8. Commit پیاده‌سازی و شواهد را پیوند دهید؛ Commit وضعیت ممکن است جدا باشد.
 
-#### 19. Gemini compatibility
+## گزارش شواهد
 
-- Status: Pending
-- Dependencies: 17–18
-- [ ] Implement: Separate Web/App and API/AI Studio evidence and caveats
-- [ ] Acceptance: Positive and negative compatibility tests pass
-- [ ] Record files, commands and evidence.
-- Tests: Not run
-- Commit: —
-- Blocker / next action: —
-
-### Release
-
-#### 20. Testing, security and release
-
-- Status: Pending
-- Dependencies: 01–19
-- [ ] Implement: Unit, integration and device tests; security review; APK checksum and provenance
-- [ ] Acceptance: Required tests pass; APK checksum and limitations recorded
-- [ ] Record files, commands and evidence.
-- Tests: Not run
-- Commit: —
-- Blocker / next action: —
-
-## Update procedure
-
-1. Mark the active stage In Progress.
-2. Implement and record changed files.
-3. Run applicable tests and record exact results.
-4. Check acceptance items only with evidence.
-5. Mark Needs Test or Blocked when verification is incomplete.
-6. Mark Completed only after all applicable criteria pass.
-7. Update counts, phase status and README dashboard.
-8. Link implementation commit and evidence; roadmap status commit may follow.
-
-## Evidence log
-
-| Date | Stage | Result | Evidence | Next action |
+| تاریخ | مرحله | نتیجه | شواهد | اقدام بعدی |
 |---|---|---|---|---|
-| 2026-12-29 | 01 | Completed — user-reported clean debug build | Windows PowerShell: Gradle 8.9, JDK 17.0.21.1; BUILD SUCCESSFUL (10m 5s); 36 tasks; app-debug.apk 9,445,788 bytes | Begin Stage 02 architecture |
+| 2026-12-29 | 01 | تکمیل‌شده — بیلد پاک گزارش‌شده توسط کاربر | Windows PowerShell: Gradle 8.9، JDK 17.0.21.1؛ BUILD SUCCESSFUL (10m 5s)؛ 36 کار؛ app-debug.apk با 9,445,788 بایت | شروع مرحله ۰۲ معماری |

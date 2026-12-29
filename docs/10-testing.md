@@ -1,10 +1,10 @@
-# Test and release gates
+# دروازه‌های تست و انتشار
 
-Unit: parser, canonicalization, ranking, state reducer, validation. Repository: transaction rollback, membership, favorites, selection. Instrumentation: Room, DataStore, service start/stop, permission denial. Device: real engine, authorized servers, VPN traffic, DNS, revoke, process death, reconnect policy, latency and speed consent.
+تست واحد: Parser، Canonicalization، رتبه‌بندی، Reducer و اعتبارسنجی. Repository: Rollback، عضویت، علاقه‌مندی و انتخاب. Instrumentation: Room، DataStore، شروع/توقف Service و رد مجوز. دستگاه: موتور واقعی، سرور مجاز، ترافیک VPN، DNS، لغو، مرگ فرایند، سیاست اتصال مجدد، تأخیر و رضایت سرعت.
 
-CI commands: ./gradlew testDebugUnitTest and ./gradlew assembleDebug after wrapper committed. Record exact JDK/SDK/AGP/Gradle/Kotlin, commit, workflow URL, result, artifact SHA-256. Failed or skipped test is not pass.
+دستورات CI: `./gradlew testDebugUnitTest` و `./gradlew assembleDebug`. نسخه دقیق JDK/SDK/AGP/Gradle/Kotlin، Commit، URL گردش‌کار، نتیجه و SHA-256 ثبت شوند. تست شکست‌خورده یا ردشده موفق نیست.
 
-Release gate: clean checkout, wrapper verification, dependency review, unit pass, debug APK artifact inspection, install on real Android 8+ and newer target, smoke test CRUD/import/connect/disconnect. Document device model/OS, engine version, test server ownership and date. No real-device access means APK may be buildable but VPN remains unverified. Debug APK only for MVP; release signing and distribution separate.
+دروازه انتشار: Checkout پاک، بررسی Wrapper، وابستگی‌ها، موفقیت تست واحد، بازرسی APK Debug، نصب روی Android 8+ و هدف جدیدتر، Smoke test عملیات CRUD/ورود/اتصال/قطع. مدل دستگاه/سیستم‌عامل، نسخه موتور، مالکیت سرور تست و تاریخ ثبت شوند. بدون دستگاه واقعی، VPN تأییدنشده است. MVP فقط APK Debug؛ امضای Release و توزیع جدا هستند.
 
-## Gemini-first profile tests
-Unit: default Gemini, persistence and switching to Developer/Speed; weight totals; missing/stale/failed evidence; recommendation gates; ties; latency normalization; no speed endpoint; favorites and manual selection. Integration: fake endpoints simulate DNS, TLS, timeout, HTTP failure and reachability; cancellation and consent. Real device: separately verify Web/App, API and AI Studio using approved endpoints through active VPN; record evidence level, date, device and engine. Never treat HTTP reachability as authenticated/model success; no credentials or prompts in logs. No approved endpoint/device means unverified, not passed. Check provider terms and regional eligibility before live testing.
+## تست پروفایل‌های Gemini-first
+واحد: Gemini پیش‌فرض، ذخیره و تغییر به Developer/Speed، مجموع وزن، شواهد غایب/کهنه/شکست، شرط نشان، تساوی، نرمال‌سازی تأخیر، نبود endpoint سرعت، علاقه‌مندی و انتخاب دستی. یکپارچه: endpoint ساختگی برای DNS، TLS، Timeout، HTTP، دسترسی، لغو و رضایت. دستگاه: Web/App، API و AI Studio جداگانه با endpoint تأییدشده از تونل فعال؛ سطح شواهد، تاریخ، دستگاه و موتور ثبت شود. دسترسی HTTP موفقیت مدل/احراز هویت نیست. اسرار و Prompt در لاگ نباشند. بدون endpoint/دستگاه، تست تأییدنشده است. شرایط ارائه‌دهنده و منطقه پیش از تست زنده بررسی شود.

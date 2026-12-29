@@ -1,19 +1,22 @@
-# M3 VPN — Android MVP scope
+# M3 VPN — محدوده نسخه اولیه اندروید
 
-Status: implementation contract, not a build or release. Branch: نسخه1.0; main remains untouched. MVP deadline: 2027-01-01. Android first; Windows is deferred.
+وضعیت: قرارداد پیاده‌سازی، نه نسخه منتشرشده. شاخه: نسخه1.0. هدف اولیه: 2027-01-01؛ تحقق این تاریخ تأیید نشده است. اولویت با اندروید؛ ویندوز به بعد موکول شده است.
 
-## Goals
-Local-only client, Persian UI, manual server CRUD, subscription import/refresh, explicit VPN connect/disconnect, latency measurement, limited speed measurement, ranking and debug APK. No backend, account, ads, analytics or remote control. No automatic connection or subscription refresh in MVP.
+## اهداف
+کلاینت محلی، رابط فارسی، مدیریت دستی سرورها، ورود و تازه‌سازی اشتراک، اتصال و قطع اتصال صریح VPN، اندازه‌گیری تأخیر، اندازه‌گیری محدود سرعت، رتبه‌بندی و APK نسخه Debug. بدون بک‌اند، حساب کاربری، تبلیغات، تحلیل‌گر یا کنترل از راه دور. اتصال خودکار و تازه‌سازی خودکار اشتراک در MVP وجود ندارد.
 
-## Scope and priorities
-P0: buildable app, local storage, parser for VLESS/VMess/Trojan/Shadowsocks, one verified engine path, lifecycle and permission handling. P1: latency and ranking. P2: limited speed test only if P0 passes. Unsupported features must be visible and never silently downgraded.
-MVP does not promise every protocol transport combination; support matrix must be derived from pinned engine and integration tests before release. Windows, release signing and automatic refresh are post-MVP.
+## محدوده و اولویت‌ها
+- P0: برنامه قابل بیلد، ذخیره‌سازی محلی، تجزیه VLESS/VMess/Trojan/Shadowsocks، یک مسیر موتور تأییدشده و مدیریت مجوز و چرخه حیات.
+- P1: تأخیر و رتبه‌بندی.
+- P2: تست محدود سرعت، فقط در صورت عبور P0.
 
-## Acceptance
-Clean JDK 17 build, unit tests pass, debug APK exists and checksum recorded. On real Android 8+ device: permission prompt, connect, disconnect, revoke, process death, restart, server CRUD and import persistence. Test at least one authorized server per claimed protocol/transport. No credentials in logs or source. If device or server unavailable, mark unverified and do not claim functional VPN.
+قابلیت پشتیبانی‌نشده باید مشخص باشد و هرگز بی‌صدا تنزل پیدا نکند. پشتیبانی از همه ترکیب‌های پروتکل و انتقال تضمین نمی‌شود؛ جدول پشتیبانی باید از نسخه موتور و تست یکپارچگی استخراج شود. ویندوز، امضای انتشار و تازه‌سازی خودکار خارج از MVP هستند.
 
-## Order
-1 Build + wrapper; 2 storage/UI; 3 parser; 4 engine lifecycle; 5 latency; 6 speed/ranking; 7 build/test/docs. Build gate after every step. Scope cut: speed first, then advanced transport support; never cut security or truthful status.
+## پذیرش
+بیلد پاک با JDK 17، موفقیت تست‌های واحد، وجود APK Debug و ثبت checksum. روی دستگاه واقعی Android 8+: درخواست مجوز، اتصال، قطع اتصال، لغو مجوز، مرگ فرایند، راه‌اندازی مجدد، CRUD سرور و ماندگاری اشتراک. حداقل یک سرور مجاز برای هر پروتکل/انتقال ادعاشده تست شود. هیچ رمز یا شناسه محرمانه در لاگ و سورس نباشد. بدون دستگاه یا سرور، عملکرد VPN تأییدنشده است.
 
-## Gemini-first product decision
-Default server-selection profile: Gemini. User may switch to Developer or Speed. Gemini Web/App, Gemini API and Google AI Studio are separate targets; network reachability does not establish account, region, quota or model access. No automatic connection or external probes without explicit user action/consent. Developer prioritizes API and AI Studio; Speed prioritizes measured network performance. Feature priority: P1 ranking and profiles after P0 engine validation; live service probes are conditional on approved endpoints and real-device validation.
+## ترتیب و کاهش محدوده
+۱ بیلد و Wrapper؛ ۲ ذخیره‌سازی و UI؛ ۳ Parser؛ ۴ چرخه حیات موتور؛ ۵ تأخیر؛ ۶ سرعت و رتبه‌بندی؛ ۷ بیلد، تست و مستندات. پس از هر گام، دروازه بیلد برقرار است. در کمبود زمان، ابتدا سرعت و سپس انتقال‌های پیشرفته حذف شوند؛ امنیت و صداقت وضعیت حذف نشوند.
+
+## تصمیم محصول: اولویت Gemini
+پروفایل پیش‌فرض انتخاب سرور Gemini است؛ کاربر می‌تواند Developer یا Speed را انتخاب کند. Gemini Web/App، Gemini API و Google AI Studio اهداف جداگانه‌اند. دسترسی شبکه اثبات دسترسی حساب، منطقه، سهمیه یا مدل نیست. اتصال خودکار یا بررسی بیرونی بدون اقدام و رضایت صریح کاربر انجام نشود. Developer بر API و AI Studio و Speed بر کیفیت اندازه‌گیری‌شده شبکه تمرکز دارد. رتبه‌بندی P1 پس از تأیید موتور است؛ بررسی زنده سرویس به endpoint تأییدشده و تست دستگاه وابسته است.

@@ -1,22 +1,18 @@
-# Local server storage and UI acceptance criteria
+# ذخیره محلی سرور و معیار پذیرش UI
 
-Scope: Android MVP, no backend, accounts or advertising. This is a design document; implementation and build remain pending.
+محدوده: MVP اندروید، بدون بک‌اند، حساب یا تبلیغات. سند طراحی است؛ ذخیره‌سازی سرور و UI آن هنوز پیاده‌سازی و تست نشده‌اند. زیرساخت بیلد اولیه طبق گزارش کاربر موفق بوده است.
 
-## Data model
+## مدل داده
+Server: UUID پایدار محلی، نام نمایشی، Enum پروتکل (VLESS، VMess، Trojan، Shadowsocks)، اثرانگشت Canonical مقصد، محتوای رمز‌شده، شناسه اشتراک اختیاری، علاقه‌مندی و زمان‌ها. Credential خام لاگ یا صادر نشود. رمزنگاری Android Keystore و رفتار بازیابی/بی‌اعتباری کلید تست شوند.
 
-Server: stable local UUID, display name, protocol enum (VLESS, VMess, Trojan, Shadowsocks), canonical endpoint fingerprint, encrypted configuration payload, optional subscription ID, user favorite flag, timestamps. Do not log or export raw credentials. Use Android Keystore-backed encryption; test restore and key invalidation behavior.
+## عملیات
+- افزودن، ویرایش، حذف، انتخاب و علاقه‌مندی؛ اعتبارسنجی فیلدهای لازم پیش از ذخیره.
+- ماندگاری انتخاب پس از راه‌اندازی مجدد؛ پاک‌کردن انتخاب در حذف.
+- ورود تراکنشی: حفظ ورودی دستی، حذف تکرار مقصد Canonical و هویت احراز بدون لاگ اسرار؛ قواعد تعارض پیش از پیاده‌سازی ثبت شوند.
+- حالت خالی، نامعتبر و تکراری به فارسی مشخص باشند. اتصال خودکار ممنوع.
 
-## Operations
+## پذیرش UI
+پس‌زمینه مشکی AMOLED، اقدام سبز و نشان طلایی؛ کنتراست و لمس دسترس‌پذیر. فهرست خالی، فرم افزودن/ویرایش و تأیید حذف. تا وجود موتور واقعی، وضعیت VPN صراحتاً قطع باشد.
 
-- Add, edit, delete, select and favorite servers; validate required fields before saving.
-- Persist selection across restarts; clear selection if deleted.
-- Import transactionally: preserve manually added entries, deduplicate canonical endpoint and authentication identity without logging secrets; document conflict resolution before implementation.
-- Empty, invalid and duplicate states must be visible in Persian. Never automatically connect.
-
-## UI acceptance
-
-AMOLED black background, green primary actions, gold recommended indicator; accessible contrast and touch targets. Display empty state, list, add/edit form and delete confirmation. VPN status remains explicitly disconnected until a real engine exists.
-
-## Verification
-
-Unit tests for validation, deduplication and selection; instrumentation tests for persistence and CRUD; test app restart and deletion. Build gate: assembleDebug and unit tests, then emulator/device smoke test. No APK claim without successful build.
+## تأیید
+تست واحد اعتبارسنجی، حذف تکرار و انتخاب؛ Instrumentation ماندگاری و CRUD؛ راه‌اندازی مجدد و حذف. دروازه بیلد: assembleDebug و تست واحد، سپس Smoke test دستگاه/شبیه‌ساز. نتیجه مرحله ۰۱ اثبات این قابلیت‌ها نیست.

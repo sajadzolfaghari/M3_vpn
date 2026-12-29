@@ -1,33 +1,34 @@
 # M3 VPN
 
-Android MVP — version 1.0.
+نسخه اولیه اندروید (MVP) — نسخه ۱.۰.
 
-## Implementation dashboard
+## داشبورد پیشرفت پیاده‌سازی
 
-| Metric | Status |
+| شاخص | وضعیت |
 |---|---:|
-| Completed | 1 / 20 |
-| Progress | 5% |
-| In progress | 0 |
-| Needs test | 0 |
-| Blocked | 0 |
-| Pending | 19 |
+| تکمیل‌شده | 1 / 20 |
+| پیشرفت | 5% |
+| در حال انجام | 0 |
+| نیازمند تست | 0 |
+| مسدود | 0 |
+| در انتظار | 19 |
 
-| Phase | Status |
+| فاز | وضعیت |
 |---|---|
-| Foundation (01–08) | In Progress |
-| Persistence (09–11) | Pending |
-| Subscriptions (12–13) | Pending |
-| VPN core (14–16) | Pending |
-| Intelligent selection (17–19) | Pending |
-| Release (20) | Pending |
+| زیرساخت (01–08) | در حال انجام |
+| ذخیره‌سازی (09–11) | در انتظار |
+| اشتراک‌ها (12–13) | در انتظار |
+| هسته VPN (14–16) | در انتظار |
+| انتخاب هوشمند (17–19) | در انتظار |
+| انتشار (20) | در انتظار |
 
-Stage 01 completed: Windows clean debug build verified from user-provided PowerShell output; APK produced (9,445,788 bytes). Stage 02 is next. Device installation and release testing remain outside Stage 01.
+مرحله ۰۱ تکمیل شده است: بیلد پاک نسخه Debug در Windows PowerShell با خروجی گزارش‌شده توسط کاربر موفق بود و APK با حجم 9,445,788 بایت تولید شد. نصب و اجرای برنامه روی دستگاه هنوز تست نشده است. مرحله بعد: ۰۲، معماری.
 
-## Documentation
+## مستندات
 
-- [Implementation roadmap and checklists](docs/13-implementation-roadmap.md) — source of truth for status and evidence.
-- [Documentation directory](docs/)
-- [UI design system](docs/12-ui-design-system.md)
+- [نقشه راه پیاده‌سازی و چک‌لیست‌ها](docs/13-implementation-roadmap.md) — مرجع اصلی وضعیت و شواهد.
+- [فهرست مستندات](docs/)
+- [سیستم طراحی رابط کاربری](docs/12-ui-design-system.md)
+- [دستورالعمل بیلد](docs/03-build.md)
 
-Update this dashboard with the roadmap after every stage status change.
+پس از هر تغییر وضعیت مرحله، این داشبورد و نقشه راه را با هم به‌روز کنید. مستندات فارسی‌اند؛ نام فایل‌ها، کلاس‌ها، دستورات و اصطلاحات فنی برای سازگاری حفظ شده‌اند.
