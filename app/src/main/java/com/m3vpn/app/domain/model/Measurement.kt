@@ -1,0 +1,2 @@
+package com.m3vpn.app.domain.model
+data class Measurement(val serverId: String, val measuredAt: Long, val latencyMs: Long? = null, val stable: Boolean? = null, val geminiWeb: Boolean? = null, val geminiApi: Boolean? = null)
