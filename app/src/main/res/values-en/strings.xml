@@ -74,4 +74,22 @@
     <string name="subscription_delete_message">Delete the “%1$s” subscription?</string>
     <string name="action_save">Save</string>
     <string name="action_cancel">Cancel</string>
+
+    <string name="settings_description">Manage app preferences and information.</string>
+    <string name="settings_profile_section">Default profile</string>
+    <string name="settings_profile_section_description">Choose the profile that will later guide server ranking and recommendations.</string>
+    <string name="settings_profile_gemini">Gemini</string>
+    <string name="settings_profile_gemini_description">Prioritize Gemini services and tools</string>
+    <string name="settings_profile_developer">Developer</string>
+    <string name="settings_profile_developer_description">Prioritize developer APIs and tools</string>
+    <string name="settings_profile_speed">Speed</string>
+    <string name="settings_profile_speed_description">Prioritize measured speed and stability</string>
+    <string name="settings_data_section">Data and privacy</string>
+    <string name="settings_confirm_clear_title">Confirm before clearing</string>
+    <string name="settings_confirm_clear_description">Ask for confirmation before clearing local data.</string>
+    <string name="settings_data_notice">Persistent preferences and data-management actions will be added in the storage stages.</string>
+    <string name="settings_about_section">About</string>
+    <string name="settings_app_name">App name</string>
+    <string name="settings_version">Version</string>
+    <string name="settings_about_description">M3 VPN Android initial release</string>
 </resources>
