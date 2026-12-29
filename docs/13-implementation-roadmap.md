@@ -122,7 +122,7 @@
 - [x] نگهداری متن خام کانفیگ در مدل Server برای استفاده موتور VPN در مراحل بعد.
 - [x] پذیرش خودکار: کاربر موفقیت `clean assembleDebug` را گزارش کرد؛ هشدار strip کتابخانه غیرمسدودکننده بود.
 - [x] پذیرش تست واحد: کاربر رفع خطای Shadowsocks و موفقیت اجرای مجموعه ۱۳ تست را تأیید کرد.
-- [ ] پذیرش دستی: بررسی ورودی URI/JSON و CRUD روی گوشی هنوز ثبت نشده است.
+- [x] پذیرش دستی: کاربر در 2026-12-29 بررسی URI/JSON و عملیات افزودن/ویرایش/حذف و امکانات صفحه سرورها روی گوشی را تأیید کرد.
 - [x] ثبت فایل‌ها و Commitهای پیاده‌سازی.
 - فایل‌ها: `presentation/servers/ServersScreen.kt`، `domain/model/Server.kt`، `domain/parser/ServerConfigParser.kt`، تست `ServerConfigParserTest.kt`، `presentation/navigation/M3VpnApp.kt` و منابع `values/strings.xml` و `values-en/strings.xml`.
 - Commitها: UI سرورها `bc508a1f9ff865509ff7d5043352e53ccdf8505d`؛ اتصال ناوبری `de535a42a03063ed31aed7336be06162529c1e8d`؛ رشته‌های فارسی `56f9b4dc2362a5f39bf21ad1d9ac277723aef25f`؛ رشته‌های انگلیسی `9973c12343632bec39ea1979f5e0bc8fa23eec41`.
