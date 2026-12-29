@@ -14,3 +14,6 @@ Clean JDK 17 build, unit tests pass, debug APK exists and checksum recorded. On 
 
 ## Order
 1 Build + wrapper; 2 storage/UI; 3 parser; 4 engine lifecycle; 5 latency; 6 speed/ranking; 7 build/test/docs. Build gate after every step. Scope cut: speed first, then advanced transport support; never cut security or truthful status.
+
+## Gemini-first product decision
+Default server-selection profile: Gemini. User may switch to Developer or Speed. Gemini Web/App, Gemini API and Google AI Studio are separate targets; network reachability does not establish account, region, quota or model access. No automatic connection or external probes without explicit user action/consent. Developer prioritizes API and AI Studio; Speed prioritizes measured network performance. Feature priority: P1 ranking and profiles after P0 engine validation; live service probes are conditional on approved endpoints and real-device validation.

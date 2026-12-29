@@ -10,3 +10,6 @@ Use VpnService.prepare and ActivityResult API. Start service only after permissi
 
 ## Verification
 Unit-test state reducer and fake engine; integration test actual adapter with pinned engine. Device: connect/disconnect, revoke, repeated start, process kill, no traffic leak and DNS behavior. Validate actual outbound IP through user-approved endpoint; never claim connection from UI state alone. No kill switch claim unless independently tested.
+
+## Service-aware verification
+Run optional, user-initiated service reachability checks through the active VPN only, using separately configured approved HTTPS endpoints for Gemini Web/App, API and AI Studio. No API key, account cookie or personal prompt in probes. Record reachability separately from authenticated/model success; DNS/TLS/timeout/HTTP errors remain distinct. Do not infer native app compatibility solely from a browser probe. If no approved endpoint or active tunnel exists, mark unknown, not failed. Do not bypass provider regional or access restrictions.
