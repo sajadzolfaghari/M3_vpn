@@ -4,6 +4,6 @@ data class Server(
     val id: String,
     val name: String,
     val protocol: String,
-    val config: String = "",
-    val subscriptionId: String? = null
+    val subscriptionId: String? = null,
+    val config: String = ""
 )
