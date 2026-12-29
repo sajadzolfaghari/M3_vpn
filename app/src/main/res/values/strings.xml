@@ -34,4 +34,24 @@
     <string name="home_no_server_selected">هنوز سروری انتخاب نشده</string>
     <string name="home_server_selection_description">برای مشاهده و انتخاب سرورهای موجود وارد بخش سرورها شوید.</string>
     <string name="home_browse_servers">مشاهده سرورها</string>
+
+    <string name="servers_add">افزودن سرور</string>
+    <string name="servers_search">جست‌وجوی نام یا پروتکل</string>
+    <string name="servers_favorites_filter">فقط علاقه‌مندی‌ها</string>
+    <string name="servers_empty_title">هنوز سروری اضافه نشده</string>
+    <string name="servers_empty_description">می‌توانی اولین سرور را به‌صورت دستی اضافه کنی.</string>
+    <string name="servers_add_first">افزودن اولین سرور</string>
+    <string name="servers_no_favorites">هنوز سرور علاقه‌مندی ثبت نشده است.</string>
+    <string name="servers_no_search_results">نتیجه‌ای برای جست‌وجوی شما پیدا نشد.</string>
+    <string name="servers_count">تعداد سرورها: %1$d</string>
+    <string name="servers_add_title">سرور جدید</string>
+    <string name="servers_edit_title">ویرایش سرور</string>
+    <string name="servers_name">نام سرور</string>
+    <string name="servers_protocol">پروتکل</string>
+    <string name="servers_edit">ویرایش</string>
+    <string name="servers_delete">حذف</string>
+    <string name="servers_delete_title">حذف سرور</string>
+    <string name="servers_delete_message">آیا از حذف «%1$s» مطمئن هستید؟</string>
+    <string name="action_save">ذخیره</string>
+    <string name="action_cancel">انصراف</string>
 </resources>
