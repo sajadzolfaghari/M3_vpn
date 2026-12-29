@@ -1,11 +1,11 @@
 package com.m3vpn.app.domain.parser
 
-import android.util.Base64
 import org.json.JSONArray
 import org.json.JSONObject
 import java.net.URI
 import java.net.URLDecoder
 import java.nio.charset.StandardCharsets
+import java.util.Base64
 
 data class ParsedServerConfig(
     val protocol: String,
@@ -115,7 +115,7 @@ object ServerConfigParser {
         val normalized = value.replace('-', '+').replace('_', '/')
         val padded = normalized + "=".repeat((4 - normalized.length % 4) % 4)
         return runCatching {
-            String(Base64.decode(padded, Base64.DEFAULT), StandardCharsets.UTF_8)
+            String(Base64.getDecoder().decode(padded), StandardCharsets.UTF_8)
         }.getOrElse { throw IllegalArgumentException("invalid_base64") }
     }
 
