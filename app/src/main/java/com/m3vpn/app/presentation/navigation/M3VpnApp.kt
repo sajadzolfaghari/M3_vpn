@@ -25,6 +25,7 @@ import com.m3vpn.app.domain.usecase.ObserveConnectionStateUseCase
 import com.m3vpn.app.presentation.home.HomeScreen
 import com.m3vpn.app.presentation.home.HomeViewModel
 import com.m3vpn.app.presentation.servers.ServersScreen
+import com.m3vpn.app.presentation.subscription.SubscriptionScreen
 import com.m3vpn.app.ui.components.M3SectionTitle
 import com.m3vpn.app.ui.components.M3SurfaceCard
 
@@ -84,7 +85,7 @@ fun M3VpnApp(observeConnectionState: ObserveConnectionStateUseCase) {
                 ServersScreen()
             }
             composable(AppDestination.SUBSCRIPTION.route) {
-                PlaceholderSectionScreen(AppDestination.SUBSCRIPTION)
+                SubscriptionScreen()
             }
             composable(AppDestination.SETTINGS.route) {
                 PlaceholderSectionScreen(AppDestination.SETTINGS)
