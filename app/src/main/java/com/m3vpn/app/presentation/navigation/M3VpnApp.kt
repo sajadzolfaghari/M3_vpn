@@ -24,6 +24,7 @@ import androidx.navigation.compose.rememberNavController
 import com.m3vpn.app.domain.usecase.ObserveConnectionStateUseCase
 import com.m3vpn.app.presentation.home.HomeScreen
 import com.m3vpn.app.presentation.home.HomeViewModel
+import com.m3vpn.app.presentation.servers.ServersScreen
 import com.m3vpn.app.ui.components.M3SectionTitle
 import com.m3vpn.app.ui.components.M3SurfaceCard
 
@@ -80,7 +81,7 @@ fun M3VpnApp(observeConnectionState: ObserveConnectionStateUseCase) {
                 )
             }
             composable(AppDestination.SERVERS.route) {
-                PlaceholderSectionScreen(AppDestination.SERVERS)
+                ServersScreen()
             }
             composable(AppDestination.SUBSCRIPTION.route) {
                 PlaceholderSectionScreen(AppDestination.SUBSCRIPTION)
