@@ -9,20 +9,20 @@ Android MVP — version 1.0.
 | Completed | 0 / 20 |
 | Progress | 0% |
 | In progress | 0 |
-| Needs test | 0 |
+| Needs test | 1 |
 | Blocked | 0 |
-| Pending | 20 |
+| Pending | 19 |
 
 | Phase | Status |
 |---|---|
-| Foundation (01–08) | Pending |
+| Foundation (01–08) | Needs Test |
 | Persistence (09–11) | Pending |
 | Subscriptions (12–13) | Pending |
 | VPN core (14–16) | Pending |
 | Intelligent selection (17–19) | Pending |
 | Release (20) | Pending |
 
-Next: Android Project Foundation (01). No verified build or APK is claimed.
+Active verification: Android Project Foundation (01) — source authored; wrapper and clean debug build remain unverified. No verified build or APK is claimed.
 
 ## Documentation
 

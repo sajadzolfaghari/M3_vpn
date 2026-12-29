@@ -4,13 +4,13 @@ Source of truth for Android version 1.0. Design contracts: docs/01–12.
 
 ## Progress
 
-Completed: **0 / 20 (0%)** · In progress: **0** · Needs test: **0** · Blocked: **0** · Pending: **20**
+Completed: **0 / 20 (0%)** · In progress: **0** · Needs test: **1** · Blocked: **0** · Pending: **19**
 
 Progress = completed / 20 × 100. Update this summary, stage index and README together.
 
 | Phase | Stages | Completed | Status |
 |---|---|---:|---|
-| Foundation | 1–8 | 0 / 8 | Pending |
+| Foundation | 1–8 | 0 / 8 | Needs Test |
 | Persistence | 9–11 | 0 / 3 | Pending |
 | Subscriptions | 12–13 | 0 / 2 | Pending |
 | VPN core | 14–16 | 0 / 3 | Pending |
@@ -31,7 +31,7 @@ Do not count untested work as complete. Record exact commands, files and results
 
 | # | Stage | Dependencies | Status |
 |---|---|---|---|
-| 1 | Android project | None | Pending |
+| 1 | Android project | None | Needs Test |
 | 2 | Architecture | 01 | Pending |
 | 3 | Design system | 02 | Pending |
 | 4 | Navigation | 02 | Pending |
@@ -58,14 +58,17 @@ Do not count untested work as complete. Record exact commands, files and results
 
 #### 01. Android project
 
-- Status: Pending
+- Status: Needs Test
 - Dependencies: None
 - [ ] Implement: Gradle wrapper, Kotlin, Compose, SDK, clean build
 - [ ] Acceptance: Clean debug build succeeds
-- [ ] Record files, commands and evidence.
-- Tests: Not run
-- Commit: —
-- Blocker / next action: —
+- [x] Record files, commands and evidence.
+- Tests: Not run (no Android SDK/JDK/Gradle execution environment in this GitHub editing session)
+- Commit: See branch history (foundation source and roadmap status committed together).
+- Blocker / next action: Official wrapper JAR, generated wrapper scripts and verified distribution checksum still required; install JDK 17 and Android SDK 35, then run clean assembleDebug. Do not mark complete before successful build.
+- Implemented: root and app Gradle Kotlin DSL, Android manifest, resources, MainActivity, Compose bootstrap and .gitignore.
+- Proposed package/application ID: com.m3vpn.app; SDK 26/35; Java 17.
+- Evidence: source commit and file inspection; no executable build evidence or APK.
 
 #### 02. Architecture
 
@@ -301,4 +304,4 @@ Do not count untested work as complete. Record exact commands, files and results
 
 | Date | Stage | Result | Evidence | Next action |
 |---|---|---|---|---|
-| — | — | No implementation verified at creation | — | Start stage 01 |
+| 2026-12-29 | 01 | Foundation source authored; build not run | Root/app Gradle files, manifest, MainActivity, resources | Complete trusted wrapper and verify clean build |
