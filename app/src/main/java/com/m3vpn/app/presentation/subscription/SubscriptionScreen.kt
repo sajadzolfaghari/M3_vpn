@@ -1,0 +1,246 @@
+package com.m3vpn.app.presentation.subscription
+
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.Button
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateListOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.unit.dp
+import com.m3vpn.app.R
+import com.m3vpn.app.ui.components.M3SectionTitle
+import com.m3vpn.app.ui.components.M3SurfaceCard
+import java.net.URI
+import java.util.UUID
+
+private data class SubscriptionItem(
+    val id: String,
+    val url: String,
+    val host: String,
+    val refreshMessage: String? = null
+)
+
+@Composable
+fun SubscriptionScreen() {
+    // Temporary in-memory state. Persistence and network refresh are implemented in stages 09–13.
+    val subscriptions = remember { mutableStateListOf<SubscriptionItem>() }
+    var showAddDialog by remember { mutableStateOf(false) }
+    var pendingDelete by remember { mutableStateOf<SubscriptionItem?>(null) }
+
+    Column(
+        modifier = Modifier
+            .fillMaxSize()
+            .padding(horizontal = 24.dp, vertical = 28.dp),
+        verticalArrangement = Arrangement.spacedBy(18.dp)
+    ) {
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.SpaceBetween
+        ) {
+            M3SectionTitle(text = stringResource(R.string.section_subscription_title))
+            Button(onClick = { showAddDialog = true }) {
+                Text(stringResource(R.string.subscription_add))
+            }
+        }
+
+        Text(
+            text = stringResource(R.string.subscription_description),
+            style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant
+        )
+
+        if (subscriptions.isEmpty()) {
+            M3SurfaceCard {
+                Column(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(24.dp),
+                    verticalArrangement = Arrangement.spacedBy(10.dp)
+                ) {
+                    Text(
+                        text = stringResource(R.string.subscription_empty_title),
+                        style = MaterialTheme.typography.titleMedium
+                    )
+                    Text(
+                        text = stringResource(R.string.subscription_empty_description),
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                    TextButton(onClick = { showAddDialog = true }) {
+                        Text(stringResource(R.string.subscription_add_first))
+                    }
+                }
+            }
+        } else {
+            Text(
+                text = stringResource(R.string.subscription_count, subscriptions.size),
+                style = MaterialTheme.typography.labelLarge,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
+            LazyColumn(
+                modifier = Modifier.weight(1f),
+                verticalArrangement = Arrangement.spacedBy(12.dp)
+            ) {
+                items(subscriptions, key = { it.id }) { item ->
+                    M3SurfaceCard {
+                        Column(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(16.dp),
+                            verticalArrangement = Arrangement.spacedBy(10.dp)
+                        ) {
+                            Text(item.host, style = MaterialTheme.typography.titleMedium)
+                            Text(
+                                text = stringResource(R.string.subscription_url_hidden),
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                            )
+                            Text(
+                                text = stringResource(R.string.subscription_not_refreshed),
+                                style = MaterialTheme.typography.labelMedium,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                            )
+                            item.refreshMessage?.let { message ->
+                                Text(
+                                    text = stringResource(R.string.subscription_refresh_not_ready),
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = MaterialTheme.colorScheme.error
+                                )
+                            }
+                            Row(
+                                modifier = Modifier.fillMaxWidth(),
+                                horizontalArrangement = Arrangement.End
+                            ) {
+                                TextButton(onClick = {
+                                    val index = subscriptions.indexOfFirst { it.id == item.id }
+                                    if (index >= 0) {
+                                        subscriptions[index] = item.copy(refreshMessage = "not_ready")
+                                    }
+                                }) {
+                                    Text(stringResource(R.string.subscription_refresh))
+                                }
+                                TextButton(onClick = { pendingDelete = item }) {
+                                    Text(stringResource(R.string.servers_delete))
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    if (showAddDialog) {
+        AddSubscriptionDialog(
+            existingUrls = subscriptions.map { it.url },
+            onDismiss = { showAddDialog = false },
+            onAdd = { url, host ->
+                subscriptions.add(
+                    SubscriptionItem(
+                        id = UUID.randomUUID().toString(),
+                        url = url,
+                        host = host
+                    )
+                )
+                showAddDialog = false
+            }
+        )
+    }
+
+    pendingDelete?.let { item ->
+        AlertDialog(
+            onDismissRequest = { pendingDelete = null },
+            title = { Text(stringResource(R.string.subscription_delete_title)) },
+            text = { Text(stringResource(R.string.subscription_delete_message, item.host)) },
+            confirmButton = {
+                TextButton(onClick = {
+                    subscriptions.removeAll { it.id == item.id }
+                    pendingDelete = null
+                }) {
+                    Text(stringResource(R.string.servers_delete))
+                }
+            },
+            dismissButton = {
+                TextButton(onClick = { pendingDelete = null }) {
+                    Text(stringResource(R.string.action_cancel))
+                }
+            }
+        )
+    }
+}
+
+@Composable
+private fun AddSubscriptionDialog(
+    existingUrls: List<String>,
+    onDismiss: () -> Unit,
+    onAdd: (String, String) -> Unit
+) {
+    var url by remember { mutableStateOf("") }
+    var validationMessage by remember { mutableStateOf<Int?>(null) }
+
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text(stringResource(R.string.subscription_add_title)) },
+        text = {
+            Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                OutlinedTextField(
+                    value = url,
+                    onValueChange = {
+                        url = it
+                        validationMessage = null
+                    },
+                    modifier = Modifier.fillMaxWidth(),
+                    label = { Text(stringResource(R.string.subscription_url_label)) },
+                    placeholder = { Text(stringResource(R.string.subscription_url_hint)) },
+                    singleLine = true
+                )
+                validationMessage?.let { messageRes ->
+                    Text(
+                        text = stringResource(messageRes),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.error
+                    )
+                }
+            }
+        },
+        confirmButton = {
+            TextButton(onClick = {
+                val normalized = url.trim()
+                val parsed = runCatching { URI(normalized) }.getOrNull()
+                when {
+                    parsed == null || !parsed.scheme.equals("https", ignoreCase = true) ||
+                        parsed.host.isNullOrBlank() -> {
+                        validationMessage = R.string.subscription_invalid_url
+                    }
+                    existingUrls.any { it.equals(normalized, ignoreCase = true) } -> {
+                        validationMessage = R.string.subscription_duplicate_url
+                    }
+                    else -> onAdd(normalized, parsed.host)
+                }
+            }) {
+                Text(stringResource(R.string.subscription_add))
+            }
+        },
+        dismissButton = {
+            TextButton(onClick = onDismiss) {
+                Text(stringResource(R.string.action_cancel))
+            }
+        }
+    )
+}
