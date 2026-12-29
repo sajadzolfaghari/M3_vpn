@@ -4,13 +4,13 @@ Source of truth for Android version 1.0. Design contracts: docs/01–12.
 
 ## Progress
 
-Completed: **0 / 20 (0%)** · In progress: **0** · Needs test: **1** · Blocked: **0** · Pending: **19**
+Completed: **1 / 20 (5%)** · In progress: **0** · Needs test: **0** · Blocked: **0** · Pending: **19**
 
 Progress = completed / 20 × 100. Update this summary, stage index and README together.
 
 | Phase | Stages | Completed | Status |
 |---|---|---:|---|
-| Foundation | 1–8 | 0 / 8 | Needs Test |
+| Foundation | 1–8 | 1 / 8 | In Progress |
 | Persistence | 9–11 | 0 / 3 | Pending |
 | Subscriptions | 12–13 | 0 / 2 | Pending |
 | VPN core | 14–16 | 0 / 3 | Pending |
@@ -31,7 +31,7 @@ Do not count untested work as complete. Record exact commands, files and results
 
 | # | Stage | Dependencies | Status |
 |---|---|---|---|
-| 1 | Android project | None | Needs Test |
+| 1 | Android project | None | Completed |
 | 2 | Architecture | 01 | Pending |
 | 3 | Design system | 02 | Pending |
 | 4 | Navigation | 02 | Pending |
@@ -58,17 +58,18 @@ Do not count untested work as complete. Record exact commands, files and results
 
 #### 01. Android project
 
-- Status: Needs Test
+- Status: Completed
 - Dependencies: None
-- [ ] Implement: Gradle wrapper, Kotlin, Compose, SDK, clean build
-- [ ] Acceptance: Clean debug build succeeds
+- [x] Implement: Gradle wrapper, Kotlin, Compose, SDK, clean build
+- [x] Acceptance: Clean debug build succeeds
 - [x] Record files, commands and evidence.
-- Tests: Not run (no Android SDK/JDK/Gradle execution environment in this GitHub editing session)
-- Commit: See branch history (foundation source and roadmap status committed together).
-- Blocker / next action: Official Gradle 8.9 wrapper JAR and scripts added; JAR SHA-256 verified against Gradle release checksum and distribution checksum pinned. Install JDK 17 and Android SDK 35, then run clean assembleDebug. Do not mark complete before successful build.
-- Implemented: root and app Gradle Kotlin DSL, Android manifest, resources, MainActivity, Compose bootstrap and .gitignore.
-- Proposed package/application ID: com.m3vpn.app; SDK 26/35; Java 17.
-- Evidence: source commit and file inspection; wrapper JAR SHA-256 498495120a03b9a6ab5d155f5de3c8f0d986a449153702fb80fc80e134484f17; official Gradle 8.9 scripts and pinned distribution checksum. No executable build evidence or APK.
+- Tests: User-reported Windows PowerShell execution on 2026-12-29: ` .\gradlew.bat clean assembleDebug ` (without surrounding spaces: `.\gradlew.bat clean assembleDebug`) — BUILD SUCCESSFUL in 10m 5s; 36 actionable tasks (35 executed, 1 up-to-date). Verified from supplied output, not rerun by documentation editor.
+- Commit: Foundation source e5796e9f50be3fdafb8b13912bf3d4db67b5d2eb; wrapper c5380b6154d214cab0daced49d9db923b4cb7e77.
+- Blocker / next action: None for Stage 01 acceptance. Stage 02 architecture is next. Device install/launch not tested and not claimed.
+- Implemented: root and app Gradle Kotlin DSL, Android manifest, resources, MainActivity, Compose bootstrap and .gitignore; official Gradle 8.9 wrapper with pinned distribution checksum.
+- Package/application ID configured: com.m3vpn.app; min/compile SDK 26/35; Java 17.
+- Evidence: User reported Temurin JDK 17.0.21.1, Gradle 8.9, SDK platform android-35 and build-tools 35.0.0 installed; Gradle also installed build-tools 34.0.0 during build. PowerShell listed app/build/outputs/apk/debug/app-debug.apk (9,445,788 bytes) and output-metadata.json (397 bytes), dated 2026-12-29 14:14 local time. APK bytes/checksum not independently verified by editor.
+- Non-blocking build messages: SDK XML v4 compatibility warning; libandroidx.graphics.path.so packaged unstripped. Track for later toolchain/release review.
 
 #### 02. Architecture
 
@@ -304,4 +305,4 @@ Do not count untested work as complete. Record exact commands, files and results
 
 | Date | Stage | Result | Evidence | Next action |
 |---|---|---|---|---|
-| 2026-12-29 | 01 | Foundation source authored; build not run | Root/app Gradle files, manifest, MainActivity, resources | Complete trusted wrapper and verify clean build |
+| 2026-12-29 | 01 | Completed — user-reported clean debug build | Windows PowerShell: Gradle 8.9, JDK 17.0.21.1; BUILD SUCCESSFUL (10m 5s); 36 tasks; app-debug.apk 9,445,788 bytes | Begin Stage 02 architecture |
