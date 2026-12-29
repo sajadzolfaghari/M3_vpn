@@ -89,8 +89,11 @@ object ServerConfigParser {
         require(!uri.host.isNullOrBlank()) { "missing_server_host" }
         require(uri.port in 1..65535) { "invalid_server_port" }
 
+        // Read the fragment from the original link. For legacy Base64 SS links,
+        // the decoded URI is reconstructed without the original #remark suffix.
+        val originalFragment = raw.substringAfter("#", "")
         val name = firstNonBlank(
-            decodeFragment(uri.rawFragment.orEmpty()),
+            decodeFragment(originalFragment),
             uri.host,
             normalizedScheme.uppercase()
         )
