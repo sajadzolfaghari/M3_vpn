@@ -98,7 +98,7 @@
 - فایل‌ها: `presentation/navigation/AppDestination.kt`، `presentation/navigation/M3VpnApp.kt`، `MainActivity.kt`، `app/build.gradle.kts`، `strings.xml` و `AppDestinationTest.kt`.
 - وابستگی جدید: `androidx.navigation:navigation-compose:2.8.5`.
 - رفتار: انتخاب هر تب با `launchSingleTop` و `saveState/restoreState` انجام می‌شود؛ NavHost مدیریت Back را بر عهده دارد. سه صفحه غیرخانه فعلاً placeholder هستند و در مراحل ۰۶ تا ۰۸ تکمیل می‌شوند.
-- تست: هنوز اجرا نشده؛ Commit: در حال ثبت؛ اقدام بعدی: کاربر بیلد و تست را اجرا کند و سپس ناوبری را روی دستگاه بررسی کند.
+- تست: هنوز اجرا نشده؛ Commit پیاده‌سازی: 0ddd35fd8aab5799a93739b3ca0e40add49810d9؛ اقدام بعدی: کاربر بیلد و تست را اجرا کند و سپس ناوبری را روی دستگاه بررسی کند.
 
 #### 05. صفحه خانه
 - وضعیت: در انتظار؛ وابستگی: 03–04.
