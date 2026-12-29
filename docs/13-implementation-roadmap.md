@@ -65,10 +65,10 @@ Do not count untested work as complete. Record exact commands, files and results
 - [x] Record files, commands and evidence.
 - Tests: Not run (no Android SDK/JDK/Gradle execution environment in this GitHub editing session)
 - Commit: See branch history (foundation source and roadmap status committed together).
-- Blocker / next action: Official wrapper JAR, generated wrapper scripts and verified distribution checksum still required; install JDK 17 and Android SDK 35, then run clean assembleDebug. Do not mark complete before successful build.
+- Blocker / next action: Official Gradle 8.9 wrapper JAR and scripts added; JAR SHA-256 verified against Gradle release checksum and distribution checksum pinned. Install JDK 17 and Android SDK 35, then run clean assembleDebug. Do not mark complete before successful build.
 - Implemented: root and app Gradle Kotlin DSL, Android manifest, resources, MainActivity, Compose bootstrap and .gitignore.
 - Proposed package/application ID: com.m3vpn.app; SDK 26/35; Java 17.
-- Evidence: source commit and file inspection; no executable build evidence or APK.
+- Evidence: source commit and file inspection; wrapper JAR SHA-256 498495120a03b9a6ab5d155f5de3c8f0d986a449153702fb80fc80e134484f17; official Gradle 8.9 scripts and pinned distribution checksum. No executable build evidence or APK.
 
 #### 02. Architecture
 

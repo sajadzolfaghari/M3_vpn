@@ -22,7 +22,7 @@ Android MVP — version 1.0.
 | Intelligent selection (17–19) | Pending |
 | Release (20) | Pending |
 
-Active verification: Android Project Foundation (01) — source authored; wrapper and clean debug build remain unverified. No verified build or APK is claimed.
+Active verification: Android Project Foundation (01) — source authored; official Gradle 8.9 wrapper added and checksum verified; clean debug build remains unverified. No verified build or APK is claimed.
 
 ## Documentation
 
