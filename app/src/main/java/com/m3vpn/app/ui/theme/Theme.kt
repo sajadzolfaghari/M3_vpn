@@ -5,9 +5,8 @@ import androidx.compose.material3.darkColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.unit.LayoutDirection
-import java.util.Locale
-
 private val M3VpnDarkColorScheme = darkColorScheme(
     primary = M3VpnColors.Primary,
     onPrimary = M3VpnColors.OnPrimary,
@@ -28,7 +27,7 @@ private val RtlLanguages = setOf("ar", "fa", "he", "ur", "ps", "sd", "ug", "yi")
 
 @Composable
 fun M3VpnTheme(content: @Composable () -> Unit) {
-    val language = Locale.getDefault().language
+    val language = LocalConfiguration.current.locales[0].language
     val direction = if (language in RtlLanguages) LayoutDirection.Rtl else LayoutDirection.Ltr
 
     CompositionLocalProvider(LocalLayoutDirection provides direction) {
