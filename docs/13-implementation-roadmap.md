@@ -81,10 +81,14 @@
 
 #### 03. سیستم طراحی
 - وضعیت: در حال انجام؛ وابستگی: 02.
-- [ ] پیاده‌سازی: توکن AMOLED، RTL فارسی و اجزای دسترس‌پذیر.
-- [ ] پذیرش: Preview RTL، کنتراست و هدف لمس تأیید شوند.
-- [ ] ثبت فایل‌ها، دستورات و شواهد.
-- تست: پس از پیاده‌سازی اجرا می‌شود؛ Commit: در انتظار؛ مانع/اقدام بعدی: بیلد و بازبینی Preview فارسی.
+- [x] پیاده‌سازی: توکن‌های AMOLED، پالت رنگ، Typography، Shape، پشتیبانی RTL فارسی و زبان‌های راست‌به‌چپ، و اجزای پایه قابل استفاده مجدد.
+- [ ] پذیرش: Preview RTL، کنتراست، چیدمان و هدف لمس در Android Studio یا دستگاه بازبینی بصری شوند.
+- [x] ثبت فایل‌ها، دستورات و شواهد.
+- فایل‌های اصلی: `ui/theme/Color.kt`، `Type.kt`، `Shape.kt`، `Theme.kt`، `ui/components/M3PrimaryButton.kt`، `M3SurfaceCard.kt`، `M3StatusChip.kt`، `M3SectionTitle.kt`، `DesignSystemPreview.kt`، `HomeScreen.kt` و `MainActivity.kt`؛ به‌روزرسانی README و این نقشه راه.
+- تست بیلد: کاربر در 2026-12-29 دستور `.\\gradlew.bat clean assembleDebug` را اجرا کرد؛ `BUILD SUCCESSFUL in 5s`، 36 actionable tasks (35 executed، 1 up-to-date). هشدار `Unable to strip ... libandroidx.graphics.path.so` غیرمسدودکننده بود و کتابخانه بدون strip بسته‌بندی شد.
+- تست واحد: کاربر دستور `.\\gradlew.bat testDebugUnitTest` را اجرا کرد؛ `BUILD SUCCESSFUL in 2s`، 22 actionable tasks (6 executed، 16 up-to-date).
+- Commitهای کد و مستندات در شاخه `نسخه1.0` ثبت شده‌اند؛ بررسی بصری UI هنوز از سوی کاربر تأیید نشده است.
+- مانع/اقدام بعدی: مشاهده `DesignSystemPreview.kt` در Compose Preview یا اجرای APK روی Emulator/گوشی و اعلام نتیجه. تا آن زمان مرحله ۰۳ تکمیل‌شده نیست.
 
 #### 04. ناوبری
 - وضعیت: در انتظار؛ وابستگی: 02.
@@ -231,4 +235,4 @@
 |---|---|---|---|---|
 | 2026-12-29 | 01 | تکمیل‌شده — بیلد پاک گزارش‌شده توسط کاربر | Windows PowerShell: Gradle 8.9، JDK 17.0.21.1؛ BUILD SUCCESSFUL (10m 5s)؛ 36 کار؛ app-debug.apk با 9,445,788 بایت | شروع مرحله ۰۲ معماری |
 | 2026-12-29 | 02 | تکمیل‌شده — تست واحد موفق گزارش‌شده توسط کاربر | Windows PowerShell: `.\\gradlew.bat testDebugUnitTest`؛ BUILD SUCCESSFUL در 6s؛ 22 actionable tasks (22 executed). خطای کامپایل تست AppContainer پیش از این رفع و در Commit `3891526f534cb97e6156281786cab05491489b33` ثبت شد. | شروع مرحله ۰۳ سیستم طراحی |
-| 2026-12-29 | 03 | در حال انجام — توکن‌ها و اجزای پایه در حال اضافه‌شدن | Commit آغاز مرحله پس از ثبت تغییرات | بیلد، بررسی Preview RTL و بازبینی کنتراست و لمس |
+| 2026-12-29 | 03 | پیاده‌سازی انجام شد؛ بیلد و تست واحد موفق؛ بازبینی بصری در انتظار | `.\\gradlew.bat clean assembleDebug` → BUILD SUCCESSFUL در 5s؛ `.\\gradlew.bat testDebugUnitTest` → BUILD SUCCESSFUL در 2s | مشاهده Preview RTL یا اجرای APK و تأیید چیدمان، رنگ‌ها و خوانایی |
