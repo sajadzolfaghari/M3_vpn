@@ -55,6 +55,23 @@
     <string name="servers_delete">حذف</string>
     <string name="servers_delete_title">حذف سرور</string>
     <string name="servers_delete_message">آیا از حذف «%1$s» مطمئن هستید؟</string>
+    <string name="subscription_add">افزودن اشتراک</string>
+    <string name="subscription_description">لینک‌های HTTPS اشتراک را مدیریت کن. دریافت و همگام‌سازی واقعی در مرحله بعد اضافه می‌شود.</string>
+    <string name="subscription_empty_title">هنوز اشتراکی اضافه نشده</string>
+    <string name="subscription_empty_description">برای شروع، لینک HTTPS اشتراک خود را اضافه کن.</string>
+    <string name="subscription_add_first">افزودن اولین اشتراک</string>
+    <string name="subscription_count">تعداد اشتراک‌ها: %1$d</string>
+    <string name="subscription_add_title">افزودن لینک اشتراک</string>
+    <string name="subscription_url_label">آدرس اشتراک</string>
+    <string name="subscription_url_hint">https://example.com/...</string>
+    <string name="subscription_invalid_url">آدرس معتبر HTTPS وارد کن.</string>
+    <string name="subscription_duplicate_url">این لینک قبلاً اضافه شده است.</string>
+    <string name="subscription_url_hidden">آدرس کامل برای محافظت از اطلاعات محرمانه نمایش داده نمی‌شود.</string>
+    <string name="subscription_not_refreshed">هنوز دریافت نشده</string>
+    <string name="subscription_refresh">تازه‌سازی</string>
+    <string name="subscription_refresh_not_ready">دریافت آنلاین اشتراک در مرحله ۱۳ فعال می‌شود.</string>
+    <string name="subscription_delete_title">حذف اشتراک</string>
+    <string name="subscription_delete_message">اشتراک «%1$s» حذف شود؟</string>
     <string name="action_save">ذخیره</string>
     <string name="action_cancel">انصراف</string>
 </resources>
