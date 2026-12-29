@@ -27,15 +27,15 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.m3vpn.app.R
 import com.m3vpn.app.domain.model.Server
+import com.m3vpn.app.domain.parser.ParsedServerConfig
+import com.m3vpn.app.domain.parser.ServerConfigParser
 import com.m3vpn.app.ui.components.M3SectionTitle
 import com.m3vpn.app.ui.components.M3SurfaceCard
 import java.util.UUID
 
-private val supportedProtocols = listOf("VLESS", "VMess", "Trojan", "Shadowsocks")
-
 @Composable
 fun ServersScreen() {
-    // Temporary in-memory state for the screen stage. Room persistence is implemented in stage 09.
+    // Temporary in-memory state. Persistent storage is implemented in stages 09–11.
     val servers = remember { mutableStateListOf<Server>() }
     val favorites = remember { mutableStateListOf<String>() }
     var searchQuery by remember { mutableStateOf("") }
@@ -45,8 +45,9 @@ fun ServersScreen() {
     var serverPendingDelete by remember { mutableStateOf<Server?>(null) }
 
     val visibleServers = servers.filter { server ->
-        val matchesQuery = server.name.contains(searchQuery.trim(), ignoreCase = true) ||
-            server.protocol.contains(searchQuery.trim(), ignoreCase = true)
+        val query = searchQuery.trim()
+        val matchesQuery = server.name.contains(query, ignoreCase = true) ||
+            server.protocol.contains(query, ignoreCase = true)
         matchesQuery && (!favoritesOnly || server.id in favorites)
     }
 
@@ -154,13 +155,27 @@ fun ServersScreen() {
         ServerEditorDialog(
             initialServer = editingServer,
             onDismiss = { showEditor = false },
-            onSave = { name, protocol ->
+            onSave = { name, parsedConfig ->
                 val current = editingServer
+                val serverName = name.trim().ifBlank { parsedConfig.suggestedName }
                 if (current == null) {
-                    servers.add(Server(UUID.randomUUID().toString(), name, protocol))
+                    servers.add(
+                        Server(
+                            id = UUID.randomUUID().toString(),
+                            name = serverName,
+                            protocol = parsedConfig.protocol,
+                            config = parsedConfig.rawConfig
+                        )
+                    )
                 } else {
                     val index = servers.indexOfFirst { it.id == current.id }
-                    if (index >= 0) servers[index] = current.copy(name = name, protocol = protocol)
+                    if (index >= 0) {
+                        servers[index] = current.copy(
+                            name = serverName,
+                            protocol = parsedConfig.protocol,
+                            config = parsedConfig.rawConfig
+                        )
+                    }
                 }
                 showEditor = false
             }
@@ -240,13 +255,15 @@ private fun ServerCard(
 private fun ServerEditorDialog(
     initialServer: Server?,
     onDismiss: () -> Unit,
-    onSave: (String, String) -> Unit
+    onSave: (String, ParsedServerConfig) -> Unit
 ) {
     var name by remember(initialServer?.id) { mutableStateOf(initialServer?.name.orEmpty()) }
-    var protocol by remember(initialServer?.id) {
-        mutableStateOf(initialServer?.protocol ?: supportedProtocols.first())
+    var config by remember(initialServer?.id) { mutableStateOf(initialServer?.config.orEmpty()) }
+    var parseError by remember(initialServer?.id) { mutableStateOf(false) }
+
+    val parsedConfig = remember(config) {
+        if (config.isBlank()) null else runCatching { ServerConfigParser.parse(config) }.getOrNull()
     }
-    val isValid = name.isNotBlank()
 
     AlertDialog(
         onDismissRequest = onDismiss,
@@ -261,29 +278,55 @@ private fun ServerEditorDialog(
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 OutlinedTextField(
+                    value = config,
+                    onValueChange = {
+                        config = it
+                        parseError = false
+                    },
+                    modifier = Modifier.fillMaxWidth(),
+                    label = { Text(stringResource(R.string.servers_config_input)) },
+                    placeholder = { Text(stringResource(R.string.servers_config_hint)) },
+                    minLines = 4,
+                    maxLines = 7
+                )
+
+                if (parsedConfig != null) {
+                    Text(
+                        text = stringResource(R.string.servers_detected_protocol, parsedConfig.protocol),
+                        style = MaterialTheme.typography.labelLarge,
+                        color = MaterialTheme.colorScheme.primary
+                    )
+                } else if (config.isNotBlank() || parseError) {
+                    Text(
+                        text = stringResource(R.string.servers_invalid_config),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.error
+                    )
+                }
+
+                OutlinedTextField(
                     value = name,
                     onValueChange = { name = it },
                     modifier = Modifier.fillMaxWidth(),
-                    label = { Text(stringResource(R.string.servers_name)) },
+                    label = { Text(stringResource(R.string.servers_name_optional)) },
+                    placeholder = {
+                        Text(parsedConfig?.suggestedName ?: stringResource(R.string.servers_name_auto))
+                    },
                     singleLine = true
                 )
-                Text(
-                    text = stringResource(R.string.servers_protocol),
-                    style = MaterialTheme.typography.labelLarge
-                )
-                supportedProtocols.forEach { option ->
-                    FilterChip(
-                        selected = protocol == option,
-                        onClick = { protocol = option },
-                        label = { Text(option) }
-                    )
-                }
             }
         },
         confirmButton = {
             TextButton(
-                onClick = { onSave(name.trim(), protocol) },
-                enabled = isValid
+                onClick = {
+                    val parsed = runCatching { ServerConfigParser.parse(config) }.getOrNull()
+                    if (parsed == null) {
+                        parseError = true
+                    } else {
+                        onSave(name, parsed)
+                    }
+                },
+                enabled = parsedConfig != null
             ) {
                 Text(stringResource(R.string.action_save))
             }
