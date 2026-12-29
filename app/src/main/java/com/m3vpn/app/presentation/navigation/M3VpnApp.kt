@@ -33,6 +33,16 @@ fun M3VpnApp(observeConnectionState: ObserveConnectionStateUseCase) {
     val backStackEntry by navController.currentBackStackEntryAsState()
     val currentRoute = backStackEntry?.destination?.route
 
+    fun navigateToTopLevel(destination: AppDestination) {
+        navController.navigate(destination.route) {
+            popUpTo(navController.graph.findStartDestination().id) {
+                saveState = true
+            }
+            launchSingleTop = true
+            restoreState = true
+        }
+    }
+
     Scaffold(
         containerColor = MaterialTheme.colorScheme.background,
         bottomBar = {
@@ -43,15 +53,7 @@ fun M3VpnApp(observeConnectionState: ObserveConnectionStateUseCase) {
                 AppDestination.topLevel.forEach { destination ->
                     NavigationBarItem(
                         selected = currentRoute == destination.route,
-                        onClick = {
-                            navController.navigate(destination.route) {
-                                popUpTo(navController.graph.findStartDestination().id) {
-                                    saveState = true
-                                }
-                                launchSingleTop = true
-                                restoreState = true
-                            }
-                        },
+                        onClick = { navigateToTopLevel(destination) },
                         icon = {},
                         label = { Text(stringResource(destination.labelRes)) },
                         alwaysShowLabel = true
@@ -73,9 +75,7 @@ fun M3VpnApp(observeConnectionState: ObserveConnectionStateUseCase) {
                 HomeScreen(
                     state = state,
                     onBrowseServers = {
-                        navController.navigate(AppDestination.SERVERS.route) {
-                            launchSingleTop = true
-                        }
+                        navigateToTopLevel(AppDestination.SERVERS)
                     }
                 )
             }
