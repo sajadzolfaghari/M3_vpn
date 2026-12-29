@@ -1,6 +1,5 @@
 package com.m3vpn.app.domain.parser
 
-import org.json.JSONArray
 import org.json.JSONObject
 import java.net.URI
 import java.net.URLDecoder
