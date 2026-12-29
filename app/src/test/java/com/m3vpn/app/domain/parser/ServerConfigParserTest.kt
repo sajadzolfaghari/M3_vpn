@@ -29,9 +29,8 @@ class ServerConfigParserTest {
 
     @Test
     fun parsesShadowsocksEncodedUri() {
-        val payload = Base64.encodeToString(
-            "aes-128-gcm:password@example.com:8388".toByteArray(StandardCharsets.UTF_8),
-            Base64.NO_WRAP
+        val payload = Base64.getEncoder().encodeToString(
+            "aes-128-gcm:password@example.com:8388".toByteArray(StandardCharsets.UTF_8)
         )
         val result = ServerConfigParser.parse("ss://$payload#Singapore")
 
