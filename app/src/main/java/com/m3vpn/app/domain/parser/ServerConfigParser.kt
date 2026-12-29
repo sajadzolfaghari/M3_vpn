@@ -53,10 +53,10 @@ object ServerConfigParser {
             }
         }
 
-        require(detectedProtocol != null) { "unsupported_protocol" }
+        val protocol = detectedProtocol ?: throw IllegalArgumentException("unsupported_protocol")
         return ParsedServerConfig(
-            protocol = detectedProtocol,
-            suggestedName = suggestedName.ifBlank { detectedProtocol },
+            protocol = protocol,
+            suggestedName = suggestedName.ifBlank { protocol },
             rawConfig = raw
         )
     }
