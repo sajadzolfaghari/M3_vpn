@@ -5,7 +5,6 @@ import androidx.compose.material3.darkColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.platform.LocalLayoutDirection
-import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.unit.LayoutDirection
 private val M3VpnDarkColorScheme = darkColorScheme(
     primary = M3VpnColors.Primary,
@@ -23,14 +22,13 @@ private val M3VpnDarkColorScheme = darkColorScheme(
     onError = M3VpnColors.Background
 )
 
-private val RtlLanguages = setOf("ar", "fa", "he", "ur", "ps", "sd", "ug", "yi")
-
+/**
+ * The MVP interface is Persian-first. Keep its layout RTL regardless of the
+ * device language; switch direction when app-level localization is introduced.
+ */
 @Composable
 fun M3VpnTheme(content: @Composable () -> Unit) {
-    val language = LocalConfiguration.current.locales[0].language
-    val direction = if (language in RtlLanguages) LayoutDirection.Rtl else LayoutDirection.Ltr
-
-    CompositionLocalProvider(LocalLayoutDirection provides direction) {
+    CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Rtl) {
         MaterialTheme(
             colorScheme = M3VpnDarkColorScheme,
             typography = M3VpnTypography,
