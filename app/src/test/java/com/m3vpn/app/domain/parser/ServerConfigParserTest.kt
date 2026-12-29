@@ -1,10 +1,10 @@
 package com.m3vpn.app.domain.parser
 
-import android.util.Base64
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertThrows
 import org.junit.Test
 import java.nio.charset.StandardCharsets
+import java.util.Base64
 
 class ServerConfigParserTest {
     @Test
@@ -17,10 +17,9 @@ class ServerConfigParserTest {
 
     @Test
     fun parsesVmessUriAndExtractsRemark() {
-        val payload = Base64.encodeToString(
+        val payload = Base64.getEncoder().encodeToString(
             """{"v":"2","ps":"Tokyo","add":"example.com","port":"443","id":"uuid"}"""
-                .toByteArray(StandardCharsets.UTF_8),
-            Base64.NO_WRAP
+                .toByteArray(StandardCharsets.UTF_8)
         )
         val result = ServerConfigParser.parse("vmess://$payload")
 
