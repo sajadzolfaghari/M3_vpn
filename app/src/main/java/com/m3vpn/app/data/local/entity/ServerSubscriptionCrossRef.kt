@@ -21,7 +21,7 @@ import androidx.room.Index
             onDelete = ForeignKey.CASCADE
         )
     ],
-    indices = [Index("subscriptionId")]
+    indices = [Index(value = ["subscriptionId"])]
 )
 data class ServerSubscriptionCrossRef(
     val serverId: String,
