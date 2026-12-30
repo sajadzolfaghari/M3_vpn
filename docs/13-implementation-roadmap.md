@@ -439,3 +439,13 @@
 - [ ] تست Build و Unit و بررسی دستگاه پس از ادغام واقعی.
 - تصمیم: تا تکمیل بررسی‌ها Gradle و runtime تغییر نمی‌کنند. اتصال واقعی خارج از مرحله ۱۴ است.
 - منابع: https://github.com/XTLS/libXray/releases/tag/v26.12.22 ؛ https://api.github.com/repos/XTLS/libXray/releases/tags/v26.12.22 ؛ https://github.com/XTLS/libXray/blob/main/LICENSE ؛ https://github.com/XTLS/Xray-core/blob/main/LICENSE .
+
+
+### ادامه مرحله ۱۴ — دروازه سازگاری نسخه Native
+- Release رسمی libXray v26.12.22 و build رسمی موفق در GitHub Actions بررسی شد: https://github.com/XTLS/libXray/actions/workflows/build.yml .
+- راهنمای upstream API نسخه ۳: TestXray نمونه را بدون Start اعتبارسنجی می‌کند؛ تست اتصال و startup محسوب نمی‌شود. https://github.com/XTLS/libXray/blob/main/AGENTS.md .
+- ریسک تغییر قالب outbound در Xray-core v26.12.22 ثبت شد: settings.vnext و settings.servers قدیمی باید در mapper بررسی و با قالب جدید جایگزین شوند. گزارش upstream: https://github.com/XTLS/Xray-core/issues/7758 .
+- [ ] fixture چهار پروتکل با قالب نسخه ثابت و validation واقعی؛ هیچ کانفیگ اشتراک بدون نگاشت و تست سازگاری وارد موتور نشود.
+- [ ] بررسی مستقل checksum فایل دانلودی، ABI، حداقل API اندروید و مجوزهای ترانزیتی.
+- [ ] بررسی نسخه پایدار جایگزین پیش از ادغام؛ Latest بودن به تنهایی معیار پذیرش نیست.
+- وضعیت: فقط تحقیق مستند؛ هیچ تغییر runtime یا Gradle و هیچ تست اجرایی انجام نشده. مرحله ۱۴ باز است.
