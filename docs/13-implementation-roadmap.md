@@ -561,3 +561,16 @@ Get-Item (Join-Path $inner 'AndroidManifest.xml'),(Join-Path $inner 'classes.jar
 - [ ] بررسی امضای AAR و تطبیق ساختار خروجی با نسخه ثابت موتور.
 - [ ] اتصال Mapper به مدل واقعی Parser و ساخت fixture از URIهای آزمایشی.
 - Commitهای کد: 2284d3c و 0ba49eb. هیچ اتصال واقعی VPN یا native validation اجرا نشده؛ مرحله ۱۴ باز است.
+
+
+### مرحله ۱۴.۸ — اتصال Parser لینک به پروفایل Mapper (2026-12-30)
+- [x] افزودن `XrayProfileParser` برای تبدیل خروجی `ServerConfigParser` به DTO مستقل Mapper.
+- [x] پوشش لینک‌های VLESS، VMess، Trojan و Shadowsocks با استخراج endpoint، شناسه/رمز، روش رمزنگاری، flow، network، TLS/SNI و اطلاعات WebSocket در محدوده مدل فعلی.
+- [x] رد صریح Reality و transportهای پیاده‌سازی‌نشده؛ عدم تبدیل خاموش به TCP یا حذف گزینه‌های امنیتی.
+- [x] افزودن تست‌های واحد برای VLESS+TLS+WS، Trojan، Shadowsocks، VMess و رد Reality/gRPC.
+- محدودیت: ورودی JSON کامل Xray/V2Ray، قالب‌های پیچیده Shadowsocks، queryهای افزونه‌ای و transportهای خارج از TCP/WS هنوز به این مبدل متصل نشده‌اند. قالب تولیدی Mapper همچنان با AAR نسخه ثابت تطبیق داده نشده است.
+- [ ] اجرای `clean assembleDebug` و `testDebugUnitTest` توسط کاربر.
+- [ ] بازبینی دستی fixtureها و بررسی edge caseهای URI/credential؛ هیچ داده واقعی اشتراک در تست‌ها استفاده نشود.
+- [ ] بررسی API/manifest باینری v26.12.22 و تطبیق ساختار outbound با همان نسخه.
+- وضعیت: پیاده‌سازی و تست‌ها ثبت شدند، اما تا گزارش اجرای Gradle مرحله نیازمند تست است. هیچ native validation، اتصال VPN یا تست گوشی انجام نشده است.
+- Commitهای این گام: `144365b` و `48d9de1`.
