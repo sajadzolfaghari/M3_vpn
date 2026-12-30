@@ -576,3 +576,15 @@ Get-Item (Join-Path $inner 'AndroidManifest.xml'),(Join-Path $inner 'classes.jar
 - [ ] بررسی API/manifest باینری v26.12.22 و تطبیق ساختار outbound با همان نسخه.
 - وضعیت: Build و Unit Test این گام طبق گزارش کاربر موفق‌اند. این شواهد صحت اتصال واقعی، native validation، تست گوشی یا سازگاری outbound با AAR را تأیید نمی‌کنند؛ مرحله ۱۴ همچنان در حال انجام است.
 - Commitهای این گام: `144365b` و `48d9de1`.
+
+### مرحله ۱۴.۹ — تبدیل JSON تک‌سروری Xray/V2Ray به پروفایل Mapper (2026-12-30)
+- [x] اتصال `XrayProfileParser` به JSON کامل از مسیر `ServerConfigParser`.
+- [x] استخراج ساختارهای VLESS/VMess از `settings.vnext/users` و Trojan/Shadowsocks از `settings.servers`.
+- [x] استخراج transport TCP/WS، TLS serverName و WS path/Host در محدوده DTO فعلی.
+- [x] رد fail-closed برای routing، چند outbound/server/user، Reality، transport ناشناخته، TLS fingerprint/ALPN و allowInsecure؛ از حذف خاموش قابلیت‌ها جلوگیری می‌شود.
+- [x] افزودن fixtureهای ساختگی برای هر چهار پروتکل و تست رد routing، چند outbound و Reality.
+- محدودیت: این مرحله فقط JSON دارای دقیقاً یک outbound و یک endpoint/user را می‌پذیرد؛ فایل‌های چندسروری، routing، DNS، policy، mux، transportهای دیگر و تنظیمات TLS پیشرفته پشتیبانی نمی‌شوند. این محدودیت عمدی است تا رفتار فایل پیچیده به یک اتصال ساده تقلیل پیدا نکند.
+- [ ] اجرای `clean assembleDebug` و `testDebugUnitTest` توسط کاربر.
+- [ ] بازبینی fixtureها و بررسی سازگاری قالب تولیدی با باینری ثابت libXray v26.12.22.
+- وضعیت: کد و تست‌ها به شاخه اضافه شده‌اند؛ Build/Test این گام هنوز اجرا نشده است. هیچ native validation، اتصال VPN یا تست دستگاهی ادعا نمی‌شود.
+- Commitهای کد: `01b219e`، `520bd2e` و اصلاح اعتبارسنجی VLESS `df54a73`.
