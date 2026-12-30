@@ -92,4 +92,5 @@
     <string name="settings_app_name">App name</string>
     <string name="settings_version">Version</string>
     <string name="settings_about_description">M3 VPN Android initial release</string>
+    <string name="settings_about_credits">Made by Reza and Sajad</string>
 </resources>
