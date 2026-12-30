@@ -105,9 +105,10 @@ object XrayProfileParser {
                 wsPath = wsSettings.optString("path").ifBlank { null },
                 wsHost = headers.optString("Host").ifBlank { null },
             ).also {
-                if (user?.optString("encryption").orEmpty().isNotBlank() &&
-                    user.optString("encryption") != "none"
-                ) return XrayProfileParseResult.UnsupportedFeature
+                val encryption = user?.optString("encryption").orEmpty()
+                if (encryption.isNotBlank() && encryption != "none") {
+                    return XrayProfileParseResult.UnsupportedFeature
+                }
             }
             XrayProtocol.VMESS -> XrayServerProfile(
                 protocol = protocol,
