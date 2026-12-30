@@ -15,19 +15,19 @@ class NativeValidationEngineTest {
             NativeValidationResult.UNAVAILABLE to EngineValidation.Unavailable,
         )
         for ((input, expected) in cases) {
-            val engine = NativeValidationEngine { input }
+            val engine = NativeValidationEngine(validator = { input })
             assertFalse(engine.capabilities.nativeAvailable)
             assertEquals(expected, engine.validate(config))
         }
     }
 
     @Test fun bridgeFailureDoesNotExposeExceptionOrConfig() = runBlocking {
-        val engine = NativeValidationEngine { throw IllegalStateException("secret") }
+        val engine = NativeValidationEngine(validator = { throw IllegalStateException("secret") })
         assertEquals(EngineValidation.Unavailable, engine.validate(config))
     }
 
     @Test fun missingNativeLibraryFailsClosed() = runBlocking {
-        val engine = NativeValidationEngine { throw UnsatisfiedLinkError("secret") }
+        val engine = NativeValidationEngine(validator = { throw UnsatisfiedLinkError("secret") })
         assertEquals(EngineValidation.Unavailable, engine.validate(config))
     }
 }
