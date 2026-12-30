@@ -1,6 +1,7 @@
 package com.m3vpn.app.data.local
 
 import androidx.room.Room
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
 import org.junit.After
 import org.junit.Assert.assertEquals
@@ -84,7 +85,7 @@ class M3VpnDatabaseTest {
             )
         )
         val measurements = database.measurementDao().observeForServer(server.id)
-        val latest = kotlinx.coroutines.flow.first(measurements)
+        val latest = measurements.first()
         assertEquals(1, latest.size)
         assertEquals(42.0, latest.single().value!!, 0.0)
     }
