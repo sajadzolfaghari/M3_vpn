@@ -55,6 +55,28 @@ class XrayProfileParserTest {
         }
     }
 
+
+    @Test fun parsesFlatV26_12_22JsonForAllFourProtocols() {
+        val fixtures = listOf(
+            """{"outbounds":[{"protocol":"vless","settings":{"address":"vless-flat.test","port":443,"id":"00000000-0000-4000-8000-000000000001","encryption":"none","flow":"xtls-rprx-vision"},"streamSettings":{"network":"ws","security":"tls","tlsSettings":{"serverName":"vless-flat.test"},"wsSettings":{"path":"/edge","headers":{"Host":"vless-flat.test"}}}}]}""" to XrayProtocol.VLESS,
+            """{"outbounds":[{"protocol":"vmess","settings":{"address":"vmess-flat.test","port":443,"id":"00000000-0000-4000-8000-000000000002","security":"auto"}}]}""" to XrayProtocol.VMESS,
+            """{"outbounds":[{"protocol":"trojan","settings":{"address":"trojan-flat.test","port":443,"password":"fixture-secret"},"streamSettings":{"network":"tcp","security":"tls","tlsSettings":{"serverName":"trojan-flat.test"}}}]}""" to XrayProtocol.TROJAN,
+            """{"outbounds":[{"protocol":"shadowsocks","settings":{"address":"ss-flat.test","port":8388,"method":"aes-256-gcm","password":"fixture-secret"}}]}""" to XrayProtocol.SHADOWSOCKS
+        )
+        fixtures.forEach { (json, expected) ->
+            val parsed = ServerConfigParser.parse(json)
+            val result = XrayProfileParser.parse(parsed)
+            assertTrue("Expected flat $expected to parse", result is XrayProfileParseResult.Success)
+            val profile = (result as XrayProfileParseResult.Success).profile
+            assertEquals(expected, profile.protocol)
+            val mapped = XrayOutboundMapper.map(profile) as XrayMappingResult.Success
+            val settings = org.json.JSONObject(mapped.configuration.json)
+                .getJSONArray("outbounds").getJSONObject(0).getJSONObject("settings")
+            assertFalse(settings.has("vnext"))
+            assertFalse(settings.has("servers"))
+        }
+    }
+
     @Test fun rejectsJsonWithRoutingOrMultipleOutbounds() {
         val routing = """{"routing":{"rules":[]},"outbounds":[{"protocol":"trojan","settings":{"servers":[{"address":"x.test","port":443,"password":"x"}]}}]}"""
         val multiple = """{"outbounds":[{"protocol":"trojan","settings":{"servers":[{"address":"x.test","port":443,"password":"x"}]}},{"protocol":"freedom","settings":{}}]}"""
