@@ -112,6 +112,25 @@ class RoomRepositoryTest {
         assertTrue(subscriptions.observeSubscriptions().first().isEmpty())
     }
 
+    @Test
+    fun deletingSubscriptionPrunesOnlyUnownedImportedServers() = runBlocking {
+        subscriptions.addSubscription(Subscription("sub1", "One", "https://example.com/one"))
+        subscriptions.addSubscription(Subscription("sub2", "Two", "https://example.com/two"))
+        val raw = "vless://user@example.com:443#test"
+        servers.saveServer(Server("owned", "Owned", "VLESS", config = raw, isManual = false), isManual = false)
+        servers.saveServer(Server("shared", "Shared", "VLESS", config = raw, isManual = false), isManual = false)
+        servers.saveServer(Server("manual", "Manual", "VLESS", config = raw))
+        servers.saveServer(Server("legacy", "Legacy orphan", "VLESS", config = raw, isManual = false), isManual = false)
+        val links = database.serverSubscriptionDao()
+        links.addLink(com.m3vpn.app.data.local.entity.ServerSubscriptionCrossRef("owned", "sub1"))
+        links.addLink(com.m3vpn.app.data.local.entity.ServerSubscriptionCrossRef("shared", "sub1"))
+        links.addLink(com.m3vpn.app.data.local.entity.ServerSubscriptionCrossRef("shared", "sub2"))
+        subscriptions.deleteSubscription("sub1")
+        assertEquals(setOf("shared", "manual"), servers.observeServers().first().map { it.id }.toSet())
+        subscriptions.deleteSubscription("sub2")
+        assertEquals(setOf("manual"), servers.observeServers().first().map { it.id }.toSet())
+    }
+
     private class TestCipher : SecretCipher {
         override fun encrypt(plainText: String): EncryptedSecret {
             val bytes = plainText.toByteArray().reversedArray()
