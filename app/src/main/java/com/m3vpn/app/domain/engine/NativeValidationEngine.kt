@@ -26,7 +26,7 @@ class NativeValidationEngine(
 
     override val capabilities = EngineCapabilities(
         setOf("vless", "vmess", "trojan", "shadowsocks"),
-        true,
+        false, // No verified native runtime is wired in this release.
     )
 
     override suspend fun validate(configuration: EngineConfiguration): EngineValidation =
