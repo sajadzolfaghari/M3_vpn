@@ -23,6 +23,7 @@ import androidx.compose.runtime.rememberCoroutineScope
 import kotlinx.coroutines.launch
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.platform.LocalClipboardManager
 import androidx.compose.ui.text.TextRange
 import androidx.compose.ui.text.input.TextFieldValue
@@ -66,17 +67,17 @@ fun SubscriptionScreen(repository: SubscriptionRepository, refreshService: Subsc
     Column(
         modifier = Modifier
             .fillMaxSize()
-            .padding(horizontal = 24.dp, vertical = 28.dp),
+            .padding(horizontal = 24.dp, vertical = 12.dp),
         verticalArrangement = Arrangement.spacedBy(18.dp)
     ) {
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.SpaceBetween
+        // Keep the primary action in the non-scrolling header, with a full row
+        // of its own so title length, font scale and RTL cannot push it off-screen.
+        M3SectionTitle(text = stringResource(R.string.section_subscription_title))
+        Button(
+            modifier = Modifier.fillMaxWidth().testTag("subscription_add"),
+            onClick = { showAddDialog = true }
         ) {
-            M3SectionTitle(text = stringResource(R.string.section_subscription_title))
-            Button(onClick = { showAddDialog = true }) {
-                Text(stringResource(R.string.subscription_add))
-            }
+            Text(stringResource(R.string.subscription_add))
         }
 
         Text(
@@ -117,7 +118,7 @@ fun SubscriptionScreen(repository: SubscriptionRepository, refreshService: Subsc
                 Text(stringResource(if (refreshing) R.string.subscription_refreshing else R.string.subscription_refresh_all))
             }
             LazyColumn(
-                modifier = Modifier.weight(1f),
+                modifier = Modifier.weight(1f).testTag("subscription_list"),
                 verticalArrangement = Arrangement.spacedBy(12.dp)
             ) {
                 items(subscriptions, key = { it.id }) { item ->
