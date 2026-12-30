@@ -16,11 +16,13 @@ import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.remember
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.compose.runtime.rememberCoroutineScope
+import kotlinx.coroutines.launch
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
@@ -29,15 +31,15 @@ import com.m3vpn.app.R
 import com.m3vpn.app.domain.model.Server
 import com.m3vpn.app.domain.parser.ParsedServerConfig
 import com.m3vpn.app.domain.parser.ServerConfigParser
+import com.m3vpn.app.domain.repository.ServerRepository
 import com.m3vpn.app.ui.components.M3SectionTitle
 import com.m3vpn.app.ui.components.M3SurfaceCard
 import java.util.UUID
 
 @Composable
-fun ServersScreen() {
-    // Temporary in-memory state. Persistent storage is implemented in stages 09–11.
-    val servers = remember { mutableStateListOf<Server>() }
-    val favorites = remember { mutableStateListOf<String>() }
+fun ServersScreen(repository: ServerRepository) {
+    val servers by repository.observeServers().collectAsStateWithLifecycle(initialValue = emptyList())
+    val scope = rememberCoroutineScope()
     var searchQuery by remember { mutableStateOf("") }
     var favoritesOnly by remember { mutableStateOf(false) }
     var editingServer by remember { mutableStateOf<Server?>(null) }
@@ -48,7 +50,7 @@ fun ServersScreen() {
         val query = searchQuery.trim()
         val matchesQuery = server.name.contains(query, ignoreCase = true) ||
             server.protocol.contains(query, ignoreCase = true)
-        matchesQuery && (!favoritesOnly || server.id in favorites)
+        matchesQuery && (!favoritesOnly || server.favorite)
     }
 
     Column(
@@ -135,11 +137,8 @@ fun ServersScreen() {
                 items(visibleServers, key = { it.id }) { server ->
                     ServerCard(
                         server = server,
-                        isFavorite = server.id in favorites,
-                        onFavorite = {
-                            if (server.id in favorites) favorites.remove(server.id)
-                            else favorites.add(server.id)
-                        },
+                        isFavorite = server.favorite,
+                        onFavorite = { scope.launch { repository.setFavorite(server.id, !server.favorite) } },
                         onEdit = {
                             editingServer = server
                             showEditor = true
@@ -158,26 +157,18 @@ fun ServersScreen() {
             onSave = { name, parsedConfig ->
                 val current = editingServer
                 val serverName = name.trim().ifBlank { parsedConfig.suggestedName }
-                if (current == null) {
-                    servers.add(
-                        Server(
-                            id = UUID.randomUUID().toString(),
-                            name = serverName,
-                            protocol = parsedConfig.protocol,
-                            config = parsedConfig.rawConfig
-                        )
-                    )
+                val updated = if (current == null) {
+                    Server(id = UUID.randomUUID().toString(), name = serverName,
+                        protocol = parsedConfig.protocol, config = parsedConfig.rawConfig)
                 } else {
-                    val index = servers.indexOfFirst { it.id == current.id }
-                    if (index >= 0) {
-                        servers[index] = current.copy(
-                            name = serverName,
-                            protocol = parsedConfig.protocol,
-                            config = parsedConfig.rawConfig
-                        )
-                    }
+                    current.copy(name = serverName, protocol = parsedConfig.protocol,
+                        config = parsedConfig.rawConfig)
                 }
-                showEditor = false
+                scope.launch {
+                    runCatching {
+                        repository.saveServer(updated, favorite = current?.favorite ?: false, isManual = true)
+                    }.onSuccess { showEditor = false }
+                }
             }
         )
     }
@@ -189,9 +180,10 @@ fun ServersScreen() {
             text = { Text(stringResource(R.string.servers_delete_message, server.name)) },
             confirmButton = {
                 TextButton(onClick = {
-                    servers.removeAll { it.id == server.id }
-                    favorites.remove(server.id)
-                    serverPendingDelete = null
+                    scope.launch {
+                        runCatching { repository.deleteServer(server.id) }
+                            .onSuccess { serverPendingDelete = null }
+                    }
                 }) {
                     Text(stringResource(R.string.servers_delete))
                 }
