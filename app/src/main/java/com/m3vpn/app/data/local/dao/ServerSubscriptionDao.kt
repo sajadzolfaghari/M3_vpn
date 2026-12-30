@@ -27,6 +27,9 @@ interface ServerSubscriptionDao {
     @Query("DELETE FROM servers WHERE id = :serverId AND isManual = 0 AND NOT EXISTS (SELECT 1 FROM server_subscription WHERE serverId = :serverId)")
     suspend fun deleteIfUnowned(serverId: String)
 
+    @Query("DELETE FROM servers WHERE isManual = 0 AND NOT EXISTS (SELECT 1 FROM server_subscription WHERE serverId = servers.id)")
+    suspend fun deleteAllUnownedImported(): Int
+
     @Transaction
     @Query("SELECT * FROM servers WHERE id = :serverId")
     fun observeServerWithSubscriptions(serverId: String): Flow<ServerWithSubscriptions?>
