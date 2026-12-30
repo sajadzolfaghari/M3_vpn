@@ -19,6 +19,9 @@ interface SubscriptionDao {
     @Query("SELECT * FROM subscriptions ORDER BY createdAt DESC")
     fun observeAll(): Flow<List<SubscriptionEntity>>
 
+    @Query("UPDATE subscriptions SET displayName = :name, url_ciphertext = :ciphertext, url_nonce = :nonce, updatedAt = :updatedAt WHERE id = :id")
+    suspend fun updateDetails(id: String, name: String, ciphertext: ByteArray, nonce: ByteArray, updatedAt: Long): Int
+
     @Query("DELETE FROM subscriptions WHERE id = :subscriptionId")
     suspend fun deleteById(subscriptionId: String)
 
