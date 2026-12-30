@@ -8,6 +8,8 @@ import com.m3vpn.app.data.local.relation.ServerWithSubscriptions
 import com.m3vpn.app.data.security.SecretCipher
 import com.m3vpn.app.domain.model.Server
 import com.m3vpn.app.domain.repository.ServerRepository
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
 import org.json.JSONObject
@@ -24,6 +26,10 @@ class RoomServerRepository(
     override fun observeServers(): Flow<List<Server>> = serverDao.observeAllWithSubscriptions().map { rows ->
         rows.map(::toDomain)
     }
+
+    override fun observeServerSummaries(): Flow<List<Server>> = serverDao.observeServerList().map { rows ->
+        rows.map { Server(id = it.id, name = it.displayName, protocol = it.protocol, config = "", favorite = it.favorite, isManual = it.isManual) }
+    }.flowOn(Dispatchers.Default)
 
     override suspend fun getServer(id: String): Server? = runCatching {
         serverDao.getWithSubscriptions(id)?.let(::toDomain)
