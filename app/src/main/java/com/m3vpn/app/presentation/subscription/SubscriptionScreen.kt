@@ -26,6 +26,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.m3vpn.app.R
+import com.m3vpn.app.data.subscription.SubscriptionRefreshService
+import com.m3vpn.app.data.subscription.RefreshResult
 import com.m3vpn.app.ui.components.M3SectionTitle
 import com.m3vpn.app.ui.components.M3SurfaceCard
 import com.m3vpn.app.domain.model.Subscription
@@ -34,10 +36,23 @@ import java.net.URI
 import java.util.UUID
 
 @Composable
-fun SubscriptionScreen(repository: SubscriptionRepository) {
+fun SubscriptionScreen(repository: SubscriptionRepository, refreshService: SubscriptionRefreshService) {
     val subscriptions by repository.observeSubscriptions().collectAsStateWithLifecycle(initialValue = emptyList())
     val scope = rememberCoroutineScope()
-    var refreshNotices by remember { mutableStateOf<Set<String>>(emptySet()) }
+    var refreshResults by remember { mutableStateOf<Map<String, RefreshResult>>(emptyMap()) }
+    var refreshing by remember { mutableStateOf(false) }
+    fun refresh(ids: List<String>) {
+        if (refreshing) return
+        refreshing = true
+        scope.launch {
+            try {
+                for (id in ids) {
+                    val result = refreshService.refresh(id)
+                    refreshResults = refreshResults + (id to result)
+                }
+            } finally { refreshing = false }
+        }
+    }
     var showAddDialog by remember { mutableStateOf(false) }
     var editing by remember { mutableStateOf<Subscription?>(null) }
     var saveError by remember { mutableStateOf<Int?>(null) }
@@ -93,6 +108,9 @@ fun SubscriptionScreen(repository: SubscriptionRepository) {
                 style = MaterialTheme.typography.labelLarge,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
+            Button(onClick = { refresh(subscriptions.map { it.id }) }, enabled = !refreshing) {
+                Text(stringResource(if (refreshing) R.string.subscription_refreshing else R.string.subscription_refresh_all))
+            }
             LazyColumn(
                 modifier = Modifier.weight(1f),
                 verticalArrangement = Arrangement.spacedBy(12.dp)
@@ -113,23 +131,23 @@ fun SubscriptionScreen(repository: SubscriptionRepository) {
                                 color = MaterialTheme.colorScheme.onSurfaceVariant
                             )
                             Text(
-                                text = stringResource(R.string.subscription_not_refreshed),
+                                text = stringResource(if (item.updatedAt == null) R.string.subscription_not_refreshed else R.string.subscription_refreshed_at, item.updatedAt ?: 0L),
                                 style = MaterialTheme.typography.labelMedium,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant
                             )
-                            if (item.id in refreshNotices) {
+                            refreshResults[item.id]?.let { result ->
                                 Text(
-                                    text = stringResource(R.string.subscription_refresh_not_ready),
+                                    text = if (result.errorCode != null) stringResource(R.string.subscription_refresh_failed) else stringResource(R.string.subscription_refresh_success, result.serverCount),
                                     style = MaterialTheme.typography.bodySmall,
-                                    color = MaterialTheme.colorScheme.error
+                                    color = if (result.errorCode != null) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.primary
                                 )
                             }
                             Row(
                                 modifier = Modifier.fillMaxWidth(),
                                 horizontalArrangement = Arrangement.End
                             ) {
-                                TextButton(onClick = {
-                                    refreshNotices = refreshNotices + item.id
+                                TextButton(enabled = !refreshing, onClick = {
+                                    refresh(listOf(item.id))
                                 }) {
                                     Text(stringResource(R.string.subscription_refresh))
                                 }
