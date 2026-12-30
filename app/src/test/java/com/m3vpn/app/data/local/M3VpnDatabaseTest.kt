@@ -44,12 +44,17 @@ class M3VpnDatabaseTest {
     @Test
     fun serverAndSubscriptionCanBeLinkedAndCascadeDeleted() = runBlocking {
         val server = sampleServer()
+        val secondServer = sampleServer().copy(id = "server-2")
         val subscription = sampleSubscription()
         database.serverDao().upsert(server)
+        database.serverDao().upsert(secondServer)
         database.subscriptionDao().upsert(subscription)
 
         database.serverSubscriptionDao().addLink(
             ServerSubscriptionCrossRef(server.id, subscription.id)
+        )
+        database.serverSubscriptionDao().addLink(
+            ServerSubscriptionCrossRef(secondServer.id, subscription.id)
         )
 
         val linked = database.serverDao().getWithSubscriptions(server.id)
@@ -60,8 +65,14 @@ class M3VpnDatabaseTest {
 
         assertNull(database.serverDao().getById(server.id))
         assertEquals(
-            emptyList<String>(),
+            listOf(secondServer.id),
             database.subscriptionDao().getWithServers(subscription.id)!!.servers.map { it.id }
+        )
+
+        database.subscriptionDao().deleteById(subscription.id)
+        assertEquals(
+            emptyList<String>(),
+            database.serverDao().getWithSubscriptions(secondServer.id)!!.subscriptions.map { it.id }
         )
     }
 
@@ -84,10 +95,19 @@ class M3VpnDatabaseTest {
                 status = "success"
             )
         )
+        database.measurementDao().upsertLatest(
+            MeasurementEntity(
+                serverId = server.id,
+                kind = "latency",
+                value = 52.0,
+                measuredAt = 400L,
+                status = "success"
+            )
+        )
         val measurements = database.measurementDao().observeForServer(server.id)
         val latest = measurements.first()
         assertEquals(1, latest.size)
-        assertEquals(42.0, latest.single().value!!, 0.0)
+        assertEquals(52.0, latest.single().value!!, 0.0)
     }
 
     private fun sampleServer() = ServerEntity(
