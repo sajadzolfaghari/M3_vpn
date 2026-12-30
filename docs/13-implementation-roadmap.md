@@ -516,3 +516,14 @@ Get-Item (Join-Path $inner 'AndroidManifest.xml'),(Join-Path $inner 'classes.jar
 - [ ] تطبیق API استخراج‌شده با نسخه ثابت upstream و مجوزهای ترانزیتی.
 - [ ] طراحی adapter و fixture چهار پروتکل پس از تأیید API.
 - تصمیم: AAR هنوز وارد Gradle نشده؛ هیچ اتصال یا native validation اجرایی ادعا نمی‌شود.
+
+
+### مرحله ۱۴ — ادامه طراحی Adapter موتور (2026-12-30)
+- [x] بررسی مستند عمومی upstream برای API v3: invoke، testXray، runXray، stopXray، pingBatch، getXrayState و xrayVersion.
+- [x] ثبت محدودیت TestXray: ساخت و بستن نمونه، بدون Start و بدون اثبات اتصال؛ ممکن است اثرات جانبی فرایندی داشته باشد. اجرای همزمان با نمونه مدیریت‌شده مجاز فرض نشود.
+- [x] ثبت امکان convertShareLinksToXrayJson برای مقایسه آتی با parser داخلی، بدون جایگزینی parser یا پذیرش خودکار خروجی.
+- [ ] تطبیق امضای Java/Kotlin و minSdk با AAR نسخه ثابت؛ خروجی javap کاربر هنوز در این گزارش موجود نیست.
+- [ ] تکمیل بررسی مجوزهای ترانزیتی و طراحی adapter قابل تزریق و fail-closed.
+- [ ] ساخت fixtureهای غیرواقعی VLESS، VMess، Trojan و Shadowsocks و آزمون native.
+- تصمیم: API عمومی upstream مبنای طراحی است؛ README شاخه main جایگزین تأیید باینری نسخه ثابت نیست. هیچ AAR یا وابستگی Gradle افزوده نشده و هیچ تست Native یا اتصال اجرا نشده است.
+- منابع: https://github.com/XTLS/libXray/blob/main/README.md ؛ https://github.com/XTLS/libXray/blob/main/AGENTS.md ؛ https://github.com/XTLS/libXray/releases/tag/v26.12.22 .
