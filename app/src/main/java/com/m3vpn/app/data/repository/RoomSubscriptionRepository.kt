@@ -1,6 +1,8 @@
 package com.m3vpn.app.data.repository
 
 import com.m3vpn.app.data.local.dao.SubscriptionDao
+import com.m3vpn.app.data.local.M3VpnDatabase
+import androidx.room.withTransaction
 import com.m3vpn.app.data.local.entity.SubscriptionEntity
 import com.m3vpn.app.data.security.SecretCipher
 import com.m3vpn.app.domain.model.Subscription
@@ -13,6 +15,7 @@ import java.net.URI
 class RoomSubscriptionRepository(
     private val subscriptionDao: SubscriptionDao,
     private val cipher: SecretCipher,
+    private val database: M3VpnDatabase,
     private val clock: () -> Long = System::currentTimeMillis
 ) : SubscriptionRepository {
     override fun observeSubscriptions(): Flow<List<Subscription>> =
@@ -64,7 +67,14 @@ class RoomSubscriptionRepository(
 
     override suspend fun deleteSubscription(id: String) {
         try {
-            subscriptionDao.deleteById(id)
+            database.withTransaction {
+                val links = database.serverSubscriptionDao()
+                val ids = links.serverIdsForSubscription(id)
+                subscriptionDao.deleteById(id)
+                for (serverId in ids) links.deleteIfUnowned(serverId)
+                // Also repair unowned imported rows left by older versions.
+                links.deleteAllUnownedImported()
+            }
         } catch (error: Exception) {
             throw RepositoryException("subscription_delete_failed", error)
         }
