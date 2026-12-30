@@ -20,6 +20,8 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.derivedStateOf
+import androidx.compose.runtime.LaunchedEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.runtime.rememberCoroutineScope
 import kotlinx.coroutines.launch
@@ -38,7 +40,7 @@ import java.util.UUID
 
 @Composable
 fun ServersScreen(repository: ServerRepository) {
-    val servers by repository.observeServers().collectAsStateWithLifecycle(initialValue = emptyList())
+    val servers by repository.observeServerSummaries().collectAsStateWithLifecycle(initialValue = emptyList())
     val scope = rememberCoroutineScope()
     var searchQuery by remember { mutableStateOf("") }
     var favoritesOnly by remember { mutableStateOf(false) }
@@ -46,11 +48,20 @@ fun ServersScreen(repository: ServerRepository) {
     var showEditor by remember { mutableStateOf(false) }
     var serverPendingDelete by remember { mutableStateOf<Server?>(null) }
 
-    val visibleServers = servers.filter { server ->
+    val visibleServers by remember(servers, searchQuery, favoritesOnly) { derivedStateOf { servers.filter { server ->
         val query = searchQuery.trim()
         val matchesQuery = server.name.contains(query, ignoreCase = true) ||
             server.protocol.contains(query, ignoreCase = true)
         matchesQuery && (!favoritesOnly || server.favorite)
+    } } }
+
+    var editId by remember { mutableStateOf<String?>(null) }
+    LaunchedEffect(editId) {
+        editId?.let { id ->
+            val full = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) { repository.getServer(id) }
+            if (editId == id && full != null) { editingServer = full; showEditor = true }
+            if (editId == id) editId = null
+        }
     }
 
     Column(
@@ -134,14 +145,13 @@ fun ServersScreen(repository: ServerRepository) {
                 modifier = Modifier.weight(1f),
                 verticalArrangement = Arrangement.spacedBy(12.dp)
             ) {
-                items(visibleServers, key = { it.id }) { server ->
+                items(visibleServers, key = { it.id }, contentType = { "server" }) { server ->
                     ServerCard(
                         server = server,
                         isFavorite = server.favorite,
                         onFavorite = { scope.launch { repository.setFavorite(server.id, !server.favorite) } },
                         onEdit = {
-                            editingServer = server
-                            showEditor = true
+                            editId = server.id
                         },
                         onDelete = { serverPendingDelete = server }
                     )
