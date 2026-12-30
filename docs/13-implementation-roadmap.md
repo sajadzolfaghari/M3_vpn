@@ -4,7 +4,7 @@
 
 ## پیشرفت
 
-تکمیل‌شده: **12 / 20 (60%)** · در حال انجام: **1** · نیازمند تست: **0** · مسدود: **0** · در انتظار: **7**
+تکمیل‌شده: **12 / 20 (60%)** · در حال انجام: **2** · نیازمند تست: **0** · مسدود: **0** · در انتظار: **6**
 
 پیشرفت = تعداد تکمیل‌شده / 20 × 100. این خلاصه، فهرست مراحل و README هم‌زمان به‌روز شوند.
 
@@ -43,7 +43,7 @@
 | 11 | Repositoryها | 09–10 | تکمیل‌شده |
 | 12 | Parser اشتراک | 11 | تکمیل‌شده |
 | 13 | دریافت اشتراک | 12 | در حال انجام |
-| 14 | یکپارچگی موتور | 12–13 | در انتظار |
+| 14 | یکپارچگی موتور | 12–13 | در حال انجام |
 | 15 | Android VpnService | 14 | در انتظار |
 | 16 | مدیر اتصال | 14–15 | در انتظار |
 | 17 | اندازه‌گیری سرور | 16 | در انتظار |
@@ -569,8 +569,10 @@ Get-Item (Join-Path $inner 'AndroidManifest.xml'),(Join-Path $inner 'classes.jar
 - [x] رد صریح Reality و transportهای پیاده‌سازی‌نشده؛ عدم تبدیل خاموش به TCP یا حذف گزینه‌های امنیتی.
 - [x] افزودن تست‌های واحد برای VLESS+TLS+WS، Trojan، Shadowsocks، VMess و رد Reality/gRPC.
 - محدودیت: ورودی JSON کامل Xray/V2Ray، قالب‌های پیچیده Shadowsocks، queryهای افزونه‌ای و transportهای خارج از TCP/WS هنوز به این مبدل متصل نشده‌اند. قالب تولیدی Mapper همچنان با AAR نسخه ثابت تطبیق داده نشده است.
-- [ ] اجرای `clean assembleDebug` و `testDebugUnitTest` توسط کاربر.
-- [ ] بازبینی دستی fixtureها و بررسی edge caseهای URI/credential؛ هیچ داده واقعی اشتراک در تست‌ها استفاده نشود.
+- [x] اجرای `clean assembleDebug` توسط کاربر: `BUILD SUCCESSFUL`؛ 39 actionable tasks (38 اجرا، 1 up-to-date).
+- [x] اجرای `testDebugUnitTest` توسط کاربر: `BUILD SUCCESSFUL`؛ 31 actionable tasks (10 اجرا، 21 up-to-date).
+- هشدارهای strip برای `libandroidx.graphics.path.so` و `libdatastore_shared_counter.so` و fallback مربوط به Kapt به Kotlin 1.9 غیرمسدودکننده بودند.
+- [ ] بازبینی دستی fixtureها و edge caseهای URI/credential؛ هیچ داده واقعی اشتراک در تست‌ها استفاده نشود.
 - [ ] بررسی API/manifest باینری v26.12.22 و تطبیق ساختار outbound با همان نسخه.
-- وضعیت: پیاده‌سازی و تست‌ها ثبت شدند، اما تا گزارش اجرای Gradle مرحله نیازمند تست است. هیچ native validation، اتصال VPN یا تست گوشی انجام نشده است.
+- وضعیت: Build و Unit Test این گام طبق گزارش کاربر موفق‌اند. این شواهد صحت اتصال واقعی، native validation، تست گوشی یا سازگاری outbound با AAR را تأیید نمی‌کنند؛ مرحله ۱۴ همچنان در حال انجام است.
 - Commitهای این گام: `144365b` و `48d9de1`.
