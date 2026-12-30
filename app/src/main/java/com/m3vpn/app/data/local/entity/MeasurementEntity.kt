@@ -15,7 +15,7 @@ import androidx.room.Index
             onDelete = ForeignKey.CASCADE
         )
     ],
-    indices = [Index("measuredAt")]
+    indices = [Index(value = ["measuredAt"])]
 )
 data class MeasurementEntity(
     val serverId: String,
