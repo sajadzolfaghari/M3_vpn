@@ -30,8 +30,17 @@ class IsolatedNativeValidationClient(context: Context) {
             withTimeoutOrNull(timeoutMs) {
                 suspendCancellableCoroutine { continuation ->
                     val completed = AtomicBoolean(false)
+                    val bound = AtomicBoolean(false)
+                    val unbound = AtomicBoolean(false)
+                    lateinit var connection: ServiceConnection
+                    fun cleanup() {
+                        if (bound.get() && unbound.compareAndSet(false, true)) safeUnbind(connection)
+                    }
                     fun finish(result: NativeValidationResult) {
-                        if (completed.compareAndSet(false, true)) continuation.resume(result)
+                        if (completed.compareAndSet(false, true)) {
+                            cleanup()
+                            continuation.resume(result)
+                        }
                     }
                     val replies = Messenger(Handler(Looper.getMainLooper()) { message ->
                         if (message.what != NativeValidationService.RESPONSE) return@Handler false
@@ -41,7 +50,7 @@ class IsolatedNativeValidationClient(context: Context) {
                         finish(result)
                         true
                     })
-                    val connection = object : ServiceConnection {
+                    connection = object : ServiceConnection {
                         override fun onServiceConnected(name: ComponentName, binder: IBinder) {
                             if (!continuation.isActive) return
                             try {
@@ -65,8 +74,9 @@ class IsolatedNativeValidationClient(context: Context) {
                             Intent(appContext, NativeValidationService::class.java),
                             connection, Context.BIND_AUTO_CREATE
                         )) {
-                            continuation.invokeOnCancellation { safeUnbind(connection) }
-                            continuation.invokeOnCompletion { safeUnbind(connection) }
+                            bound.set(true)
+                            continuation.invokeOnCancellation { cleanup() }
+                            if (completed.get() || !continuation.isActive) cleanup()
                         } else {
                             finish(NativeValidationResult.UNAVAILABLE)
                         }
