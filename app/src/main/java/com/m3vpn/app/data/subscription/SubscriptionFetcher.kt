@@ -2,6 +2,7 @@ package com.m3vpn.app.data.subscription
 
 import com.m3vpn.app.domain.parser.SubscriptionParseResult
 import com.m3vpn.app.domain.parser.SubscriptionParser
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import java.net.HttpURLConnection
@@ -61,6 +62,8 @@ class SubscriptionFetcher(
                 }
             }
             throw FetchFailure("too_many_redirects")
+        } catch (e: CancellationException) {
+            throw e
         } catch (e: FetchFailure) {
             throw e
         } catch (e: java.net.SocketTimeoutException) {
