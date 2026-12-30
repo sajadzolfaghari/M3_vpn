@@ -138,7 +138,7 @@ fun M3VpnApp(container: AppContainer) {
                         ServersScreen(container.serverRepository)
                     }
                     composable(AppDestination.SUBSCRIPTION.route) {
-                        SubscriptionScreen(container.subscriptionRepository)
+                        SubscriptionScreen(container.subscriptionRepository, container.subscriptionRefreshService)
                     }
                     composable(AppDestination.SETTINGS.route) {
                         SettingsScreen(
