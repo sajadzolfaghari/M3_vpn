@@ -94,7 +94,12 @@ object XrayOutboundMapper {
         val outbound = JSONObject().put("tag", "proxy")
             .put("protocol", protocolName).put("settings", settings)
 
-        val stream = JSONObject().put("network", profile.network)
+        val transportMethod = when (profile.network) {
+            "tcp" -> "raw"
+            "ws" -> "websocket"
+            else -> return XrayMappingResult.UnsupportedTransport
+        }
+        val stream = JSONObject().put("method", transportMethod)
             .put("security", if (profile.tls) "tls" else "none")
         if (profile.tls) {
             stream.put("tlsSettings", JSONObject().put("serverName", profile.serverName))
