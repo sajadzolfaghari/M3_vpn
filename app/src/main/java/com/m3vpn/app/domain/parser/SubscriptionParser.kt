@@ -83,6 +83,8 @@ object SubscriptionParser {
         } else {
             val uri = URI(raw.substringBefore("#"))
             require(!uri.rawUserInfo.isNullOrBlank()) { "missing_credentials" }
+            require(!uri.host.isNullOrBlank()) { "missing_host" }
+            require(uri.port in 1..65535) { "invalid_port" }
         }
     }
 
