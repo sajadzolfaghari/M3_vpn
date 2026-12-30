@@ -100,4 +100,9 @@
     <string name="settings_language_english">English</string>
     <string name="settings_language_persian">فارسی</string>
 
+    <string name="subscription_edit">ویرایش اشتراک</string>
+    <string name="subscription_edit_title">ویرایش اشتراک</string>
+    <string name="subscription_name">نام اشتراک (اختیاری)</string>
+    <string name="subscription_name_hint">مثلاً Gemini - VIP</string>
+    <string name="subscription_save_error">ذخیره تغییرات انجام نشد. دوباره تلاش کن.</string>
 </resources>
