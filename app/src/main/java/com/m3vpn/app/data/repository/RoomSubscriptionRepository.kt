@@ -1,0 +1,78 @@
+package com.m3vpn.app.data.repository
+
+import com.m3vpn.app.data.local.dao.SubscriptionDao
+import com.m3vpn.app.data.local.entity.SubscriptionEntity
+import com.m3vpn.app.data.security.SecretCipher
+import com.m3vpn.app.domain.model.Subscription
+import com.m3vpn.app.domain.repository.SubscriptionRepository
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.map
+import java.net.URI
+
+class RoomSubscriptionRepository(
+    private val subscriptionDao: SubscriptionDao,
+    private val cipher: SecretCipher,
+    private val clock: () -> Long = System::currentTimeMillis
+) : SubscriptionRepository {
+    override fun observeSubscriptions(): Flow<List<Subscription>> =
+        subscriptionDao.observeAll().map { rows -> rows.map(::toDomain) }
+
+    override suspend fun addSubscription(subscription: Subscription) {
+        try {
+            val url = subscription.url.trim()
+            val parsed = URI(url)
+            require(parsed.scheme.equals("https", true) && !parsed.host.isNullOrBlank()) {
+                "invalid_subscription_url"
+            }
+            if (containsUrl(url)) throw IllegalArgumentException("duplicate_subscription_url")
+            val now = clock()
+            val encrypted = cipher.encrypt(url)
+            subscriptionDao.upsert(
+                SubscriptionEntity(
+                    id = subscription.id,
+                    displayName = subscription.name.ifBlank { parsed.host },
+                    urlCiphertext = encrypted.ciphertext,
+                    urlNonce = encrypted.nonce,
+                    createdAt = now,
+                    updatedAt = now
+                )
+            )
+        } catch (error: Exception) {
+            throw RepositoryException(
+                if (error.message == "duplicate_subscription_url") "duplicate_subscription_url"
+                else "subscription_save_failed",
+                error
+            )
+        }
+    }
+
+    override suspend fun deleteSubscription(id: String) {
+        try {
+            subscriptionDao.deleteById(id)
+        } catch (error: Exception) {
+            throw RepositoryException("subscription_delete_failed", error)
+        }
+    }
+
+    override suspend fun containsUrl(url: String): Boolean = try {
+        subscriptionDao.observeAll().let { flow ->
+            flow.map { rows -> rows.any { cipher.decrypt(it.urlCiphertext, it.urlNonce).equals(url.trim(), true) } }
+                .firstValue()
+        }
+    } catch (error: Exception) {
+        throw RepositoryException("subscription_lookup_failed", error)
+    }
+
+    private fun toDomain(entity: SubscriptionEntity): Subscription {
+        val url = cipher.decrypt(entity.urlCiphertext, entity.urlNonce)
+        val host = runCatching { URI(url).host }.getOrNull().orEmpty()
+        return Subscription(
+            id = entity.id,
+            name = entity.displayName.ifBlank { host },
+            url = url,
+            updatedAt = entity.lastSuccessAt
+        )
+    }
+
+    private suspend fun <T> Flow<T>.firstValue(): T = kotlinx.coroutines.flow.first(this)
+}
