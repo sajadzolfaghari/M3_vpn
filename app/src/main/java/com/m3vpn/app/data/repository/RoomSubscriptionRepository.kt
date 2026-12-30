@@ -8,6 +8,7 @@ import com.m3vpn.app.data.security.SecretCipher
 import com.m3vpn.app.domain.model.Subscription
 import com.m3vpn.app.domain.repository.SubscriptionRepository
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.first
 import java.net.URI
@@ -19,7 +20,10 @@ class RoomSubscriptionRepository(
     private val clock: () -> Long = System::currentTimeMillis
 ) : SubscriptionRepository {
     override fun observeSubscriptions(): Flow<List<Subscription>> =
-        subscriptionDao.observeAll().map { rows -> rows.map(::toDomain) }
+        combine(subscriptionDao.observeAll(), subscriptionDao.observeServerCounts()) { rows, counts ->
+            val byId = counts.associate { it.subscriptionId to it.serverCount }
+            rows.map { toDomain(it).copy(serverCount = byId[it.id] ?: 0) }
+        }
 
     override suspend fun addSubscription(subscription: Subscription) {
         try {
