@@ -623,3 +623,12 @@ Get-Item (Join-Path $inner 'AndroidManifest.xml'),(Join-Path $inner 'classes.jar
 - [ ] پیاده‌سازی codec و invoker قابل تزریق، تست fake و مدیریت خطای fail-closed.
 - [ ] ادغام runtime فقط پس از بررسی ایزولاسیون، مجوزها و تست دستگاه؛ nativeAvailable همچنان false.
 - تصمیم: در این گام ابتدا قرارداد مستند می‌شود؛ پیاده‌سازی و تست در ادامه، بدون ادعای اجرای native.
+
+### گزارش پیاده‌سازی ۱۴.۱۲ — Codec و Bridge
+- [x] افزودن LibXrayInvoker، LibXrayValidationCodec و LibXrayValidationBridge با تزریق transport و بدون اتصال JNI.
+- [x] کدگذاری JSON با JSONObject و حفظ رشته xrayJson؛ تشخیص success=true؛ پاسخ منفی بدون طبقه‌بندی خطا UNAVAILABLE است و اشتباهاً INVALID محسوب نمی‌شود.
+- [x] مدیریت پاسخ خراب، نبود کتابخانه، خطای transport و انتشار cancellation؛ ورودی خالی INVALID بدون فراخوانی.
+- [x] افزودن هفت تست واحد برای قرارداد، پاسخ، خطا، نبود کتابخانه و cancellation.
+- [ ] اجرای clean assembleDebug و testDebugUnitTest در محیط توسعه.
+- [ ] افزودن طبقه‌بندی قابل اتکای خطای ساخت کانفیگ بر اساس سورس دقیق، تست ایزوله روی دستگاه و ادغام JNI. nativeAvailable همچنان false.
+- Commitهای کد: fd08a7f، ecd5a21. تست‌ها نوشته شده‌اند ولی در محیط ویرایش اجرا نشده‌اند.
