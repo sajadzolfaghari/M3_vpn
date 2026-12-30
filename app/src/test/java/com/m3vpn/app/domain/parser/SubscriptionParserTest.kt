@@ -42,6 +42,16 @@ class SubscriptionParserTest {
         assertEquals(1, result.duplicateCount)
         assertEquals(1, result.rejectedCount)
     }
+    @Test fun diagnosticsAndAliasDeduplication() {
+        val payload = b64("aes-256-gcm:password@example.com:443")
+        val result = SubscriptionParser.parse("ss://$payload\nshadowsocks://$payload\nvless://user@example.com:70000\nunknown://test")
+        assertEquals(1, result.servers.size)
+        assertEquals(1, result.duplicateCount)
+        assertEquals(2, result.rejectedCount)
+        assertEquals(2, result.protocolCounts["shadowsocks"])
+        assertEquals(1, result.rejectionReasons["invalid_port"])
+        assertEquals(1, result.rejectionReasons["unsupported_protocol"])
+    }
     @Test fun inputLimit() {
         assertTrue(runCatching { SubscriptionParser.parse("x".repeat(4 * 1024 * 1024 + 1)) }.isFailure)
     }
