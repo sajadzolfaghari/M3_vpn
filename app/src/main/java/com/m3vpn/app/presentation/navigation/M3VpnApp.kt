@@ -56,7 +56,7 @@ fun M3VpnApp(container: AppContainer) {
     val context = LocalContext.current
     val baseConfiguration = LocalConfiguration.current
     val locale = remember(loadedPreferences.language) {
-        when (preferences.language) {
+        when (loadedPreferences.language) {
             AppPreferences.LANGUAGE_ENGLISH -> Locale.ENGLISH
             AppPreferences.LANGUAGE_PERSIAN -> Locale("fa")
             else -> Locale.getDefault()
