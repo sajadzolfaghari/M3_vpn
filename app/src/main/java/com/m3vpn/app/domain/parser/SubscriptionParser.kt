@@ -55,13 +55,29 @@ object SubscriptionParser {
                 rejected++; continue
             }
             // Ignore display fragments; preserve every connection parameter and credential.
-            val key = protocol + "://" + candidate.substringAfter("://").substringBefore("#")
+            val key = identityKey(candidate, protocol)
             val digest = MessageDigest.getInstance("SHA-256").digest(key.toByteArray(StandardCharsets.UTF_8))
                 .joinToString("") { "%02x".format(it) }
             if (!seen.add(digest)) { duplicates++; continue }
             servers.add(parsed)
         }
         return SubscriptionParseResult(servers, rejected, duplicates, reasons.toMap(), protocols.toMap())
+    }
+
+    // Conservative identity: only normalize the SS alias and the two
+    // unambiguous user-info encodings. Keep raw endpoint and query untouched.
+    private fun identityKey(candidate: String, protocol: String): String {
+        val raw = candidate.substringAfter("://").substringBefore("#")
+        if (protocol != "shadowsocks") return protocol + "://" + raw
+        val authority = raw.substringBefore("?")
+        if ('@' !in authority) return protocol + "://" + raw
+        val user = authority.substringBeforeLast("@")
+        val plain = if (':' in user) user else runCatching { decode(user) }.getOrNull()
+        if (plain.isNullOrBlank() || '%' in user || '?' in plain || '@' in plain) {
+            return protocol + "://" + raw
+        }
+        val suffix = raw.substring(authority.length)
+        return protocol + "://" + plain + "@" + authority.substringAfterLast("@") + suffix
     }
 
     private fun isLink(value: String) = value.substringBefore("://", "").lowercase() in schemes

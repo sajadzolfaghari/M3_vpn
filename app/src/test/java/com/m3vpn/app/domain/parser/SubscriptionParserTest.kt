@@ -52,6 +52,31 @@ class SubscriptionParserTest {
         assertEquals(1, result.rejectionReasons["invalid_port"])
         assertEquals(1, result.rejectionReasons["unsupported_protocol"])
     }
+    @Test fun conservativeShadowsocksIdentity() {
+        val encoded = b64("aes-256-gcm:password")
+        val result = SubscriptionParser.parse(
+            "ss://$encoded@example.com:443#one\n" +
+            "shadowsocks://aes-256-gcm:password@example.com:443#two\n" +
+            "ss://aes-256-gcm:other@example.com:443\n" +
+            "ss://aes-256-gcm:password@example.com:443?plugin=obfs-local\n" +
+            "ss://aes-256-gcm:password@example.com:443?plugin=other"
+        )
+        assertEquals(4, result.servers.size)
+        assertEquals(1, result.duplicateCount)
+        assertEquals(0, result.rejectedCount)
+    }
+    @Test fun vlessConnectionOptionsRemainDistinct() {
+        val result = SubscriptionParser.parse(
+            "vless://user@example.com:443?security=tls&sni=a#one\n" +
+            "vless://user@example.com:443?security=tls&sni=a#two\n" +
+            "vless://other@example.com:443?security=tls&sni=a\n" +
+            "vless://user@example.com:443?security=tls&sni=b\n" +
+            "vless://user@example.com:443?security=reality&sni=a"
+        )
+        assertEquals(4, result.servers.size)
+        assertEquals(1, result.duplicateCount)
+        assertEquals(0, result.rejectedCount)
+    }
     @Test fun inputLimit() {
         assertTrue(runCatching { SubscriptionParser.parse("x".repeat(4 * 1024 * 1024 + 1)) }.isFailure)
     }
