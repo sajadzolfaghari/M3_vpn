@@ -590,3 +590,18 @@ Get-Item (Join-Path $inner 'AndroidManifest.xml'),(Join-Path $inner 'classes.jar
 - [ ] بازبینی fixtureها و بررسی سازگاری قالب تولیدی با باینری ثابت libXray v26.12.22.
 - وضعیت: Build و Unit Test این گام طبق خروجی PowerShell کاربر موفق‌اند. این شواهد native validation، اتصال VPN یا تست دستگاهی را تأیید نمی‌کنند؛ مرحله ۱۴ همچنان در حال انجام است.
 - Commitهای کد: `01b219e`، `520bd2e` و اصلاح اعتبارسنجی VLESS `df54a73`.
+
+
+### مرحله ۱۴.۱۰ — سازگاری قالب خروجی با Xray-core v26.12.22 (2026-12-30)
+- [x] اصلاح Mapper برای تولید settings تخت (flat) به‌جای ساختارهای حذف‌شده `settings.vnext` و `settings.servers`.
+- [x] نگاشت VLESS به `address/port/id/encryption/flow`؛ VMess به `address/port/id/security`؛ Trojan به `address/port/password`؛ Shadowsocks به `address/port/method/password`.
+- [x] اصلاح transport خروجی: `streamSettings.method=raw|websocket` به‌جای فیلد قدیمی `network=tcp|ws`.
+- [x] Parser اکنون هم JSON قدیمی اشتراک را به‌عنوان ورودی می‌خواند و به پروفایل نرمال تبدیل می‌کند، هم JSON تخت جدید را می‌پذیرد؛ Mapper همیشه قالب جدید را خروجی می‌دهد.
+- [x] رد صریح VMess با alterId غیرصفر؛ این ویژگی در DTO/قالب محدود فعلی نگاشت نشده و نباید بی‌صدا حذف شود.
+- [x] تست‌های واحد به‌روزرسانی شدند تا نبود کلیدهای قدیمی، ساختار تخت هر چهار پروتکل و method جدید transport را بررسی کنند.
+- منابع قالب جدید: https://xtls.github.io/en/config/outbounds/vless.html ؛ https://xtls.github.io/en/config/outbounds/vmess.html ؛ https://xtls.github.io/en/config/outbounds/trojan.html ؛ https://xtls.github.io/en/config/outbounds/shadowsocks.html ؛ https://xtls.github.io/en/config/transport.html ؛ گزارش تغییر ناسازگار v26.12.22: https://github.com/XTLS/Xray-core/issues/7758 .
+- محدودیت: این اصلاح بر اساس مستندات رسمی و گزارش breaking change انجام شده است؛ هنوز با AAR باینری libXray v26.12.22 یا فرمان واقعی `xray run -test` اجرا نشده است. سازگاری runtime، TLS/WS و native validation هنوز تأیید نشده‌اند.
+- [ ] اجرای `.\\gradlew.bat clean assembleDebug` و `.\\gradlew.bat testDebugUnitTest` توسط کاربر.
+- [ ] اجرای fixtureها با خود باینری ثابت و بررسی API/manifest/مجوزهای باقیمانده.
+- وضعیت: کد و تست‌ها به شاخه اضافه شده‌اند؛ Build/Test کاربر در انتظار است. موتور Native همچنان غیرفعال می‌ماند.
+- Commitهای کد: `14472e5`, `bcd9986`, `403fe44`, `ab40787`, `ca0e685`, `95a1d2a`, `9fba0c4`, `aeaa885`, `197a96f`.
