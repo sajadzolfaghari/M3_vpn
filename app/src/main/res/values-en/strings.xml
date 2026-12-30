@@ -110,4 +110,5 @@
     <string name="subscription_refreshed_at">Last successful update: %1$s</string>
     <string name="subscription_refresh_failed">Refresh failed; previous servers were kept.</string>
     <string name="subscription_refresh_success">%1$d valid servers received.</string>
+    <string name="subscription_paste">Paste</string>
 </resources>
