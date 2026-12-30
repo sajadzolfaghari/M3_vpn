@@ -35,6 +35,13 @@ class SubscriptionParserTest {
         assertEquals(listOf("VMess", "Shadowsocks"), r.servers.map { it.protocol })
         assertEquals(2, r.servers.size)
     }
+    @Test fun shadowsocksAliasAndCounts() {
+        val ss = "shadowsocks://" + b64("aes-256-gcm:password@example.com:443")
+        val result = SubscriptionParser.parse("$ss\n$ss\ninvalid")
+        assertEquals(1, result.servers.size)
+        assertEquals(1, result.duplicateCount)
+        assertEquals(1, result.rejectedCount)
+    }
     @Test fun inputLimit() {
         assertTrue(runCatching { SubscriptionParser.parse("x".repeat(4 * 1024 * 1024 + 1)) }.isFailure)
     }
