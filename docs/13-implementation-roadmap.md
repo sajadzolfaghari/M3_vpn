@@ -584,7 +584,9 @@ Get-Item (Join-Path $inner 'AndroidManifest.xml'),(Join-Path $inner 'classes.jar
 - [x] رد fail-closed برای routing، چند outbound/server/user، Reality، transport ناشناخته، TLS fingerprint/ALPN و allowInsecure؛ از حذف خاموش قابلیت‌ها جلوگیری می‌شود.
 - [x] افزودن fixtureهای ساختگی برای هر چهار پروتکل و تست رد routing، چند outbound و Reality.
 - محدودیت: این مرحله فقط JSON دارای دقیقاً یک outbound و یک endpoint/user را می‌پذیرد؛ فایل‌های چندسروری، routing، DNS، policy، mux، transportهای دیگر و تنظیمات TLS پیشرفته پشتیبانی نمی‌شوند. این محدودیت عمدی است تا رفتار فایل پیچیده به یک اتصال ساده تقلیل پیدا نکند.
-- [ ] اجرای `clean assembleDebug` و `testDebugUnitTest` توسط کاربر.
+- [x] اجرای `clean assembleDebug` توسط کاربر: `BUILD SUCCESSFUL in 9s`؛ 39 actionable tasks (38 اجرا، 1 up-to-date).
+- [x] اجرای `testDebugUnitTest` توسط کاربر: `BUILD SUCCESSFUL in 8s`؛ 31 actionable tasks (10 اجرا، 21 up-to-date).
+- هشدارهای strip برای `libandroidx.graphics.path.so` و `libdatastore_shared_counter.so` و fallback مربوط به Kapt به Kotlin 1.9 در هر دو خروجی دیده شدند؛ مانع Build/Test نبودند.
 - [ ] بازبینی fixtureها و بررسی سازگاری قالب تولیدی با باینری ثابت libXray v26.12.22.
-- وضعیت: کد و تست‌ها به شاخه اضافه شده‌اند؛ Build/Test این گام هنوز اجرا نشده است. هیچ native validation، اتصال VPN یا تست دستگاهی ادعا نمی‌شود.
+- وضعیت: Build و Unit Test این گام طبق خروجی PowerShell کاربر موفق‌اند. این شواهد native validation، اتصال VPN یا تست دستگاهی را تأیید نمی‌کنند؛ مرحله ۱۴ همچنان در حال انجام است.
 - Commitهای کد: `01b219e`، `520bd2e` و اصلاح اعتبارسنجی VLESS `df54a73`.
