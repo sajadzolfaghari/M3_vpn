@@ -555,7 +555,9 @@ Get-Item (Join-Path $inner 'AndroidManifest.xml'),(Join-Path $inner 'classes.jar
 - محدودیت مهم: این mapper هنوز به parser اشتراک یا مدل‌های ذخیره‌شده متصل نیست. قالب outbound تولیدی بر اساس ساختار متداول vnext/servers است و تا زمان تطبیق با باینری دقیق v26.12.22 و native TestXray تأیید سازگاری ندارد.
 - Reality، gRPC، HTTPUpgrade، pluginهای Shadowsocks، mux، routing، DNS و چند outbound در این گام پشتیبانی نمی‌شوند.
 - اطلاعات محرمانه در EngineConfiguration نگهداری می‌شود؛ از چاپ JSON خروجی یا پروفایل در log/test failure پرهیز شود.
-- [ ] اجرای Build و Unit Test پس از دریافت تغییرات.
+- [x] اجرای Build و Unit Test پس از دریافت تغییرات؛ گزارش کاربر در 2026-12-30: `clean assembleDebug` با BUILD SUCCESSFUL (39 actionable tasks: 38 اجرا، 1 up-to-date) و `testDebugUnitTest` با BUILD SUCCESSFUL (31 actionable tasks: 10 اجرا، 21 up-to-date).
+- هشدارهای strip برای `libandroidx.graphics.path.so` و `libdatastore_shared_counter.so` و fallback مربوط به Kapt/Kotlin 1.9 غیرمسدودکننده بودند.
+- این پذیرش فقط کامپایل و Unit Test mapper را پوشش می‌دهد؛ اجرای گوشی، native validation، اتصال VPN و تطبیق با باینری v26.12.22 را تأیید نمی‌کند.
 - [ ] بررسی امضای AAR و تطبیق ساختار خروجی با نسخه ثابت موتور.
 - [ ] اتصال Mapper به مدل واقعی Parser و ساخت fixture از URIهای آزمایشی.
 - Commitهای کد: 2284d3c و 0ba49eb. هیچ اتصال واقعی VPN یا native validation اجرا نشده؛ مرحله ۱۴ باز است.
