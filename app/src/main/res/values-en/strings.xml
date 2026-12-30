@@ -100,4 +100,9 @@
     <string name="settings_language_english">English</string>
     <string name="settings_language_persian">Persian</string>
 
+    <string name="subscription_edit">Edit subscription</string>
+    <string name="subscription_edit_title">Edit subscription</string>
+    <string name="subscription_name">Subscription name (optional)</string>
+    <string name="subscription_name_hint">e.g. Gemini - VIP</string>
+    <string name="subscription_save_error">Could not save changes. Try again.</string>
 </resources>
