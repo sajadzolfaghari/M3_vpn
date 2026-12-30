@@ -1,14 +1,32 @@
 package com.m3vpn.app.di
 
 import android.content.Context
+import com.m3vpn.app.data.local.M3VpnDatabase
 import com.m3vpn.app.data.preferences.AppPreferencesRepository
 import com.m3vpn.app.data.repository.PlaceholderConnectionRepository
+import com.m3vpn.app.data.repository.RoomServerRepository
+import com.m3vpn.app.data.repository.RoomSubscriptionRepository
+import com.m3vpn.app.data.security.AndroidKeystoreSecretCipher
+import com.m3vpn.app.domain.repository.ServerRepository
+import com.m3vpn.app.domain.repository.SubscriptionRepository
 import com.m3vpn.app.domain.usecase.ObserveConnectionStateUseCase
 
 class AppContainer(context: Context) {
+    private val appContext = context.applicationContext
     private val connectionRepository = PlaceholderConnectionRepository()
-    private val preferencesRepository = AppPreferencesRepository(context)
+    private val preferencesRepository = AppPreferencesRepository(appContext)
+    private val database = M3VpnDatabase.create(appContext)
+    private val secretCipher = AndroidKeystoreSecretCipher()
 
+    val serverRepository: ServerRepository = RoomServerRepository(
+        database.serverDao(),
+        database.serverSubscriptionDao(),
+        secretCipher
+    )
+    val subscriptionRepository: SubscriptionRepository = RoomSubscriptionRepository(
+        database.subscriptionDao(),
+        secretCipher
+    )
     val preferences = preferencesRepository.preferences
 
     fun observeConnectionState() = ObserveConnectionStateUseCase(connectionRepository)
