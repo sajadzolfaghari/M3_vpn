@@ -19,6 +19,10 @@ interface ServerDao {
     @Query("SELECT * FROM servers ORDER BY createdAt DESC")
     fun observeAll(): Flow<List<ServerEntity>>
 
+    @Transaction
+    @Query("SELECT * FROM servers ORDER BY createdAt DESC")
+    fun observeAllWithSubscriptions(): Flow<List<ServerWithSubscriptions>>
+
     @Query("UPDATE servers SET favorite = :favorite, updatedAt = :updatedAt WHERE id = :serverId")
     suspend fun updateFavorite(serverId: String, favorite: Boolean, updatedAt: Long)
 
