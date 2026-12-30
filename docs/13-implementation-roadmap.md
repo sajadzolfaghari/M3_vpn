@@ -601,7 +601,9 @@ Get-Item (Join-Path $inner 'AndroidManifest.xml'),(Join-Path $inner 'classes.jar
 - [x] تست‌های واحد به‌روزرسانی شدند تا نبود کلیدهای قدیمی، ساختار تخت هر چهار پروتکل و method جدید transport را بررسی کنند.
 - منابع قالب جدید: https://xtls.github.io/en/config/outbounds/vless.html ؛ https://xtls.github.io/en/config/outbounds/vmess.html ؛ https://xtls.github.io/en/config/outbounds/trojan.html ؛ https://xtls.github.io/en/config/outbounds/shadowsocks.html ؛ https://xtls.github.io/en/config/transport.html ؛ گزارش تغییر ناسازگار v26.12.22: https://github.com/XTLS/Xray-core/issues/7758 .
 - محدودیت: این اصلاح بر اساس مستندات رسمی و گزارش breaking change انجام شده است؛ هنوز با AAR باینری libXray v26.12.22 یا فرمان واقعی `xray run -test` اجرا نشده است. سازگاری runtime، TLS/WS و native validation هنوز تأیید نشده‌اند.
-- [ ] اجرای `.\\gradlew.bat clean assembleDebug` و `.\\gradlew.bat testDebugUnitTest` توسط کاربر.
+- [x] اجرای `.\\gradlew.bat clean assembleDebug` توسط کاربر: `BUILD SUCCESSFUL in 9s`؛ 39 actionable tasks (38 اجرا، 1 up-to-date).
+- [x] اجرای `.\\gradlew.bat testDebugUnitTest` توسط کاربر: `BUILD SUCCESSFUL in 8s`؛ 31 actionable tasks (10 اجرا، 21 up-to-date).
+- هشدارهای strip دو کتابخانه و fallback مربوط به Kapt به Kotlin 1.9 در خروجی وجود داشتند؛ مانع Build/Test نبودند.
 - [ ] اجرای fixtureها با خود باینری ثابت و بررسی API/manifest/مجوزهای باقیمانده.
-- وضعیت: کد و تست‌ها به شاخه اضافه شده‌اند؛ Build/Test کاربر در انتظار است. موتور Native همچنان غیرفعال می‌ماند.
+- وضعیت: Build و Unit Test مرحله ۱۴.۱۰ طبق خروجی کاربر موفق‌اند؛ سازگاری runtime/native هنوز تأیید نشده و موتور Native همچنان غیرفعال می‌ماند.
 - Commitهای کد: `14472e5`, `bcd9986`, `403fe44`, `ab40787`, `ca0e685`, `95a1d2a`, `9fba0c4`, `aeaa885`, `197a96f`.
