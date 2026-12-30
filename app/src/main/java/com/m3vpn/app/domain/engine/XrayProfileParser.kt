@@ -237,7 +237,8 @@ object XrayProfileParser {
     private fun mapProfile(profile: XrayServerProfile): XrayProfileParseResult =
         when (XrayOutboundMapper.map(profile)) {
             is XrayMappingResult.Success -> XrayProfileParseResult.Success(profile)
-            XrayMappingResult.UnsupportedTransport -> XrayProfileParseResult.UnsupportedFeature
+            XrayMappingResult.UnsupportedTransport,
+            XrayMappingResult.UnsupportedFeature -> XrayProfileParseResult.UnsupportedFeature
             XrayMappingResult.InvalidProfile -> XrayProfileParseResult.InvalidConfig
         }
 
