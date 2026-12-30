@@ -13,7 +13,7 @@ import java.security.MessageDigest
 import java.util.Base64
 import org.json.JSONObject
 
-data class RefreshResult(val subscriptionId: String, val serverCount: Int = 0, val rejectedCount: Int = 0, val duplicateCount: Int = 0, val errorCode: String? = null)
+data class RefreshResult(val subscriptionId: String, val serverCount: Int = 0, val rejectedCount: Int = 0, val duplicateCount: Int = 0, val errorCode: String? = null, val rejectionReasons: Map<String, Int> = emptyMap(), val protocolCounts: Map<String, Int> = emptyMap())
 
 class SubscriptionRefreshService(
     private val database: M3VpnDatabase,
@@ -52,7 +52,7 @@ class SubscriptionRefreshService(
                 }
                 database.subscriptionDao().upsert(current.copy(lastSuccessAt = clock(), lastErrorCode = null))
             }
-            return RefreshResult(id, prepared.size, parsed.rejectedCount, parsed.duplicateCount)
+            return RefreshResult(id, prepared.size, parsed.rejectedCount, parsed.duplicateCount, rejectionReasons = parsed.rejectionReasons, protocolCounts = parsed.protocolCounts)
         } catch (e: CancellationException) {
             throw e
         } catch (e: Exception) {
