@@ -112,4 +112,5 @@
     <string name="subscription_refresh_success">%1$d valid servers received.</string>
     <string name="subscription_paste">Paste</string>
     <string name="subscription_import_counts">Total: %1$d | Valid: %2$d | Duplicates: %3$d | Rejected: %4$d</string>
+    <string name="subscription_server_count">Stored configs: %1$d</string>
 </resources>
