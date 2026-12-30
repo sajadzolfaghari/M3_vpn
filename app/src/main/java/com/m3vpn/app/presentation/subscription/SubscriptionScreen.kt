@@ -23,6 +23,7 @@ import androidx.compose.runtime.rememberCoroutineScope
 import kotlinx.coroutines.launch
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.platform.LocalClipboardManager
 import androidx.compose.ui.text.TextRange
@@ -67,6 +68,7 @@ fun SubscriptionScreen(repository: SubscriptionRepository, refreshService: Subsc
     Column(
         modifier = Modifier
             .fillMaxSize()
+            .clipToBounds()
             .padding(horizontal = 24.dp, vertical = 12.dp),
         verticalArrangement = Arrangement.spacedBy(18.dp)
     ) {
@@ -118,7 +120,7 @@ fun SubscriptionScreen(repository: SubscriptionRepository, refreshService: Subsc
                 Text(stringResource(if (refreshing) R.string.subscription_refreshing else R.string.subscription_refresh_all))
             }
             LazyColumn(
-                modifier = Modifier.weight(1f).testTag("subscription_list"),
+                modifier = Modifier.weight(1f, fill = true).fillMaxWidth().clipToBounds().testTag("subscription_list"),
                 verticalArrangement = Arrangement.spacedBy(12.dp)
             ) {
                 items(subscriptions, key = { it.id }) { item ->
