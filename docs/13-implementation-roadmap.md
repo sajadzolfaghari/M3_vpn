@@ -483,3 +483,11 @@ Get-Item (Join-Path $inner 'AndroidManifest.xml'),(Join-Path $inner 'classes.jar
 - اگر پوشه jni یا AAR وجود نداشت، بررسی متوقف شود؛ هیچ وابستگی به Gradle اضافه نشود.
 - پس از اجرای موفق، فقط خروجی معماری و hash گزارش شود؛ اطلاعات خصوصی لازم نیست.
 - مرحله ۱۴ باز؛ Stage 13 benchmark و deduplication نیز باز.
+
+
+### گزارش کاربر — Build و Unit Test مرحله ۱۴
+- `clean assembleDebug`: BUILD SUCCESSFUL (39 task).
+- `testDebugUnitTest`: BUILD SUCCESSFUL (31 task).
+- هشدارهای strip و Kapt غیرمانع بودند؛ این گزارش اجرای تست دستگاه یا بررسی artifact Native نیست.
+- گزارش SHA-256 مستقل و ABI هنوز دریافت نشده؛ دستور حسابرسی بالا جداگانه اجرا شود. تا آن زمان ادغام موتور متوقف است.
+- پیشرفت ثبت‌شده فقط پذیرش Build و Unit فعلی است؛ مرحله ۱۴ باز می‌ماند.
