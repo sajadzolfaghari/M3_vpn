@@ -102,9 +102,9 @@ object ServerConfigParser {
 
     private fun parseStandardUri(raw: String, scheme: String): URI {
         val first = runCatching { URI(raw) }.getOrNull()
-        if (first?.host != null && (scheme != "ss" || first.port in 1..65535)) return first
+        if (first?.host != null && first.port in 1..65535) return first
 
-        if (scheme == "ss") {
+        if (scheme == "ss" || scheme == "shadowsocks") {
             val payload = raw.substringAfter("://").substringBefore("#").substringBefore("?")
             val decoded = decodeBase64(payload)
             val candidate = runCatching { URI("ss://$decoded") }.getOrNull()
