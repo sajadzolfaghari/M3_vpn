@@ -14,20 +14,139 @@ sealed interface XrayProfileParseResult {
 }
 
 /**
- * Converts the app's already-detected single-link format into the normalized
- * mapper DTO. It deliberately rejects features not represented by the DTO.
+ * Converts a single server URI or a deliberately restricted single-outbound
+ * Xray/V2Ray JSON document into the normalized mapper DTO.
  */
 object XrayProfileParser {
     fun parse(parsed: ParsedServerConfig): XrayProfileParseResult = try {
-        when (parsed.protocol.lowercase()) {
-            "vmess" -> parseVmess(parsed.rawConfig)
-            "vless" -> parseUri(parsed.rawConfig, XrayProtocol.VLESS)
-            "trojan" -> parseUri(parsed.rawConfig, XrayProtocol.TROJAN)
-            "shadowsocks", "ss" -> parseUri(parsed.rawConfig, XrayProtocol.SHADOWSOCKS)
-            else -> XrayProfileParseResult.UnsupportedFeature
+        if (parsed.rawConfig.trimStart().startsWith("{")) {
+            parseJson(parsed.rawConfig)
+        } else {
+            when (parsed.protocol.lowercase()) {
+                "vmess" -> parseVmess(parsed.rawConfig)
+                "vless" -> parseUri(parsed.rawConfig, XrayProtocol.VLESS)
+                "trojan" -> parseUri(parsed.rawConfig, XrayProtocol.TROJAN)
+                "shadowsocks", "ss" -> parseUri(parsed.rawConfig, XrayProtocol.SHADOWSOCKS)
+                else -> XrayProfileParseResult.UnsupportedFeature
+            }
         }
     } catch (_: Exception) {
         XrayProfileParseResult.InvalidConfig
+    }
+
+    private fun parseJson(raw: String): XrayProfileParseResult {
+        val root = JSONObject(raw)
+        // Routing and multiple outbounds cannot be represented by this one-server DTO.
+        if (root.has("routing")) return XrayProfileParseResult.UnsupportedFeature
+        val outbounds = root.optJSONArray("outbounds")
+            ?: return XrayProfileParseResult.InvalidConfig
+        if (outbounds.length() != 1) return XrayProfileParseResult.UnsupportedFeature
+        val outbound = outbounds.optJSONObject(0)
+            ?: return XrayProfileParseResult.InvalidConfig
+        val protocol = when (outbound.optString("protocol").lowercase()) {
+            "vless" -> XrayProtocol.VLESS
+            "vmess" -> XrayProtocol.VMESS
+            "trojan" -> XrayProtocol.TROJAN
+            "shadowsocks", "ss" -> XrayProtocol.SHADOWSOCKS
+            else -> return XrayProfileParseResult.UnsupportedFeature
+        }
+        val settings = outbound.optJSONObject("settings")
+            ?: return XrayProfileParseResult.InvalidConfig
+        val server: JSONObject
+        val user: JSONObject?
+        when (protocol) {
+            XrayProtocol.VLESS, XrayProtocol.VMESS -> {
+                val vnext = settings.optJSONArray("vnext")
+                    ?: return XrayProfileParseResult.InvalidConfig
+                if (vnext.length() != 1) return XrayProfileParseResult.UnsupportedFeature
+                server = vnext.optJSONObject(0)
+                    ?: return XrayProfileParseResult.InvalidConfig
+                val users = server.optJSONArray("users")
+                    ?: return XrayProfileParseResult.InvalidConfig
+                if (users.length() != 1) return XrayProfileParseResult.UnsupportedFeature
+                user = users.optJSONObject(0)
+                    ?: return XrayProfileParseResult.InvalidConfig
+            }
+            XrayProtocol.TROJAN, XrayProtocol.SHADOWSOCKS -> {
+                val servers = settings.optJSONArray("servers")
+                    ?: return XrayProfileParseResult.InvalidConfig
+                if (servers.length() != 1) return XrayProfileParseResult.UnsupportedFeature
+                server = servers.optJSONObject(0)
+                    ?: return XrayProfileParseResult.InvalidConfig
+                user = null
+            }
+        }
+
+        val stream = outbound.optJSONObject("streamSettings") ?: JSONObject()
+        val network = stream.optString("network", "tcp").lowercase()
+        if (network !in setOf("tcp", "ws")) return XrayProfileParseResult.UnsupportedFeature
+        val security = stream.optString("security", "none").lowercase()
+        if (security !in setOf("", "none", "tls")) return XrayProfileParseResult.UnsupportedFeature
+        if (stream.has("realitySettings")) return XrayProfileParseResult.UnsupportedFeature
+
+        val tlsSettings = stream.optJSONObject("tlsSettings") ?: JSONObject()
+        if (tlsSettings.optBoolean("allowInsecure", false)) return XrayProfileParseResult.UnsupportedFeature
+        if (tlsSettings.optString("fingerprint").isNotBlank() ||
+            (tlsSettings.optJSONArray("alpn")?.length() ?: 0) > 0
+        ) return XrayProfileParseResult.UnsupportedFeature
+
+        val wsSettings = stream.optJSONObject("wsSettings") ?: JSONObject()
+        val headers = wsSettings.optJSONObject("headers") ?: JSONObject()
+        val profile = when (protocol) {
+            XrayProtocol.VLESS -> XrayServerProfile(
+                protocol = protocol,
+                address = server.optString("address"),
+                port = server.optString("port").toInt(),
+                id = user?.optString("id"),
+                flow = user?.optString("flow").orEmpty().ifBlank { null },
+                network = network,
+                tls = security == "tls",
+                serverName = tlsSettings.optString("serverName").ifBlank { null },
+                wsPath = wsSettings.optString("path").ifBlank { null },
+                wsHost = headers.optString("Host").ifBlank { null },
+            ).also {
+                if (user?.optString("encryption").orEmpty().isNotBlank() &&
+                    user.optString("encryption") != "none"
+                ) return XrayProfileParseResult.UnsupportedFeature
+            }
+            XrayProtocol.VMESS -> XrayServerProfile(
+                protocol = protocol,
+                address = server.optString("address"),
+                port = server.optString("port").toInt(),
+                id = user?.optString("id"),
+                alterId = user?.optString("alterId", "0")?.toInt() ?: 0,
+                userSecurity = user?.optString("security", "auto") ?: "auto",
+                network = network,
+                tls = security == "tls",
+                serverName = tlsSettings.optString("serverName").ifBlank { null },
+                wsPath = wsSettings.optString("path").ifBlank { null },
+                wsHost = headers.optString("Host").ifBlank { null },
+            )
+            XrayProtocol.TROJAN -> XrayServerProfile(
+                protocol = protocol,
+                address = server.optString("address"),
+                port = server.optString("port").toInt(),
+                password = server.optString("password"),
+                network = network,
+                tls = security == "tls",
+                serverName = tlsSettings.optString("serverName").ifBlank { null },
+                wsPath = wsSettings.optString("path").ifBlank { null },
+                wsHost = headers.optString("Host").ifBlank { null },
+            )
+            XrayProtocol.SHADOWSOCKS -> XrayServerProfile(
+                protocol = protocol,
+                address = server.optString("address"),
+                port = server.optString("port").toInt(),
+                password = server.optString("password"),
+                method = server.optString("method"),
+                network = network,
+                tls = security == "tls",
+                serverName = tlsSettings.optString("serverName").ifBlank { null },
+                wsPath = wsSettings.optString("path").ifBlank { null },
+                wsHost = headers.optString("Host").ifBlank { null },
+            )
+        }
+        return mapProfile(profile)
     }
 
     private fun parseVmess(raw: String): XrayProfileParseResult {
@@ -50,7 +169,7 @@ object XrayProfileParser {
             wsPath = json.optString("path").ifBlank { null },
             wsHost = json.optString("host").ifBlank { null },
         )
-        return XrayMappingResultOrInvalid(profile)
+        return mapProfile(profile)
     }
 
     private fun parseUri(raw: String, protocol: XrayProtocol): XrayProfileParseResult {
@@ -100,10 +219,10 @@ object XrayProfileParser {
             wsPath = query["path"]?.let(::decode).ifBlankToNull(),
             wsHost = query["host"]?.let(::decode).ifBlankToNull(),
         )
-        return XrayMappingResultOrInvalid(profile)
+        return mapProfile(profile)
     }
 
-    private fun XrayMappingResultOrInvalid(profile: XrayServerProfile): XrayProfileParseResult =
+    private fun mapProfile(profile: XrayServerProfile): XrayProfileParseResult =
         when (XrayOutboundMapper.map(profile)) {
             is XrayMappingResult.Success -> XrayProfileParseResult.Success(profile)
             XrayMappingResult.UnsupportedTransport -> XrayProfileParseResult.UnsupportedFeature
