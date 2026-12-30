@@ -44,6 +44,7 @@ class RoomRepositoryTest {
         subscriptions = RoomSubscriptionRepository(
             database.subscriptionDao(),
             cipher,
+            database,
             clock = { 100L }
         )
     }
