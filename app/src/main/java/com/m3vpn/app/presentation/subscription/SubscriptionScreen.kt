@@ -33,6 +33,8 @@ import com.m3vpn.app.ui.components.M3SurfaceCard
 import com.m3vpn.app.domain.model.Subscription
 import com.m3vpn.app.domain.repository.SubscriptionRepository
 import java.net.URI
+import java.util.Date
+import java.text.DateFormat
 import java.util.UUID
 
 @Composable
@@ -131,7 +133,7 @@ fun SubscriptionScreen(repository: SubscriptionRepository, refreshService: Subsc
                                 color = MaterialTheme.colorScheme.onSurfaceVariant
                             )
                             Text(
-                                text = stringResource(if (item.updatedAt == null) R.string.subscription_not_refreshed else R.string.subscription_refreshed_at, item.updatedAt ?: 0L),
+                                text = item.updatedAt?.let { stringResource(R.string.subscription_refreshed_at, DateFormat.getDateTimeInstance().format(Date(it))) } ?: stringResource(R.string.subscription_not_refreshed),
                                 style = MaterialTheme.typography.labelMedium,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant
                             )
