@@ -5,5 +5,7 @@ data class Server(
     val name: String,
     val protocol: String,
     val subscriptionId: String? = null,
-    val config: String = ""
+    val config: String = "",
+    val favorite: Boolean = false,
+    val isManual: Boolean = true
 )
