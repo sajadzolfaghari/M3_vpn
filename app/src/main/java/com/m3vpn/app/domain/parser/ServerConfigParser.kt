@@ -101,7 +101,7 @@ object ServerConfigParser {
     }
 
     private fun parseStandardUri(raw: String, scheme: String): URI {
-        val first = runCatching { URI(raw) }.getOrNull()
+        val first = runCatching { URI(raw.substringBefore("#")) }.getOrNull()
         if (first?.host != null && first.port in 1..65535) return first
 
         if (scheme == "ss" || scheme == "shadowsocks") {
