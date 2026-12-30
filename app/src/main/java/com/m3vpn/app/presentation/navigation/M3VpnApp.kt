@@ -3,6 +3,8 @@ package com.m3vpn.app.presentation.navigation
 import android.content.res.Configuration
 import android.text.TextUtils
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.consumeWindowInsets
+import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.background
@@ -120,7 +122,7 @@ fun M3VpnApp(container: AppContainer) {
                 NavHost(
                     navController = navController,
                     startDestination = AppDestination.startDestination.route,
-                    modifier = Modifier.padding(innerPadding)
+                    modifier = Modifier.fillMaxSize().padding(innerPadding).consumeWindowInsets(innerPadding).clipToBounds()
                 ) {
                     composable(AppDestination.HOME.route) {
                         val homeViewModel: HomeViewModel = viewModel(
