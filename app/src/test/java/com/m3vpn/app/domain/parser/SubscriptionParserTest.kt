@@ -31,6 +31,8 @@ class SubscriptionParserTest {
         val vm = "vmess://" + b64("""{"id":"abc","add":"example.com","port":"443","ps":"VM"}""")
         val ss = "ss://" + b64("aes-256-gcm:password@example.com:443")
         val r = SubscriptionParser.parse("$vm\n$ss")
+        assertEquals("Rejected entries: ${r.rejectedCount}", 0, r.rejectedCount)
+        assertEquals(listOf("VMess", "Shadowsocks"), r.servers.map { it.protocol })
         assertEquals(2, r.servers.size)
     }
     @Test fun inputLimit() {
