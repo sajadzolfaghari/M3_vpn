@@ -40,6 +40,34 @@ class XrayProfileParserTest {
         assertEquals(XrayProtocol.VMESS, (result as XrayProfileParseResult.Success).profile.protocol)
     }
 
+    @Test fun parsesSingleOutboundJsonForAllFourProtocols() {
+        val fixtures = listOf(
+            """{"outbounds":[{"protocol":"vless","settings":{"vnext":[{"address":"vless.test","port":443,"users":[{"id":"00000000-0000-4000-8000-000000000001","encryption":"none","flow":"xtls-rprx-vision"}]}]},"streamSettings":{"network":"ws","security":"tls","tlsSettings":{"serverName":"vless.test"},"wsSettings":{"path":"/edge","headers":{"Host":"vless.test"}}}}]}""" to XrayProtocol.VLESS,
+            """{"outbounds":[{"protocol":"vmess","settings":{"vnext":[{"address":"vmess.test","port":443,"users":[{"id":"00000000-0000-4000-8000-000000000002","alterId":0,"security":"auto"}]}]}}]}""" to XrayProtocol.VMESS,
+            """{"outbounds":[{"protocol":"trojan","settings":{"servers":[{"address":"trojan.test","port":443,"password":"fixture-secret"}]},"streamSettings":{"network":"tcp","security":"tls","tlsSettings":{"serverName":"trojan.test"}}}]}""" to XrayProtocol.TROJAN,
+            """{"outbounds":[{"protocol":"shadowsocks","settings":{"servers":[{"address":"ss.test","port":8388,"method":"aes-256-gcm","password":"fixture-secret"}]}}]}""" to XrayProtocol.SHADOWSOCKS
+        )
+        fixtures.forEach { (json, expected) ->
+            val parsed = ServerConfigParser.parse(json)
+            val result = XrayProfileParser.parse(parsed)
+            assertTrue("Expected $expected to parse", result is XrayProfileParseResult.Success)
+            assertEquals(expected, (result as XrayProfileParseResult.Success).profile.protocol)
+        }
+    }
+
+    @Test fun rejectsJsonWithRoutingOrMultipleOutbounds() {
+        val routing = """{"routing":{"rules":[]},"outbounds":[{"protocol":"trojan","settings":{"servers":[{"address":"x.test","port":443,"password":"x"}]}}]}"""
+        val multiple = """{"outbounds":[{"protocol":"trojan","settings":{"servers":[{"address":"x.test","port":443,"password":"x"}]}},{"protocol":"freedom","settings":{}}]}"""
+        assertEquals(
+            XrayProfileParseResult.UnsupportedFeature,
+            XrayProfileParser.parse(ServerConfigParser.parse(routing))
+        )
+        assertEquals(
+            XrayProfileParseResult.UnsupportedFeature,
+            XrayProfileParser.parse(ServerConfigParser.parse(multiple))
+        )
+    }
+
     @Test fun rejectsRealityAndGrpcRatherThanDowngrading() {
         val reality = ServerConfigParser.parse(
             "vless://00000000-0000-4000-8000-000000000001@example.test:443?security=reality"
@@ -50,5 +78,11 @@ class XrayProfileParserTest {
             "vless://00000000-0000-4000-8000-000000000001@example.test:443?type=grpc"
         )
         assertEquals(XrayProfileParseResult.UnsupportedFeature, XrayProfileParser.parse(grpc))
+
+        val jsonReality = """{"outbounds":[{"protocol":"vless","settings":{"vnext":[{"address":"x.test","port":443,"users":[{"id":"00000000-0000-4000-8000-000000000001","encryption":"none"}]}]},"streamSettings":{"network":"tcp","security":"reality","realitySettings":{"publicKey":"fixture"}}}]}"""
+        assertEquals(
+            XrayProfileParseResult.UnsupportedFeature,
+            XrayProfileParser.parse(ServerConfigParser.parse(jsonReality))
+        )
     }
 }
