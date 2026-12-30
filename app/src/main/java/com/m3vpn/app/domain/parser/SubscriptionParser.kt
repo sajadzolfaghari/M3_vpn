@@ -35,7 +35,7 @@ object SubscriptionParser {
             val parsed = runCatching {
                 require(isLink(candidate)) { "unsupported_protocol" }
                 validate(candidate)
-                ServerConfigParser.parse(candidate)
+                ServerConfigParser.parse(if (candidate.startsWith("shadowsocks://", true)) "ss://" + candidate.substringAfter("://") else candidate)
             }.getOrNull()
             if (parsed == null) { rejected++; continue }
             // Ignore display fragments; preserve every connection parameter and credential.
@@ -56,7 +56,7 @@ object SubscriptionParser {
             val json = JSONObject(decode(raw.substringAfter("://").substringBefore("#").substringBefore("?")))
             require(json.optString("id").isNotBlank()) { "missing_credentials" }
             require(json.optString("add").isNotBlank()) { "missing_host" }
-            require(json.optString("port").toIntOrNull() in 1..65535) { "invalid_port" }
+            require((json.optString("port").toIntOrNull() ?: -1) in 1..65535) { "invalid_port" }
         } else if (scheme == "ss" || scheme == "shadowsocks") {
             val authority = raw.substringAfter("://").substringBefore("#").substringBefore("?")
             val decoded = if ('@' !in authority) decode(authority) else authority
