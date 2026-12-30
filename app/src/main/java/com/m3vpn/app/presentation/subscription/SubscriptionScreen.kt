@@ -147,6 +147,8 @@ fun SubscriptionScreen(repository: SubscriptionRepository, refreshService: Subsc
                                         style = MaterialTheme.typography.bodySmall,
                                         color = MaterialTheme.colorScheme.onSurfaceVariant
                                     )
+                                    Text("Protocols: " + result.protocolCounts.toSortedMap().entries.joinToString { "${it.key}: ${it.value}" }, style = MaterialTheme.typography.bodySmall)
+                                    if (result.rejectionReasons.isNotEmpty()) Text("Rejected reasons: " + result.rejectionReasons.entries.sortedByDescending { it.value }.joinToString { "${it.key}: ${it.value}" }, style = MaterialTheme.typography.bodySmall)
                                 }
                                 Text(
                                     text = if (result.errorCode != null) stringResource(R.string.subscription_refresh_failed) else stringResource(R.string.subscription_refresh_success, result.serverCount),
