@@ -23,6 +23,9 @@ import androidx.compose.runtime.rememberCoroutineScope
 import kotlinx.coroutines.launch
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalClipboardManager
+import androidx.compose.ui.text.TextRange
+import androidx.compose.ui.text.input.TextFieldValue
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.m3vpn.app.R
@@ -216,7 +219,8 @@ private fun AddSubscriptionDialog(
     onDismiss: () -> Unit,
     onAdd: (String, String) -> Unit
 ) {
-    var url by remember(initial?.id) { mutableStateOf(initial?.url.orEmpty()) }
+    var url by remember(initial?.id) { mutableStateOf(TextFieldValue(initial?.url.orEmpty())) }
+    val clipboard = LocalClipboardManager.current
     var name by remember(initial?.id) { mutableStateOf(initial?.name.orEmpty()) }
     var validationMessage by remember { mutableStateOf<Int?>(null) }
 
@@ -237,7 +241,15 @@ private fun AddSubscriptionDialog(
                     modifier = Modifier.fillMaxWidth(),
                     label = { Text(stringResource(R.string.subscription_url_label)) },
                     placeholder = { Text(stringResource(R.string.subscription_url_hint)) },
-                    singleLine = true
+                    singleLine = true,
+                    trailingIcon = {
+                        TextButton(onClick = {
+                            clipboard.getText()?.text?.let { pasted ->
+                                url = TextFieldValue(pasted, TextRange(pasted.length))
+                                validationMessage = null
+                            }
+                        }) { Text(stringResource(R.string.subscription_paste)) }
+                    }
                 )
                 (validationMessage ?: saveError)?.let { messageRes ->
                     Text(
@@ -250,7 +262,7 @@ private fun AddSubscriptionDialog(
         },
         confirmButton = {
             TextButton(onClick = {
-                val normalized = url.trim()
+                val normalized = url.text.trim()
                 val parsed = runCatching { URI(normalized) }.getOrNull()
                 when {
                     parsed == null || !parsed.scheme.equals("https", ignoreCase = true) ||
