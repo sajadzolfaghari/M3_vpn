@@ -427,3 +427,15 @@
 - ادامه مرحله ۱۴: اعتبارسنجی ساختاری آفلاین JSON افزوده شد (Malformed، MissingOutbounds، Unsupported، RequiresNativeValidation). چهار پروتکل هدف صرفاً کاندید اعتبارسنجی native هستند؛ این بررسی اعتبارسنجی واقعی نیست. تست چهار مسیر و چهار پروتکل اضافه شد؛ Gradle و دستگاه اجرا نشده‌اند. مرحله باز است و افزودن AAR منوط به تأیید نسخه، منشأ، مجوز و ABI است.
 
 - ادامه مرحله ۱۴: preflight ورودی غیر شیء یا ناقص و outbound فاقد protocol را رد می‌کند؛ commit ae4de42. این تغییر Native نیست و هنوز Build/Test نشده. گام بعد: انتخاب و تأیید artifact رسمی، checksum، مجوز و ABI پیش از افزودن وابستگی. معیارهای باز مرحله ۱۳ (ممیزی deduplication و تست مستقل) حفظ می‌شوند.
+
+
+### ادامه مرحله ۱۴ — بررسی artifact رسمی (2026-12-30)
+- [x] بررسی Release رسمی XTLS/libXray؛ نسخه کاندید ثابت v26.12.22، commit کوتاه 6088b4e.
+- [x] دریافت متادیتای asset رسمی Android از GitHub Release API: libxray-android.zip؛ SHA-256 اعلام‌شده توسط GitHub: 7625550ef0fae72b5687caf4966bb85341fd0f040c70b51d1e3aadbaac300c00.
+- [x] بررسی مجوز مستقیم libXray: MIT؛ مجوز Xray-core: MPL-2.0. مجوزهای ترانزیتی و الزامات توزیع هنوز بررسی نشده‌اند.
+- [ ] دانلود از منشأ رسمی و محاسبه مستقل SHA-256، استخراج AAR و تأیید ABI و manifest.
+- [ ] بررسی API نسخه ثابت برای validation و lifecycle در محیط جداگانه.
+- [ ] افزودن وابستگی فقط پس از تکمیل بررسی منشأ، ABI و مجوزها؛ عدم استفاده از Maven شخص ثالث به‌عنوان artifact رسمی.
+- [ ] تست Build و Unit و بررسی دستگاه پس از ادغام واقعی.
+- تصمیم: تا تکمیل بررسی‌ها Gradle و runtime تغییر نمی‌کنند. اتصال واقعی خارج از مرحله ۱۴ است.
+- منابع: https://github.com/XTLS/libXray/releases/tag/v26.12.22 ؛ https://api.github.com/repos/XTLS/libXray/releases/tags/v26.12.22 ؛ https://github.com/XTLS/libXray/blob/main/LICENSE ؛ https://github.com/XTLS/Xray-core/blob/main/LICENSE .
