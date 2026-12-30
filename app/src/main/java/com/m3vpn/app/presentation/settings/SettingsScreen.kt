@@ -15,36 +15,42 @@ import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.saveable.rememberSaveable
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.m3vpn.app.R
+import com.m3vpn.app.data.preferences.AppPreferences
 import com.m3vpn.app.ui.components.M3SectionTitle
 import com.m3vpn.app.ui.components.M3SurfaceCard
 
-private data class ProfileOption(
+private data class SettingOption(
     val id: String,
     val titleRes: Int,
-    val descriptionRes: Int
+    val descriptionRes: Int? = null
+)
+
+private val languageOptions = listOf(
+    SettingOption(AppPreferences.LANGUAGE_SYSTEM, R.string.settings_language_system),
+    SettingOption(AppPreferences.LANGUAGE_ENGLISH, R.string.settings_language_english),
+    SettingOption(AppPreferences.LANGUAGE_PERSIAN, R.string.settings_language_persian)
 )
 
 private val profileOptions = listOf(
-    ProfileOption("gemini", R.string.settings_profile_gemini, R.string.settings_profile_gemini_description),
-    ProfileOption("developer", R.string.settings_profile_developer, R.string.settings_profile_developer_description),
-    ProfileOption("speed", R.string.settings_profile_speed, R.string.settings_profile_speed_description)
+    SettingOption(AppPreferences.PROFILE_GEMINI, R.string.settings_profile_gemini, R.string.settings_profile_gemini_description),
+    SettingOption(AppPreferences.PROFILE_DEVELOPER, R.string.settings_profile_developer, R.string.settings_profile_developer_description),
+    SettingOption(AppPreferences.PROFILE_SPEED, R.string.settings_profile_speed, R.string.settings_profile_speed_description)
 )
 
 @Composable
-fun SettingsScreen() {
-    var selectedProfile by rememberSaveable { mutableStateOf("gemini") }
-    var confirmBeforeClear by rememberSaveable { mutableStateOf(true) }
+fun SettingsScreen(
+    preferences: AppPreferences,
+    onLanguageChange: (String) -> Unit,
+    onProfileChange: (String) -> Unit,
+    onConfirmBeforeClearChange: (Boolean) -> Unit
+) {
     val context = LocalContext.current
     val versionName = remember(context) { readAppVersion(context) }
 
@@ -66,6 +72,38 @@ fun SettingsScreen() {
 
         Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
             Text(
+                text = stringResource(R.string.settings_language_section),
+                style = MaterialTheme.typography.titleMedium,
+                color = MaterialTheme.colorScheme.onSurface
+            )
+            Text(
+                text = stringResource(R.string.settings_language_description),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
+            languageOptions.forEach { option ->
+                M3SurfaceCard(modifier = Modifier.clickable { onLanguageChange(option.id) }) {
+                    Row(
+                        modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 10.dp),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Text(
+                            text = stringResource(option.titleRes),
+                            modifier = Modifier.weight(1f),
+                            style = MaterialTheme.typography.titleSmall,
+                            color = MaterialTheme.colorScheme.onSurface
+                        )
+                        RadioButton(
+                            selected = preferences.language == option.id,
+                            onClick = { onLanguageChange(option.id) }
+                        )
+                    }
+                }
+            }
+        }
+
+        Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+            Text(
                 text = stringResource(R.string.settings_profile_section),
                 style = MaterialTheme.typography.titleMedium,
                 color = MaterialTheme.colorScheme.onSurface
@@ -76,13 +114,9 @@ fun SettingsScreen() {
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
             profileOptions.forEach { option ->
-                M3SurfaceCard(
-                    modifier = Modifier.clickable { selectedProfile = option.id }
-                ) {
+                M3SurfaceCard(modifier = Modifier.clickable { onProfileChange(option.id) }) {
                     Row(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(horizontal = 16.dp, vertical = 12.dp),
+                        modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 12.dp),
                         verticalAlignment = Alignment.CenterVertically
                     ) {
                         Column(
@@ -94,15 +128,17 @@ fun SettingsScreen() {
                                 style = MaterialTheme.typography.titleSmall,
                                 color = MaterialTheme.colorScheme.onSurface
                             )
-                            Text(
-                                text = stringResource(option.descriptionRes),
-                                style = MaterialTheme.typography.bodySmall,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant
-                            )
+                            option.descriptionRes?.let { description ->
+                                Text(
+                                    text = stringResource(description),
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                                )
+                            }
                         }
                         RadioButton(
-                            selected = selectedProfile == option.id,
-                            onClick = { selectedProfile = option.id }
+                            selected = preferences.selectedProfile == option.id,
+                            onClick = { onProfileChange(option.id) }
                         )
                     }
                 }
@@ -117,9 +153,7 @@ fun SettingsScreen() {
             )
             M3SurfaceCard {
                 Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(16.dp),
+                    modifier = Modifier.fillMaxWidth().padding(16.dp),
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(12.dp)
                 ) {
@@ -139,8 +173,8 @@ fun SettingsScreen() {
                         )
                     }
                     Switch(
-                        checked = confirmBeforeClear,
-                        onCheckedChange = { confirmBeforeClear = it }
+                        checked = preferences.confirmBeforeClear,
+                        onCheckedChange = onConfirmBeforeClearChange
                     )
                 }
             }
@@ -159,9 +193,7 @@ fun SettingsScreen() {
             )
             M3SurfaceCard {
                 Column(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(16.dp),
+                    modifier = Modifier.fillMaxWidth().padding(16.dp),
                     verticalArrangement = Arrangement.spacedBy(10.dp)
                 ) {
                     InfoRow(
