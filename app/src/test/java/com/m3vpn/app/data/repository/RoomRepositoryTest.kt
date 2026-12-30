@@ -85,6 +85,26 @@ class RoomRepositoryTest {
     }
 
     @Test
+    fun subscriptionEditPreservesIdentityAndRejectsDuplicateUrl() = runBlocking {
+        val url = "https://example.com/old"
+        subscriptions.addSubscription(Subscription("sub1", "", url))
+        subscriptions.addSubscription(Subscription("sub2", "Other", "https://example.com/other"))
+        val original = database.subscriptionDao().getById("sub1")!!
+        assertEquals("example.com", original.displayName)
+        subscriptions.updateSubscription("sub1", "  Gemini - VIP  ", url)
+        assertEquals("Gemini - VIP", database.subscriptionDao().getById("sub1")!!.displayName)
+        subscriptions.updateSubscription("sub1", "Developer", "https://example.com/new")
+        val updated = database.subscriptionDao().getById("sub1")!!
+        assertEquals(original.createdAt, updated.createdAt)
+        assertEquals("Developer", updated.displayName)
+        assertEquals("https://example.com/new", subscriptions.observeSubscriptions().first { rows -> rows.any { it.url.endsWith("/new") } }.first { it.id == "sub1" }.url)
+        assertTrue(runCatching { subscriptions.updateSubscription("sub1", "Conflict", "https://example.com/other") }.exceptionOrNull() is RepositoryException)
+        assertEquals("Developer", database.subscriptionDao().getById("sub1")!!.displayName)
+        subscriptions.updateSubscription("sub1", "", url)
+        assertEquals("example.com", database.subscriptionDao().getById("sub1")!!.displayName)
+    }
+
+    @Test
     fun deletingSubscriptionRemovesItsRows() = runBlocking {
         subscriptions.addSubscription(Subscription("sub1", "Example", "https://example.com/sub"))
         subscriptions.deleteSubscription("sub1")
