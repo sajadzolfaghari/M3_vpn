@@ -423,3 +423,5 @@
 
 - مرحله ۱۴: قرارداد مستقل VpnEngine و پیاده‌سازی fail-closed افزوده شد؛ اعتبارسنجی تا نصب موتور واقعی Unavailable است و پیکربندی در toString افشا نمی‌شود. دو تست رگرسیون افزوده شد (اجرا نشده).
 - بررسی اولیه: XTLS/libXray گزینه wrapper برای Xray-core است؛ API ممکن است تغییر کند و ساخت Android AAR مستند شده. منبع: https://github.com/XTLS/libXray ؛ مستند build بررسی‌شده: https://opencode.terrychan.org/XTLS/libXray/blob/main/README.md . هنوز نسخه، checksum، ABI و مجوز تمام اجزای artifact تأیید نشده‌اند؛ هیچ AAR شخص ثالث به Gradle افزوده نشده است. اتصال واقعی و نگاشت چهار پروتکل هنوز انجام نشده و مرحله ۱۴ باز است.
+
+- ادامه مرحله ۱۴: اعتبارسنجی ساختاری آفلاین JSON افزوده شد (Malformed، MissingOutbounds، Unsupported، RequiresNativeValidation). چهار پروتکل هدف صرفاً کاندید اعتبارسنجی native هستند؛ این بررسی اعتبارسنجی واقعی نیست. تست چهار مسیر و چهار پروتکل اضافه شد؛ Gradle و دستگاه اجرا نشده‌اند. مرحله باز است و افزودن AAR منوط به تأیید نسخه، منشأ، مجوز و ABI است.
