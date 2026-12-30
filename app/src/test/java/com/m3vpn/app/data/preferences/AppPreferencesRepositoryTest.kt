@@ -5,6 +5,8 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
+import kotlinx.coroutines.cancelAndJoin
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
@@ -40,7 +42,8 @@ class AppPreferencesRepositoryTest {
         first.setSelectedProfile(AppPreferences.PROFILE_DEVELOPER)
         first.setConfirmBeforeClear(false)
         first.setSelectedServerId("server-123")
-        firstScope.cancel()
+        // Wait for the first DataStore actor to release its file before reopening it.
+        firstScope.coroutineContext[Job]!!.cancelAndJoin()
 
         val secondScope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
         try {
@@ -55,7 +58,7 @@ class AppPreferencesRepositoryTest {
             second.setSelectedServerId(null)
             assertNull(second.preferences.first().selectedServerId)
         } finally {
-            secondScope.cancel()
+            secondScope.coroutineContext[Job]!!.cancelAndJoin()
         }
     }
 
