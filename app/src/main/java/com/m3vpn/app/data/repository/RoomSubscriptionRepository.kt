@@ -31,7 +31,7 @@ class RoomSubscriptionRepository(
             subscriptionDao.upsert(
                 SubscriptionEntity(
                     id = subscription.id,
-                    displayName = subscription.name.ifBlank { parsed.host },
+                    displayName = subscription.name.trim().ifBlank { parsed.host },
                     urlCiphertext = encrypted.ciphertext,
                     urlNonce = encrypted.nonce,
                     createdAt = now,
@@ -44,6 +44,21 @@ class RoomSubscriptionRepository(
                 else "subscription_save_failed",
                 error
             )
+        }
+    }
+
+    override suspend fun updateSubscription(id: String, name: String, url: String) {
+        try {
+            val normalized = url.trim()
+            val parsed = URI(normalized)
+            require(parsed.scheme.equals("https", true) && !parsed.host.isNullOrBlank())
+            val rows = subscriptionDao.observeAll().first()
+            require(rows.any { it.id == id })
+            if (rows.any { it.id != id && cipher.decrypt(it.urlCiphertext, it.urlNonce).equals(normalized, true) }) throw IllegalArgumentException("duplicate_subscription_url")
+            val encrypted = cipher.encrypt(normalized)
+            check(subscriptionDao.updateDetails(id, name.trim().ifBlank { parsed.host }, encrypted.ciphertext, encrypted.nonce, clock()) == 1)
+        } catch (error: Exception) {
+            throw RepositoryException(if (error.message == "duplicate_subscription_url") "duplicate_subscription_url" else "subscription_save_failed", error)
         }
     }
 
