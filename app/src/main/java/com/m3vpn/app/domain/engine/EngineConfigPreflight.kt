@@ -6,7 +6,8 @@ import org.json.JSONObject
 object EngineConfigPreflight {
     private val supported = setOf("vless", "vmess", "trojan", "shadowsocks")
 
-    fun check(config: EngineConfiguration): PreflightResult = try {
+    fun check(config: EngineConfiguration): PreflightResult {
+        return try {
         val root = JSONObject(config.json)
         val outbounds = root.optJSONArray("outbounds") ?: return PreflightResult.MissingOutbounds
         if (outbounds.length() == 0) return PreflightResult.MissingOutbounds
@@ -17,6 +18,7 @@ object EngineConfigPreflight {
         else PreflightResult.RequiresNativeValidation
     } catch (_: Exception) {
         PreflightResult.Malformed
+        }
     }
 }
 
