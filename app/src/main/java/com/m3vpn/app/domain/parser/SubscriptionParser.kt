@@ -9,7 +9,9 @@ import org.json.JSONObject
 data class SubscriptionParseResult(
     val servers: List<ParsedServerConfig>,
     val rejectedCount: Int,
-    val duplicateCount: Int
+    val duplicateCount: Int,
+    val rejectionReasons: Map<String, Int> = emptyMap(),
+    val protocolCounts: Map<String, Int> = emptyMap()
 )
 
 object SubscriptionParser {
@@ -29,23 +31,35 @@ object SubscriptionParser {
         val servers = mutableListOf<ParsedServerConfig>()
         var rejected = 0
         var duplicates = 0
+        val reasons = mutableMapOf<String, Int>()
+        val protocols = mutableMapOf<String, Int>()
         for (line in entries) {
             val candidate = line.trim()
             if (candidate.isEmpty() || candidate.startsWith("#")) continue
-            val parsed = runCatching {
+            val scheme = candidate.substringBefore("://", "").lowercase()
+            val protocol = if (scheme == "ss") "shadowsocks" else scheme
+            protocols[protocol] = (protocols[protocol] ?: 0) + 1
+            val attempt = runCatching {
                 require(isLink(candidate)) { "unsupported_protocol" }
                 validate(candidate)
                 ServerConfigParser.parse(if (candidate.startsWith("shadowsocks://", true)) "ss://" + candidate.substringAfter("://") else candidate)
-            }.getOrNull()
-            if (parsed == null) { rejected++; continue }
+            }
+            val parsed = attempt.getOrElse { error ->
+                val reason = when (error.message) {
+                    "unsupported_protocol", "missing_credentials", "missing_host", "missing_server_host", "invalid_port", "invalid_server_port", "invalid_base64", "invalid_vmess_config", "invalid_server_uri" -> error.message!!
+                    else -> "invalid_format"
+                }
+                reasons[reason] = (reasons[reason] ?: 0) + 1
+                rejected++; continue
+            }
             // Ignore display fragments; preserve every connection parameter and credential.
-            val key = candidate.substringBefore("://").lowercase() + "://" + candidate.substringAfter("://").substringBefore("#")
+            val key = protocol + "://" + candidate.substringAfter("://").substringBefore("#")
             val digest = MessageDigest.getInstance("SHA-256").digest(key.toByteArray(StandardCharsets.UTF_8))
                 .joinToString("") { "%02x".format(it) }
             if (!seen.add(digest)) { duplicates++; continue }
             servers.add(parsed)
         }
-        return SubscriptionParseResult(servers, rejected, duplicates)
+        return SubscriptionParseResult(servers, rejected, duplicates, reasons.toMap(), protocols.toMap())
     }
 
     private fun isLink(value: String) = value.substringBefore("://", "").lowercase() in schemes
@@ -65,7 +79,7 @@ object SubscriptionParser {
             val plain = if (':' in credentials) credentials else decode(credentials)
             require(plain.substringBefore(":").isNotBlank() && plain.substringAfter(":", "").isNotBlank()) { "missing_credentials" }
         } else {
-            val uri = URI(raw)
+            val uri = URI(raw.substringBefore("#"))
             require(!uri.rawUserInfo.isNullOrBlank()) { "missing_credentials" }
         }
     }
