@@ -1,6 +1,5 @@
 package com.m3vpn.app.domain.engine
 
-import org.json.JSONArray
 import org.json.JSONObject
 
 enum class XrayProtocol { VLESS, VMESS, TROJAN, SHADOWSOCKS }
@@ -26,13 +25,14 @@ data class XrayServerProfile(
 sealed interface XrayMappingResult {
     data class Success(val configuration: EngineConfiguration) : XrayMappingResult
     data object UnsupportedTransport : XrayMappingResult
+    data object UnsupportedFeature : XrayMappingResult
     data object InvalidProfile : XrayMappingResult
 }
 
 /**
- * Maps only the explicitly supported common TCP/WS and TLS combinations.
- * Reality, gRPC, HTTPUpgrade, plugins and protocol-specific extensions are rejected
- * until individually implemented and covered by fixtures.
+ * Emits the flat outbound settings required by Xray-core v26.12.22+.
+ * Legacy vnext/servers arrays are intentionally never generated.
+ * Only explicitly supported TCP/WS and TLS combinations are mapped.
  */
 object XrayOutboundMapper {
     fun map(profile: XrayServerProfile): XrayMappingResult {
@@ -44,36 +44,44 @@ object XrayOutboundMapper {
         if (profile.network == "ws" && profile.wsPath == null) return XrayMappingResult.InvalidProfile
         if (profile.tls && profile.serverName.isNullOrBlank()) return XrayMappingResult.InvalidProfile
 
-        val settings = when (profile.protocol) {
+        val settings = JSONObject()
+            .put("address", profile.address)
+            .put("port", profile.port)
+
+        when (profile.protocol) {
             XrayProtocol.VLESS -> {
-                val id = profile.id?.takeIf { it.isNotBlank() } ?: return XrayMappingResult.InvalidProfile
-                JSONObject().put("vnext", JSONArray().put(JSONObject()
-                    .put("address", profile.address).put("port", profile.port)
-                    .put("users", JSONArray().put(JSONObject()
-                        .put("id", id).put("encryption", "none")
-                        .put("flow", profile.flow.orEmpty())))))
+                val id = profile.id?.takeIf { it.isNotBlank() }
+                    ?: return XrayMappingResult.InvalidProfile
+                settings.put("id", id).put("encryption", "none")
+                profile.flow?.takeIf { it.isNotBlank() }?.let { settings.put("flow", it) }
+                if (profile.alterId != 0) return XrayMappingResult.UnsupportedFeature
             }
             XrayProtocol.VMESS -> {
-                val id = profile.id?.takeIf { it.isNotBlank() } ?: return XrayMappingResult.InvalidProfile
-                if (profile.alterId < 0) return XrayMappingResult.InvalidProfile
-                JSONObject().put("vnext", JSONArray().put(JSONObject()
-                    .put("address", profile.address).put("port", profile.port)
-                    .put("users", JSONArray().put(JSONObject()
-                        .put("id", id).put("alterId", profile.alterId)
-                        .put("security", profile.userSecurity)))))
+                val id = profile.id?.takeIf { it.isNotBlank() }
+                    ?: return XrayMappingResult.InvalidProfile
+                if (profile.alterId != 0) return XrayMappingResult.UnsupportedFeature
+                if (profile.userSecurity !in setOf("auto", "aes-128-gcm", "chacha20-poly1305")) {
+                    return XrayMappingResult.UnsupportedFeature
+                }
+                settings.put("id", id).put("security", profile.userSecurity)
             }
             XrayProtocol.TROJAN -> {
-                val password = profile.password?.takeIf { it.isNotEmpty() } ?: return XrayMappingResult.InvalidProfile
-                JSONObject().put("servers", JSONArray().put(JSONObject()
-                    .put("address", profile.address).put("port", profile.port)
-                    .put("password", password)))
+                val password = profile.password?.takeIf { it.isNotEmpty() }
+                    ?: return XrayMappingResult.InvalidProfile
+                if (profile.flow != null || profile.alterId != 0) {
+                    return XrayMappingResult.UnsupportedFeature
+                }
+                settings.put("password", password)
             }
             XrayProtocol.SHADOWSOCKS -> {
-                val password = profile.password?.takeIf { it.isNotEmpty() } ?: return XrayMappingResult.InvalidProfile
-                val method = profile.method?.takeIf { it.isNotBlank() } ?: return XrayMappingResult.InvalidProfile
-                JSONObject().put("servers", JSONArray().put(JSONObject()
-                    .put("address", profile.address).put("port", profile.port)
-                    .put("password", password).put("method", method)))
+                val password = profile.password?.takeIf { it.isNotEmpty() }
+                    ?: return XrayMappingResult.InvalidProfile
+                val method = profile.method?.takeIf { it.isNotBlank() }
+                    ?: return XrayMappingResult.InvalidProfile
+                if (profile.flow != null || profile.alterId != 0) {
+                    return XrayMappingResult.UnsupportedFeature
+                }
+                settings.put("password", password).put("method", method)
             }
         }
 
@@ -100,7 +108,7 @@ object XrayOutboundMapper {
 
         val root = JSONObject()
             .put("log", JSONObject().put("loglevel", "warning"))
-            .put("outbounds", JSONArray().put(outbound))
+            .put("outbounds", org.json.JSONArray().put(outbound))
         return XrayMappingResult.Success(EngineConfiguration(root.toString()))
     }
 }
