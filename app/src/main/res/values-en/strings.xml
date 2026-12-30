@@ -87,10 +87,17 @@
     <string name="settings_data_section">Data and privacy</string>
     <string name="settings_confirm_clear_title">Confirm before clearing</string>
     <string name="settings_confirm_clear_description">Ask for confirmation before clearing local data.</string>
-    <string name="settings_data_notice">Persistent preferences and data-management actions will be added in the storage stages.</string>
+    <string name="settings_data_notice">Preferences are saved on this device. Server and subscription data will be connected to storage in the next stage.</string>
     <string name="settings_about_section">About</string>
     <string name="settings_app_name">App name</string>
     <string name="settings_version">Version</string>
     <string name="settings_about_description">M3 VPN Android initial release</string>
     <string name="settings_about_credits">Made by Reza and Sajad</string>
+
+    <string name="settings_language_section">App language</string>
+    <string name="settings_language_description">Choose the app language independently from your device language.</string>
+    <string name="settings_language_system">Follow device language</string>
+    <string name="settings_language_english">English</string>
+    <string name="settings_language_persian">Persian</string>
+
 </resources>
