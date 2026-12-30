@@ -1,6 +1,7 @@
 package com.m3vpn.app.di
 
 import android.content.Context
+import com.m3vpn.app.data.subscription.SubscriptionRefreshService
 import com.m3vpn.app.data.local.M3VpnDatabase
 import com.m3vpn.app.data.preferences.AppPreferencesRepository
 import com.m3vpn.app.data.repository.PlaceholderConnectionRepository
@@ -27,6 +28,7 @@ class AppContainer(context: Context) {
         database.subscriptionDao(),
         secretCipher
     )
+    val subscriptionRefreshService = SubscriptionRefreshService(database, secretCipher)
     val preferences = preferencesRepository.preferences
 
     fun observeConnectionState() = ObserveConnectionStateUseCase(connectionRepository)
