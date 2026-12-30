@@ -56,23 +56,34 @@ object XrayProfileParser {
         val user: JSONObject?
         when (protocol) {
             XrayProtocol.VLESS, XrayProtocol.VMESS -> {
-                val vnext = settings.optJSONArray("vnext")
-                    ?: return XrayProfileParseResult.InvalidConfig
-                if (vnext.length() != 1) return XrayProfileParseResult.UnsupportedFeature
-                server = vnext.optJSONObject(0)
-                    ?: return XrayProfileParseResult.InvalidConfig
-                val users = server.optJSONArray("users")
-                    ?: return XrayProfileParseResult.InvalidConfig
-                if (users.length() != 1) return XrayProfileParseResult.UnsupportedFeature
-                user = users.optJSONObject(0)
-                    ?: return XrayProfileParseResult.InvalidConfig
+                if (settings.has("vnext")) {
+                    // Accept legacy subscription JSON as input, but normalize it to the flat v26.12.22 format.
+                    val vnext = settings.optJSONArray("vnext")
+                        ?: return XrayProfileParseResult.InvalidConfig
+                    if (vnext.length() != 1) return XrayProfileParseResult.UnsupportedFeature
+                    server = vnext.optJSONObject(0)
+                        ?: return XrayProfileParseResult.InvalidConfig
+                    val users = server.optJSONArray("users")
+                        ?: return XrayProfileParseResult.InvalidConfig
+                    if (users.length() != 1) return XrayProfileParseResult.UnsupportedFeature
+                    user = users.optJSONObject(0)
+                        ?: return XrayProfileParseResult.InvalidConfig
+                } else {
+                    server = settings
+                    user = settings
+                }
             }
             XrayProtocol.TROJAN, XrayProtocol.SHADOWSOCKS -> {
-                val servers = settings.optJSONArray("servers")
-                    ?: return XrayProfileParseResult.InvalidConfig
-                if (servers.length() != 1) return XrayProfileParseResult.UnsupportedFeature
-                server = servers.optJSONObject(0)
-                    ?: return XrayProfileParseResult.InvalidConfig
+                if (settings.has("servers")) {
+                    // Accept legacy subscription JSON as input, but normalize it to the flat v26.12.22 format.
+                    val servers = settings.optJSONArray("servers")
+                        ?: return XrayProfileParseResult.InvalidConfig
+                    if (servers.length() != 1) return XrayProfileParseResult.UnsupportedFeature
+                    server = servers.optJSONObject(0)
+                        ?: return XrayProfileParseResult.InvalidConfig
+                } else {
+                    server = settings
+                }
                 user = null
             }
         }
