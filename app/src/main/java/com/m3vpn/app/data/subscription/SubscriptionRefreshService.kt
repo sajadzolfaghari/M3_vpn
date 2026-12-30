@@ -89,7 +89,7 @@ class SubscriptionRefreshService(
             val json = JSONObject(decode(raw.substringAfter("://").substringBefore("#").substringBefore("?")))
             return json.getString("add") to json.getInt("port")
         }
-        var uri = URI(raw)
+        var uri = URI(raw.substringBefore("#"))
         if (config.protocol == "Shadowsocks" && (uri.host == null || uri.port !in 1..65535)) {
             uri = URI("ss://" + decode(raw.substringAfter("://").substringBefore("#").substringBefore("?")))
         }
