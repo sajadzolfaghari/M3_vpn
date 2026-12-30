@@ -7,6 +7,7 @@ import com.m3vpn.app.domain.model.Subscription
 import com.m3vpn.app.domain.repository.SubscriptionRepository
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.first
 import java.net.URI
 
 class RoomSubscriptionRepository(
@@ -57,7 +58,7 @@ class RoomSubscriptionRepository(
     override suspend fun containsUrl(url: String): Boolean = try {
         subscriptionDao.observeAll().let { flow ->
             flow.map { rows -> rows.any { cipher.decrypt(it.urlCiphertext, it.urlNonce).equals(url.trim(), true) } }
-                .firstValue()
+                .first()
         }
     } catch (error: Exception) {
         throw RepositoryException("subscription_lookup_failed", error)
@@ -73,6 +74,4 @@ class RoomSubscriptionRepository(
             updatedAt = entity.lastSuccessAt
         )
     }
-
-    private suspend fun <T> Flow<T>.firstValue(): T = kotlinx.coroutines.flow.first(this)
 }
