@@ -132,6 +132,7 @@ fun SubscriptionScreen(repository: SubscriptionRepository, refreshService: Subsc
                             verticalArrangement = Arrangement.spacedBy(10.dp)
                         ) {
                             Text(item.name, style = MaterialTheme.typography.titleMedium)
+                            Text(stringResource(R.string.subscription_server_count, item.serverCount), style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.primary)
                             Text(runCatching { URI(item.url).host }.getOrNull().orEmpty(), style = MaterialTheme.typography.bodySmall)
                             Text(
                                 text = stringResource(R.string.subscription_url_hidden),
