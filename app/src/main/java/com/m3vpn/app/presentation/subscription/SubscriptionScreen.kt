@@ -16,9 +16,11 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.compose.runtime.rememberCoroutineScope
+import kotlinx.coroutines.launch
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
@@ -26,22 +28,18 @@ import androidx.compose.ui.unit.dp
 import com.m3vpn.app.R
 import com.m3vpn.app.ui.components.M3SectionTitle
 import com.m3vpn.app.ui.components.M3SurfaceCard
+import com.m3vpn.app.domain.model.Subscription
+import com.m3vpn.app.domain.repository.SubscriptionRepository
 import java.net.URI
 import java.util.UUID
 
-private data class SubscriptionItem(
-    val id: String,
-    val url: String,
-    val host: String,
-    val refreshNotice: Boolean = false
-)
-
 @Composable
-fun SubscriptionScreen() {
-    // Temporary in-memory state. Persistence and network refresh are implemented in stages 09–13.
-    val subscriptions = remember { mutableStateListOf<SubscriptionItem>() }
+fun SubscriptionScreen(repository: SubscriptionRepository) {
+    val subscriptions by repository.observeSubscriptions().collectAsStateWithLifecycle(initialValue = emptyList())
+    val scope = rememberCoroutineScope()
+    var refreshNotices by remember { mutableStateOf<Set<String>>(emptySet()) }
     var showAddDialog by remember { mutableStateOf(false) }
-    var pendingDelete by remember { mutableStateOf<SubscriptionItem?>(null) }
+    var pendingDelete by remember { mutableStateOf<Subscription?>(null) }
 
     Column(
         modifier = Modifier
@@ -105,7 +103,7 @@ fun SubscriptionScreen() {
                                 .padding(16.dp),
                             verticalArrangement = Arrangement.spacedBy(10.dp)
                         ) {
-                            Text(item.host, style = MaterialTheme.typography.titleMedium)
+                            Text(runCatching { URI(item.url).host }.getOrNull().orEmpty().ifBlank { item.name }, style = MaterialTheme.typography.titleMedium)
                             Text(
                                 text = stringResource(R.string.subscription_url_hidden),
                                 style = MaterialTheme.typography.bodySmall,
@@ -116,7 +114,7 @@ fun SubscriptionScreen() {
                                 style = MaterialTheme.typography.labelMedium,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant
                             )
-                            if (item.refreshNotice) {
+                            if (item.id in refreshNotices) {
                                 Text(
                                     text = stringResource(R.string.subscription_refresh_not_ready),
                                     style = MaterialTheme.typography.bodySmall,
@@ -128,10 +126,7 @@ fun SubscriptionScreen() {
                                 horizontalArrangement = Arrangement.End
                             ) {
                                 TextButton(onClick = {
-                                    val index = subscriptions.indexOfFirst { it.id == item.id }
-                                    if (index >= 0) {
-                                        subscriptions[index] = item.copy(refreshNotice = true)
-                                    }
+                                    refreshNotices = refreshNotices + item.id
                                 }) {
                                     Text(stringResource(R.string.subscription_refresh))
                                 }
@@ -151,14 +146,13 @@ fun SubscriptionScreen() {
             existingUrls = subscriptions.map { it.url },
             onDismiss = { showAddDialog = false },
             onAdd = { url, host ->
-                subscriptions.add(
-                    SubscriptionItem(
-                        id = UUID.randomUUID().toString(),
-                        url = url,
-                        host = host
-                    )
-                )
-                showAddDialog = false
+                scope.launch {
+                    runCatching {
+                        repository.addSubscription(
+                            Subscription(id = UUID.randomUUID().toString(), name = host, url = url)
+                        )
+                    }.onSuccess { showAddDialog = false }
+                }
             }
         )
     }
@@ -170,8 +164,10 @@ fun SubscriptionScreen() {
             text = { Text(stringResource(R.string.subscription_delete_message, item.host)) },
             confirmButton = {
                 TextButton(onClick = {
-                    subscriptions.removeAll { it.id == item.id }
-                    pendingDelete = null
+                    scope.launch {
+                        runCatching { repository.deleteSubscription(item.id) }
+                            .onSuccess { pendingDelete = null }
+                    }
                 }) {
                     Text(stringResource(R.string.servers_delete))
                 }
