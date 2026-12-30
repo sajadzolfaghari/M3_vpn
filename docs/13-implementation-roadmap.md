@@ -527,3 +527,13 @@ Get-Item (Join-Path $inner 'AndroidManifest.xml'),(Join-Path $inner 'classes.jar
 - [ ] ساخت fixtureهای غیرواقعی VLESS، VMess، Trojan و Shadowsocks و آزمون native.
 - تصمیم: API عمومی upstream مبنای طراحی است؛ README شاخه main جایگزین تأیید باینری نسخه ثابت نیست. هیچ AAR یا وابستگی Gradle افزوده نشده و هیچ تست Native یا اتصال اجرا نشده است.
 - منابع: https://github.com/XTLS/libXray/blob/main/README.md ؛ https://github.com/XTLS/libXray/blob/main/AGENTS.md ؛ https://github.com/XTLS/libXray/releases/tag/v26.12.22 .
+
+
+### مرحله ۱۴.۶ — پیاده‌سازی مرز Adapter اعتبارسنجی (2026-12-30)
+- [x] افزودن NativeConfigValidator قابل تزریق و NativeValidationEngine در لایه domain.
+- [x] نگاشت صریح VALID/INVALID/UNAVAILABLE، اجرای سریالی با Mutex و Dispatchers.IO، انتشار CancellationException و عدم افشای خطا یا کانفیگ.
+- [x] افزودن سه تست واحد برای نگاشت نتایج، خطای bridge و نبود کتابخانه native.
+- [x] قابلیت nativeAvailable همچنان false است؛ Adapter به runtime یا UI تزریق نشده و هیچ AAR وارد Gradle نشده است.
+- [ ] اجرای clean assembleDebug و testDebugUnitTest توسط محیط توسعه.
+- [ ] تطبیق API باینری، مجوزهای ترانزیتی و ساخت JNI bridge واقعی پس از دریافت خروجی javap.
+- Commitهای کد: 84960b4، 823dc54، 1a66a13، 497f289. تغییرات در برنچ نسخه1.0 و جداگانه ثبت شدند؛ تست‌ها هنوز اجرا نشده‌اند. مرحله ۱۴ باز است.
