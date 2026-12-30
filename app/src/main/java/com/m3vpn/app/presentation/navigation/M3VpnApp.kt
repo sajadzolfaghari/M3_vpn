@@ -3,6 +3,14 @@ package com.m3vpn.app.presentation.navigation
 import android.content.res.Configuration
 import android.text.TextUtils
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.statusBarsPadding
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.unit.dp
+import androidx.compose.material3.Surface
 import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.foundation.layout.Box
@@ -102,6 +110,17 @@ fun M3VpnApp(container: AppContainer) {
 
             Scaffold(
                 containerColor = MaterialTheme.colorScheme.background,
+                topBar = {
+                    Surface(color = MaterialTheme.colorScheme.surface) {
+                        Row(
+                            modifier = Modifier.fillMaxWidth().statusBarsPadding().heightIn(min = 56.dp).padding(horizontal = 24.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.Start
+                        ) {
+                            Text(stringResource(com.m3vpn.app.R.string.app_name), style = MaterialTheme.typography.headlineSmall)
+                        }
+                    }
+                },
                 bottomBar = {
                     NavigationBar(
                         containerColor = MaterialTheme.colorScheme.surface,
