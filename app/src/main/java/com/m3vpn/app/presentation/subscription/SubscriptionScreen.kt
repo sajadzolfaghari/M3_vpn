@@ -141,6 +141,13 @@ fun SubscriptionScreen(repository: SubscriptionRepository, refreshService: Subsc
                                 color = MaterialTheme.colorScheme.onSurfaceVariant
                             )
                             refreshResults[item.id]?.let { result ->
+                                if (result.errorCode == null) {
+                                    Text(
+                                        text = stringResource(R.string.subscription_import_counts, result.serverCount + result.rejectedCount + result.duplicateCount, result.serverCount, result.duplicateCount, result.rejectedCount),
+                                        style = MaterialTheme.typography.bodySmall,
+                                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                                    )
+                                }
                                 Text(
                                     text = if (result.errorCode != null) stringResource(R.string.subscription_refresh_failed) else stringResource(R.string.subscription_refresh_success, result.serverCount),
                                     style = MaterialTheme.typography.bodySmall,
