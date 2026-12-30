@@ -105,4 +105,9 @@
     <string name="subscription_name">Subscription name (optional)</string>
     <string name="subscription_name_hint">e.g. Gemini - VIP</string>
     <string name="subscription_save_error">Could not save changes. Try again.</string>
+    <string name="subscription_refresh_all">Update all subscriptions</string>
+    <string name="subscription_refreshing">Updating…</string>
+    <string name="subscription_refreshed_at">Last successful update: %1$s</string>
+    <string name="subscription_refresh_failed">Refresh failed; previous servers were kept.</string>
+    <string name="subscription_refresh_success">%1$d valid servers received.</string>
 </resources>
