@@ -183,7 +183,7 @@
 - [x] اتصال تنظیمات به صفحه Settings و اعمال زبان و جهت چیدمان در ریشه Compose؛ زبان برنامه مستقل از زبان سیستم قابل انتخاب است.
 - [x] افزودن تست پیش‌فرض‌ها و ماندگاری تنظیمات پس از ساخت مجدد Repository.
 - [x] پذیرش: اجرای `.\\gradlew.bat clean assembleDebug` و `.\\gradlew.bat testDebugUnitTest` توسط کاربر.
-- [x] پذیرش دستی ماندگاری: کاربر تأیید کرد تنظیمات پس از بستن و بازکردن برنامه باقی مانده‌اند. بررسی مجدد تغییر زبان و پروفایل در صورت نیاز؛ Build/Test طبق گزارش کاربر موفق است.
+- [x] پذیرش دستی ماندگاری: کاربر تأیید کرد تنظیمات پس از بستن و بازکردن برنامه باقی مانده‌اند. Build/Test جداگانه نیز طبق گزارش کاربر موفق است.
 - فایل‌ها: `data/preferences/AppPreferences.kt`، `AppPreferencesRepository.kt`، `di/AppContainer.kt`، `presentation/navigation/M3VpnApp.kt`، `presentation/settings/SettingsScreen.kt`، منابع فارسی/انگلیسی و تست `AppPreferencesRepositoryTest.kt`.
 - Commitهای پیاده‌سازی: مدل `f22ed2b96e2294629bb1692c54048d4cd2536750`، Repository `c151fc05d1de90b3630c6a2f47b214b552b3f43e`، تست `19937c496ef1b7f6ff82016b6aa860ffd9d043f3`، اتصال `d99e18235baf32cd809f4265c5cea83397da16fb`، `e1cf4d12f07d447e4beb597ca54bec33126721a0`، `36427ad5ff1ad5d8445d504d1b5b2f03f1707c15`، `f61421e39d4d8a42efd21ebf922232ee523a4b6f`، صفحه تنظیمات `1b198f98fe2f6dd9e77fda37890481589ed9fe57` و منابع `905df60f83f7cc53333663f271b58a084dbf4c20`، `833f41dc666a1437ae965c39faccb7a277586ba1`.
 - تست: کاربر در 2026-12-30 موفقیت Build و Test جداگانه را گزارش کرد؛ خروجی عددی ارائه نشده است.
@@ -199,7 +199,7 @@
 - [x] پذیرش: اجرای `.\\gradlew.bat clean assembleDebug` و `.\\gradlew.bat testDebugUnitTest` توسط کاربر.
 - [x] پذیرش کاربر: مرحله جداگانه بیلد و تست شده و نتیجه موفق گزارش شده است.
 - فایل‌ها: `domain/repository/*`، `data/repository/Room*Repository.kt`، `data/security/*`، `AppContainer.kt`، صفحه‌های Servers/Subscription، تست `RoomRepositoryTest.kt`.
-- محدودیت: دریافت آنلاین اشتراک در مرحله ۱۳ انجام می‌شود؛ اتصال واقعی VPN و انتخاب/رتبه‌بندی هوشمند هنوز فعال نیست. تست Keystore واقعی روی دستگاه باید در مراحل امنیت/انتشار نیز بررسی شود.
+- محدودیت: دریافت آنلاین اشتراک در مرحله ۱۳ انجام می‌شود؛ اتصال واقعی VPN و انتخاب/رتبه‌بندی هوشمند هنوز فعال نیست. تأیید جداگانه Android Keystore واقعی و شواهد آن در مراحل امنیت/انتشار همچنان لازم است؛ موفقیت Build/Test لزوماً آن را ثابت نمی‌کند.
 - تست: کاربر در 2026-12-30 موفقیت Build و Test جداگانه را گزارش کرد؛ خروجی عددی ارائه نشده است.
 
 #### 12. Parser اشتراک
