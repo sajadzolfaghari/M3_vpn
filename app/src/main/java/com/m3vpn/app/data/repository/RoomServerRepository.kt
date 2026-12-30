@@ -4,6 +4,7 @@ import com.m3vpn.app.data.local.dao.ServerDao
 import com.m3vpn.app.data.local.dao.ServerSubscriptionDao
 import com.m3vpn.app.data.local.entity.ServerEntity
 import com.m3vpn.app.data.local.entity.ServerSubscriptionCrossRef
+import com.m3vpn.app.data.local.relation.ServerWithSubscriptions
 import com.m3vpn.app.data.security.SecretCipher
 import com.m3vpn.app.domain.model.Server
 import com.m3vpn.app.domain.repository.ServerRepository
@@ -20,12 +21,12 @@ class RoomServerRepository(
     private val clock: () -> Long = System::currentTimeMillis
 ) : ServerRepository {
 
-    override fun observeServers(): Flow<List<Server>> = serverDao.observeAll().map { rows ->
+    override fun observeServers(): Flow<List<Server>> = serverDao.observeAllWithSubscriptions().map { rows ->
         rows.map(::toDomain)
     }
 
     override suspend fun getServer(id: String): Server? = runCatching {
-        serverDao.getById(id)?.let(::toDomain)
+        serverDao.getWithSubscriptions(id)?.let(::toDomain)
     }.getOrElse { throw RepositoryException("server_read_failed", it) }
 
     override suspend fun saveServer(server: Server, favorite: Boolean, isManual: Boolean) {
@@ -84,6 +85,10 @@ class RoomServerRepository(
         config = cipher.decrypt(entity.configCiphertext, entity.configNonce),
         favorite = entity.favorite,
         isManual = entity.isManual
+    )
+
+    private fun toDomain(relation: ServerWithSubscriptions): Server = toDomain(relation.server).copy(
+        subscriptionId = relation.subscriptions.firstOrNull()?.id
     )
 
     private fun endpoint(raw: String): Pair<String, Int> = runCatching {
