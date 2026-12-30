@@ -112,4 +112,5 @@
     <string name="subscription_refresh_success">%1$d سرور معتبر دریافت شد.</string>
     <string name="subscription_paste">چسباندن</string>
     <string name="subscription_import_counts">کل: %1$d | معتبر: %2$d | تکراری: %3$d | ردشده: %4$d</string>
+    <string name="subscription_server_count">کانفیگ‌های ذخیره‌شده: %1$d</string>
 </resources>
