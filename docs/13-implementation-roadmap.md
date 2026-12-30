@@ -607,3 +607,12 @@ Get-Item (Join-Path $inner 'AndroidManifest.xml'),(Join-Path $inner 'classes.jar
 - [ ] اجرای fixtureها با خود باینری ثابت و بررسی API/manifest/مجوزهای باقیمانده.
 - وضعیت: Build و Unit Test مرحله ۱۴.۱۰ طبق خروجی کاربر موفق‌اند؛ سازگاری runtime/native هنوز تأیید نشده و موتور Native همچنان غیرفعال می‌ماند.
 - Commitهای کد: `14472e5`, `bcd9986`, `403fe44`, `ab40787`, `ca0e685`, `95a1d2a`, `9fba0c4`, `aeaa885`, `197a96f`.
+
+
+### مرحله ۱۴.۱۱ — حسابرسی AAR و API v26.12.22 (گزارش کاربر)
+- [x] استخراج AAR و Source JAR با JDK. classes.jar و چهار ABI: arm64-v8a، armeabi-v7a، x86، x86_64؛ هر یک دارای libgojni.so.
+- [x] Manifest استخراج‌شده: minSdkVersion=21؛ سازگار با minSdk=26 پروژه از نظر manifest.
+- [x] SHA-256 AAR: B398AAFBD8949A1596FEE9DD48FBEA205E4D832B56E83A3EEEA5C099A9B82470؛ Source JAR: C20BE2B6EBF5E2A6BF762294CFAE8BAB4686F0679BE351FB74BC473A2868DDFF؛ این هش‌های مستقل مشاهده‌شده‌اند، نه مقایسه با هش رسمی جداگانه.
+- [x] API Java تولیدشده: LibXrayAPIVersion=3، متد static native String invoke(String requestJSON)؛ TestXrayRequest و RunXrayRequest دارای xrayJson؛ PingBatchRequest دارای timeout/url/warm و فیلد Configs در binding Java مستقیم حذف شده است. پاسخ و envelope کامل invoke هنوز از این خروجی مشخص نیست.
+- [ ] تطبیق قرارداد JSON درخواست/پاسخ با سورس Go نسخه ثابت؛ طراحی codec و adapter قابل تزریق؛ تست native واقعی روی دستگاه؛ بررسی مجوزهای ترانزیتی.
+- نتیجه: حسابرسی ساختار موفق؛ اتصال AAR به Gradle و فعال‌سازی runtime انجام نشده. Stage 14 باز است؛ Stage 13 نیز همچنان باز است.
