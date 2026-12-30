@@ -92,4 +92,5 @@
     <string name="settings_app_name">نام برنامه</string>
     <string name="settings_version">نسخه</string>
     <string name="settings_about_description">نسخه اولیه اندروید M3 VPN</string>
+    <string name="settings_about_credits">ساخته شده توسط Reza و Sajad</string>
 </resources>
