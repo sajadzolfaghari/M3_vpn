@@ -39,7 +39,7 @@ object SubscriptionParser {
             }.getOrNull()
             if (parsed == null) { rejected++; continue }
             // Ignore display fragments; preserve every connection parameter and credential.
-            val key = candidate.substringBefore("#").replaceFirst(Regex("^[^:]+")) { it.value.lowercase() }
+            val key = candidate.substringBefore("://").lowercase() + "://" + candidate.substringAfter("://").substringBefore("#")
             val digest = MessageDigest.getInstance("SHA-256").digest(key.toByteArray(StandardCharsets.UTF_8))
                 .joinToString("") { "%02x".format(it) }
             if (!seen.add(digest)) { duplicates++; continue }
