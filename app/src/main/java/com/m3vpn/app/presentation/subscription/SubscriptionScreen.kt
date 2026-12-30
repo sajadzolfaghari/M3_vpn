@@ -39,6 +39,8 @@ fun SubscriptionScreen(repository: SubscriptionRepository) {
     val scope = rememberCoroutineScope()
     var refreshNotices by remember { mutableStateOf<Set<String>>(emptySet()) }
     var showAddDialog by remember { mutableStateOf(false) }
+    var editing by remember { mutableStateOf<Subscription?>(null) }
+    var saveError by remember { mutableStateOf<Int?>(null) }
     var pendingDelete by remember { mutableStateOf<Subscription?>(null) }
 
     Column(
@@ -103,7 +105,8 @@ fun SubscriptionScreen(repository: SubscriptionRepository) {
                                 .padding(16.dp),
                             verticalArrangement = Arrangement.spacedBy(10.dp)
                         ) {
-                            Text(runCatching { URI(item.url).host }.getOrNull().orEmpty().ifBlank { item.name }, style = MaterialTheme.typography.titleMedium)
+                            Text(item.name, style = MaterialTheme.typography.titleMedium)
+                            Text(runCatching { URI(item.url).host }.getOrNull().orEmpty(), style = MaterialTheme.typography.bodySmall)
                             Text(
                                 text = stringResource(R.string.subscription_url_hidden),
                                 style = MaterialTheme.typography.bodySmall,
@@ -130,6 +133,7 @@ fun SubscriptionScreen(repository: SubscriptionRepository) {
                                 }) {
                                     Text(stringResource(R.string.subscription_refresh))
                                 }
+                                TextButton(onClick = { saveError = null; editing = item }) { Text(stringResource(R.string.subscription_edit)) }
                                 TextButton(onClick = { pendingDelete = item }) {
                                     Text(stringResource(R.string.servers_delete))
                                 }
@@ -141,17 +145,20 @@ fun SubscriptionScreen(repository: SubscriptionRepository) {
         }
     }
 
-    if (showAddDialog) {
+    if (showAddDialog || editing != null) {
         AddSubscriptionDialog(
-            existingUrls = subscriptions.map { it.url },
-            onDismiss = { showAddDialog = false },
-            onAdd = { url, host ->
+            existingUrls = subscriptions.filter { it.id != editing?.id }.map { it.url },
+            initial = editing,
+            saveError = saveError,
+            onDismiss = { showAddDialog = false; editing = null; saveError = null },
+            onAdd = { url, name ->
                 scope.launch {
                     runCatching {
-                        repository.addSubscription(
-                            Subscription(id = UUID.randomUUID().toString(), name = host, url = url)
-                        )
-                    }.onSuccess { showAddDialog = false }
+                        val current = editing
+                        if (current == null) repository.addSubscription(Subscription(UUID.randomUUID().toString(), name, url))
+                        else repository.updateSubscription(current.id, name, url)
+                    }.onSuccess { showAddDialog = false; editing = null; saveError = null }
+                     .onFailure { saveError = if (it.message == "duplicate_subscription_url") R.string.subscription_duplicate_url else R.string.subscription_save_error }
                 }
             }
         )
@@ -161,7 +168,7 @@ fun SubscriptionScreen(repository: SubscriptionRepository) {
         AlertDialog(
             onDismissRequest = { pendingDelete = null },
             title = { Text(stringResource(R.string.subscription_delete_title)) },
-            text = { Text(stringResource(R.string.subscription_delete_message, runCatching { URI(item.url).host }.getOrNull().orEmpty().ifBlank { item.name })) },
+            text = { Text(stringResource(R.string.subscription_delete_message, item.name)) },
             confirmButton = {
                 TextButton(onClick = {
                     scope.launch {
@@ -184,17 +191,23 @@ fun SubscriptionScreen(repository: SubscriptionRepository) {
 @Composable
 private fun AddSubscriptionDialog(
     existingUrls: List<String>,
+    initial: Subscription?,
+    saveError: Int?,
     onDismiss: () -> Unit,
     onAdd: (String, String) -> Unit
 ) {
-    var url by remember { mutableStateOf("") }
+    var url by remember(initial?.id) { mutableStateOf(initial?.url.orEmpty()) }
+    var name by remember(initial?.id) { mutableStateOf(initial?.name.orEmpty()) }
     var validationMessage by remember { mutableStateOf<Int?>(null) }
 
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text(stringResource(R.string.subscription_add_title)) },
+        title = { Text(stringResource(if (initial == null) R.string.subscription_add_title else R.string.subscription_edit_title)) },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                OutlinedTextField(value = name, onValueChange = { name = it; validationMessage = null },
+                    modifier = Modifier.fillMaxWidth(), label = { Text(stringResource(R.string.subscription_name)) },
+                    placeholder = { Text(stringResource(R.string.subscription_name_hint)) }, singleLine = true)
                 OutlinedTextField(
                     value = url,
                     onValueChange = {
@@ -206,7 +219,7 @@ private fun AddSubscriptionDialog(
                     placeholder = { Text(stringResource(R.string.subscription_url_hint)) },
                     singleLine = true
                 )
-                validationMessage?.let { messageRes ->
+                (validationMessage ?: saveError)?.let { messageRes ->
                     Text(
                         text = stringResource(messageRes),
                         style = MaterialTheme.typography.bodySmall,
@@ -227,10 +240,10 @@ private fun AddSubscriptionDialog(
                     existingUrls.any { it.equals(normalized, ignoreCase = true) } -> {
                         validationMessage = R.string.subscription_duplicate_url
                     }
-                    else -> onAdd(normalized, parsed.host)
+                    else -> onAdd(normalized, name.trim().ifBlank { parsed.host })
                 }
             }) {
-                Text(stringResource(R.string.subscription_add))
+                Text(stringResource(if (initial == null) R.string.subscription_add else R.string.action_save))
             }
         },
         dismissButton = {
