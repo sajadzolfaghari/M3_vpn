@@ -89,8 +89,14 @@ object XrayProfileParser {
         }
 
         val stream = outbound.optJSONObject("streamSettings") ?: JSONObject()
-        val network = stream.optString("network", "tcp").lowercase()
-        if (network !in setOf("tcp", "ws")) return XrayProfileParseResult.UnsupportedFeature
+        val rawMethod = stream.optString("method").ifBlank {
+            stream.optString("network", "tcp")
+        }.lowercase()
+        val network = when (rawMethod) {
+            "raw", "tcp" -> "tcp"
+            "websocket", "ws" -> "ws"
+            else -> return XrayProfileParseResult.UnsupportedFeature
+        }
         val security = stream.optString("security", "none").lowercase()
         if (security !in setOf("", "none", "tls")) return XrayProfileParseResult.UnsupportedFeature
         if (stream.has("realitySettings")) return XrayProfileParseResult.UnsupportedFeature
