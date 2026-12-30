@@ -25,6 +25,19 @@ class XrayOutboundMapperTest {
             val json = JSONObject((result as XrayMappingResult.Success).configuration.json)
             val outbound = json.getJSONArray("outbounds").getJSONObject(0)
             assertEquals(name, outbound.getString("protocol"))
+            val settings = outbound.getJSONObject("settings")
+            assertEquals("example.test", settings.getString("address"))
+            assertEquals(443, settings.getInt("port"))
+            assertFalse("legacy vnext must not be emitted", settings.has("vnext"))
+            assertFalse("legacy servers must not be emitted", settings.has("servers"))
+            when (protocol) {
+                XrayProtocol.VLESS, XrayProtocol.VMESS -> assertTrue(settings.has("id"))
+                XrayProtocol.TROJAN -> assertTrue(settings.has("password"))
+                XrayProtocol.SHADOWSOCKS -> {
+                    assertTrue(settings.has("password"))
+                    assertTrue(settings.has("method"))
+                }
+            }
             assertEquals("example.test", outbound.getJSONObject("streamSettings")
                 .getJSONObject("tlsSettings").getString("serverName"))
         }
@@ -37,6 +50,11 @@ class XrayOutboundMapperTest {
             XrayOutboundMapper.map(profile(XrayProtocol.TROJAN).copy(password = null)))
         assertEquals(XrayMappingResult.InvalidProfile,
             XrayOutboundMapper.map(profile(XrayProtocol.VMESS).copy(id = null)))
+    }
+
+    @Test fun rejectsUnsupportedLegacyVmessAlterIdRatherThanDroppingIt() {
+        assertEquals(XrayMappingResult.UnsupportedFeature,
+            XrayOutboundMapper.map(profile(XrayProtocol.VMESS).copy(alterId = 1)))
     }
 
     @Test fun rejectsUnimplementedTransportsRatherThanSilentlyDowngrading() {
