@@ -616,3 +616,10 @@ Get-Item (Join-Path $inner 'AndroidManifest.xml'),(Join-Path $inner 'classes.jar
 - [x] API Java تولیدشده: LibXrayAPIVersion=3، متد static native String invoke(String requestJSON)؛ TestXrayRequest و RunXrayRequest دارای xrayJson؛ PingBatchRequest دارای timeout/url/warm و فیلد Configs در binding Java مستقیم حذف شده است. پاسخ و envelope کامل invoke هنوز از این خروجی مشخص نیست.
 - [ ] تطبیق قرارداد JSON درخواست/پاسخ با سورس Go نسخه ثابت؛ طراحی codec و adapter قابل تزریق؛ تست native واقعی روی دستگاه؛ بررسی مجوزهای ترانزیتی.
 - نتیجه: حسابرسی ساختار موفق؛ اتصال AAR به Gradle و فعال‌سازی runtime انجام نشده. Stage 14 باز است؛ Stage 13 نیز همچنان باز است.
+
+### مرحله ۱۴.۱۲ — قرارداد Native Bridge (2026-12-30)
+- [x] تأیید مستقیم سورس Go تگ v26.12.22 توسط کاربر بدون Git محلی: apiVersion=3، method=testXray، payload.xrayJson رشته JSON؛ envelope دارای success/data/error.
+- [x] شناسایی محدودیت مهم: TestXray در صورت وجود instance مدیریت‌شده در همان پردازش ممکن است رد شود؛ ساخت handler بدون Start همچنان می‌تواند اثر جانبی داشته باشد. اعتبارسنجی مستقل از پردازش VPN طراحی شود.
+- [ ] پیاده‌سازی codec و invoker قابل تزریق، تست fake و مدیریت خطای fail-closed.
+- [ ] ادغام runtime فقط پس از بررسی ایزولاسیون، مجوزها و تست دستگاه؛ nativeAvailable همچنان false.
+- تصمیم: در این گام ابتدا قرارداد مستند می‌شود؛ پیاده‌سازی و تست در ادامه، بدون ادعای اجرای native.
