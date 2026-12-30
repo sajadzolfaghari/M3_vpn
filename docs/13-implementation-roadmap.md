@@ -545,3 +545,17 @@ Get-Item (Join-Path $inner 'AndroidManifest.xml'),(Join-Path $inner 'classes.jar
 - هشدارهای strip دو کتابخانه و fallback نسخه Kapt به Kotlin 1.9 در خروجی دیده شدند؛ مانع Build/Test نبودند.
 - این شواهد اجرای Unit Test و Build محلی کاربر را تأیید می‌کند؛ اجرای گوشی، اتصال واقعی Xray، JNI و صحت اعتبارسنجی Native را تأیید نمی‌کند.
 - [ ] گام بعدی: تکمیل تطبیق API دقیق AAR با خروجی manifest/javap و سپس mapperهای پروتکل مبتنی بر fixture. AAR تا آن زمان به Gradle اضافه نمی‌شود.
+
+
+### مرحله ۱۴.۷ — Mapper اولیه چهار پروتکل (2026-12-30)
+- [x] افزودن DTO مستقل و mapper محافظه‌کارانه برای VLESS، VMess، Trojan و Shadowsocks.
+- [x] تولید outbound و streamSettings برای TCP و WebSocket؛ TLS در حد serverName و WS path/Host.
+- [x] رد صریح endpoint/credential ناقص و transportهای پیاده‌سازی‌نشده؛ هیچ fallback خاموش یا downgrade انجام نمی‌شود.
+- [x] افزودن تست‌های واحد برای چهار protocol name/settings، اعتبارسنجی ورودی، رد gRPC و WebSocket ناقص و WS+TLS.
+- محدودیت مهم: این mapper هنوز به parser اشتراک یا مدل‌های ذخیره‌شده متصل نیست. قالب outbound تولیدی بر اساس ساختار متداول vnext/servers است و تا زمان تطبیق با باینری دقیق v26.12.22 و native TestXray تأیید سازگاری ندارد.
+- Reality، gRPC، HTTPUpgrade، pluginهای Shadowsocks، mux، routing، DNS و چند outbound در این گام پشتیبانی نمی‌شوند.
+- اطلاعات محرمانه در EngineConfiguration نگهداری می‌شود؛ از چاپ JSON خروجی یا پروفایل در log/test failure پرهیز شود.
+- [ ] اجرای Build و Unit Test پس از دریافت تغییرات.
+- [ ] بررسی امضای AAR و تطبیق ساختار خروجی با نسخه ثابت موتور.
+- [ ] اتصال Mapper به مدل واقعی Parser و ساخت fixture از URIهای آزمایشی.
+- Commitهای کد: 2284d3c و 0ba49eb. هیچ اتصال واقعی VPN یا native validation اجرا نشده؛ مرحله ۱۴ باز است.
