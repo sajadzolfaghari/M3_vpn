@@ -42,9 +42,9 @@ class XrayProfileParserTest {
 
     @Test fun parsesSingleOutboundJsonForAllFourProtocols() {
         val fixtures = listOf(
-            """{"outbounds":[{"protocol":"vless","settings":{"vnext":[{"address":"vless.test","port":443,"users":[{"id":"00000000-0000-4000-8000-000000000001","encryption":"none","flow":"xtls-rprx-vision"}]}]},"streamSettings":{"network":"ws","security":"tls","tlsSettings":{"serverName":"vless.test"},"wsSettings":{"path":"/edge","headers":{"Host":"vless.test"}}}}]}""" to XrayProtocol.VLESS,
+            """{"outbounds":[{"protocol":"vless","settings":{"vnext":[{"address":"vless.test","port":443,"users":[{"id":"00000000-0000-4000-8000-000000000001","encryption":"none","flow":"xtls-rprx-vision"}]}]},"streamSettings":{"method":"websocket","security":"tls","tlsSettings":{"serverName":"vless.test"},"wsSettings":{"path":"/edge","headers":{"Host":"vless.test"}}}}]}""" to XrayProtocol.VLESS,
             """{"outbounds":[{"protocol":"vmess","settings":{"vnext":[{"address":"vmess.test","port":443,"users":[{"id":"00000000-0000-4000-8000-000000000002","alterId":0,"security":"auto"}]}]}}]}""" to XrayProtocol.VMESS,
-            """{"outbounds":[{"protocol":"trojan","settings":{"servers":[{"address":"trojan.test","port":443,"password":"fixture-secret"}]},"streamSettings":{"network":"tcp","security":"tls","tlsSettings":{"serverName":"trojan.test"}}}]}""" to XrayProtocol.TROJAN,
+            """{"outbounds":[{"protocol":"trojan","settings":{"servers":[{"address":"trojan.test","port":443,"password":"fixture-secret"}]},"streamSettings":{"method":"raw","security":"tls","tlsSettings":{"serverName":"trojan.test"}}}]}""" to XrayProtocol.TROJAN,
             """{"outbounds":[{"protocol":"shadowsocks","settings":{"servers":[{"address":"ss.test","port":8388,"method":"aes-256-gcm","password":"fixture-secret"}]}}]}""" to XrayProtocol.SHADOWSOCKS
         )
         fixtures.forEach { (json, expected) ->
@@ -58,9 +58,9 @@ class XrayProfileParserTest {
 
     @Test fun parsesFlatV26_12_22JsonForAllFourProtocols() {
         val fixtures = listOf(
-            """{"outbounds":[{"protocol":"vless","settings":{"address":"vless-flat.test","port":443,"id":"00000000-0000-4000-8000-000000000001","encryption":"none","flow":"xtls-rprx-vision"},"streamSettings":{"network":"ws","security":"tls","tlsSettings":{"serverName":"vless-flat.test"},"wsSettings":{"path":"/edge","headers":{"Host":"vless-flat.test"}}}}]}""" to XrayProtocol.VLESS,
+            """{"outbounds":[{"protocol":"vless","settings":{"address":"vless-flat.test","port":443,"id":"00000000-0000-4000-8000-000000000001","encryption":"none","flow":"xtls-rprx-vision"},"streamSettings":{"method":"websocket","security":"tls","tlsSettings":{"serverName":"vless-flat.test"},"wsSettings":{"path":"/edge","headers":{"Host":"vless-flat.test"}}}}]}""" to XrayProtocol.VLESS,
             """{"outbounds":[{"protocol":"vmess","settings":{"address":"vmess-flat.test","port":443,"id":"00000000-0000-4000-8000-000000000002","security":"auto"}}]}""" to XrayProtocol.VMESS,
-            """{"outbounds":[{"protocol":"trojan","settings":{"address":"trojan-flat.test","port":443,"password":"fixture-secret"},"streamSettings":{"network":"tcp","security":"tls","tlsSettings":{"serverName":"trojan-flat.test"}}}]}""" to XrayProtocol.TROJAN,
+            """{"outbounds":[{"protocol":"trojan","settings":{"address":"trojan-flat.test","port":443,"password":"fixture-secret"},"streamSettings":{"method":"raw","security":"tls","tlsSettings":{"serverName":"trojan-flat.test"}}}]}""" to XrayProtocol.TROJAN,
             """{"outbounds":[{"protocol":"shadowsocks","settings":{"address":"ss-flat.test","port":8388,"method":"aes-256-gcm","password":"fixture-secret"}}]}""" to XrayProtocol.SHADOWSOCKS
         )
         fixtures.forEach { (json, expected) ->
