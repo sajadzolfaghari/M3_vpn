@@ -38,7 +38,10 @@ class XrayOutboundMapperTest {
                     assertTrue(settings.has("method"))
                 }
             }
-            assertEquals("example.test", outbound.getJSONObject("streamSettings")
+            val stream = outbound.getJSONObject("streamSettings")
+            assertEquals("raw", stream.getString("method"))
+            assertFalse("legacy network field must not be emitted", stream.has("network"))
+            assertEquals("example.test", stream
                 .getJSONObject("tlsSettings").getString("serverName"))
         }
     }
@@ -70,6 +73,8 @@ class XrayOutboundMapperTest {
         assertTrue(result is XrayMappingResult.Success)
         val json = JSONObject((result as XrayMappingResult.Success).configuration.json)
         val stream = json.getJSONArray("outbounds").getJSONObject(0).getJSONObject("streamSettings")
+        assertEquals("websocket", stream.getString("method"))
+        assertFalse(stream.has("network"))
         assertEquals("/tunnel", stream.getJSONObject("wsSettings").getString("path"))
         assertEquals("cdn.example.test", stream.getJSONObject("wsSettings")
             .getJSONObject("headers").getString("Host"))
