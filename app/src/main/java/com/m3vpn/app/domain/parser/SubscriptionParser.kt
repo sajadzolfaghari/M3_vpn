@@ -44,7 +44,9 @@ object SubscriptionParser {
                 validate(candidate)
                 ServerConfigParser.parse(if (candidate.startsWith("shadowsocks://", true)) "ss://" + candidate.substringAfter("://") else candidate)
             }
-            val parsed = attempt.getOrElse { error ->
+            val parsed = attempt.getOrNull()
+            if (parsed == null) {
+                val error = attempt.exceptionOrNull()!!
                 val reason = when (error.message) {
                     "unsupported_protocol", "missing_credentials", "missing_host", "missing_server_host", "invalid_port", "invalid_server_port", "invalid_base64", "invalid_vmess_config", "invalid_server_uri" -> error.message!!
                     else -> "invalid_format"
