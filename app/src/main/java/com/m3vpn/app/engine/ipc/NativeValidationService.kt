@@ -1,0 +1,56 @@
+package com.m3vpn.app.engine.ipc
+
+import android.app.Service
+import android.content.Intent
+import android.os.Handler
+import android.os.IBinder
+import android.os.Looper
+import android.os.Message
+import android.os.Messenger
+import com.m3vpn.app.domain.engine.LibXrayValidationBridge
+import com.m3vpn.app.domain.engine.NativeValidationResult
+import java.util.concurrent.Executors
+
+/** Same UID, separate process; never accepts external bindings. */
+class NativeValidationService : Service() {
+    private val worker = Executors.newSingleThreadExecutor()
+    private val incoming = Messenger(Handler(Looper.getMainLooper()) { message ->
+        if (message.what != REQUEST) return@Handler false
+        val reply = message.replyTo ?: return@Handler true
+        val config = message.data.getString(CONFIG)
+        if (config == null || config.toByteArray(Charsets.UTF_8).size > MAX_BYTES) {
+            reply.send(Message.obtain(null, RESPONSE).apply {
+                data.putString(RESULT, NativeValidationResult.UNAVAILABLE.name)
+            })
+            return@Handler true
+        }
+        worker.execute {
+            // No native artifact has been approved or wired yet. Fail closed.
+            val result = LibXrayValidationBridge {
+                throw UnsatisfiedLinkError("Native runtime not installed")
+            }.validate(config)
+            try {
+                reply.send(Message.obtain(null, RESPONSE).apply {
+                    data.putString(RESULT, result.name)
+                })
+            } catch (_: android.os.RemoteException) {
+                // Caller disconnected; never log configuration or native errors.
+            }
+        }
+        true
+    })
+
+    override fun onBind(intent: Intent): IBinder = incoming.binder
+    override fun onDestroy() {
+        worker.shutdown()
+        super.onDestroy()
+    }
+
+    companion object {
+        const val REQUEST = 1
+        const val RESPONSE = 2
+        const val CONFIG = "config"
+        const val RESULT = "result"
+        const val MAX_BYTES = 128 * 1024
+    }
+}
