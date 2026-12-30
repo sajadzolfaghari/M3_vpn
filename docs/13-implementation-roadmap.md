@@ -449,3 +449,37 @@
 - [ ] بررسی مستقل checksum فایل دانلودی، ABI، حداقل API اندروید و مجوزهای ترانزیتی.
 - [ ] بررسی نسخه پایدار جایگزین پیش از ادغام؛ Latest بودن به تنهایی معیار پذیرش نیست.
 - وضعیت: فقط تحقیق مستند؛ هیچ تغییر runtime یا Gradle و هیچ تست اجرایی انجام نشده. مرحله ۱۴ باز است.
+
+
+### مرحله ۱۴ — اسکریپت بررسی مستقل artifact روی Windows
+
+هدف: دریافت فایل رسمی بدون افزودن آن به repository، محاسبه SHA-256، فهرست AAR و معماری‌ها پیش از تصمیم ادغام. این دستورها در PowerShell از پوشه موقت اجرا می‌شوند، نه در پوشه پروژه:
+
+```powershell
+$ErrorActionPreference = 'Stop'
+$uri = 'https://github.com/XTLS/libXray/releases/download/v26.12.22/libxray-android.zip'
+$expected = '7625550ef0fae72b5687caf4966bb85341fd0f040c70b51d1e3aadbaac300c00'
+$root = Join-Path $env:TEMP 'm3vpn-libxray-audit'
+New-Item -ItemType Directory -Force $root | Out-Null
+$zip = Join-Path $root 'libxray-android.zip'
+Invoke-WebRequest -Uri $uri -OutFile $zip
+$actual = (Get-FileHash $zip -Algorithm SHA256).Hash.ToLowerInvariant()
+if ($actual -ne $expected) { throw "SHA256 mismatch: $actual" }
+$outer = Join-Path $root 'outer'
+Remove-Item $outer -Recurse -Force -ErrorAction SilentlyContinue
+Expand-Archive $zip -DestinationPath $outer
+$aar = @(Get-ChildItem $outer -Filter '*.aar' -Recurse)
+if ($aar.Count -ne 1) { throw "Expected one AAR; found $($aar.Count)" }
+$inner = Join-Path $root 'aar'
+Remove-Item $inner -Recurse -Force -ErrorAction SilentlyContinue
+Expand-Archive $aar[0].FullName -DestinationPath $inner
+Get-ChildItem (Join-Path $inner 'jni') -Directory | Select-Object -ExpandProperty Name
+Get-Item (Join-Path $inner 'AndroidManifest.xml'),(Join-Path $inner 'classes.jar') | Select-Object Name,Length
+"Verified SHA256: $actual"
+```
+
+- اسکریپت پیشنهادی است؛ هنوز اجرا نشده و checksum مستقل یا ABI تأییدشده محسوب نمی‌شود.
+- نام دقیق فایل و checksum از گزارش قبلی گرفته شده‌اند؛ اگر انتشار رسمی تغییر کند، بدون بازبینی به‌روزرسانی نشوند.
+- اگر پوشه jni یا AAR وجود نداشت، بررسی متوقف شود؛ هیچ وابستگی به Gradle اضافه نشود.
+- پس از اجرای موفق، فقط خروجی معماری و hash گزارش شود؛ اطلاعات خصوصی لازم نیست.
+- مرحله ۱۴ باز؛ Stage 13 benchmark و deduplication نیز باز.
