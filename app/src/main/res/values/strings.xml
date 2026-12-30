@@ -105,4 +105,9 @@
     <string name="subscription_name">نام اشتراک (اختیاری)</string>
     <string name="subscription_name_hint">مثلاً Gemini - VIP</string>
     <string name="subscription_save_error">ذخیره تغییرات انجام نشد. دوباره تلاش کن.</string>
+    <string name="subscription_refresh_all">به‌روزرسانی همه اشتراک‌ها</string>
+    <string name="subscription_refreshing">در حال به‌روزرسانی…</string>
+    <string name="subscription_refreshed_at">آخرین به‌روزرسانی موفق: %1$s</string>
+    <string name="subscription_refresh_failed">دریافت ناموفق بود؛ سرورهای قبلی حفظ شدند.</string>
+    <string name="subscription_refresh_success">%1$d سرور معتبر دریافت شد.</string>
 </resources>
