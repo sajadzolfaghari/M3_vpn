@@ -537,3 +537,11 @@ Get-Item (Join-Path $inner 'AndroidManifest.xml'),(Join-Path $inner 'classes.jar
 - [ ] اجرای clean assembleDebug و testDebugUnitTest توسط محیط توسعه.
 - [ ] تطبیق API باینری، مجوزهای ترانزیتی و ساخت JNI bridge واقعی پس از دریافت خروجی javap.
 - Commitهای کد: 84960b4، 823dc54، 1a66a13، 497f289. تغییرات در برنچ نسخه1.0 و جداگانه ثبت شدند؛ تست‌ها هنوز اجرا نشده‌اند. مرحله ۱۴ باز است.
+
+
+### گزارش پذیرش کاربر — Adapter، 2026-12-30
+- [x] `.gradlew.bat clean assembleDebug`: BUILD SUCCESSFUL؛ 39 actionable tasks (38 اجرا، 1 up-to-date).
+- [x] `.gradlew.bat testDebugUnitTest`: BUILD SUCCESSFUL؛ 31 actionable tasks (10 اجرا، 21 up-to-date).
+- هشدارهای strip دو کتابخانه و fallback نسخه Kapt به Kotlin 1.9 در خروجی دیده شدند؛ مانع Build/Test نبودند.
+- این شواهد اجرای Unit Test و Build محلی کاربر را تأیید می‌کند؛ اجرای گوشی، اتصال واقعی Xray، JNI و صحت اعتبارسنجی Native را تأیید نمی‌کند.
+- [ ] گام بعدی: تکمیل تطبیق API دقیق AAR با خروجی manifest/javap و سپس mapperهای پروتکل مبتنی بر fixture. AAR تا آن زمان به Gradle اضافه نمی‌شود.
