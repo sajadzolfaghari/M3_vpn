@@ -7,6 +7,8 @@ import com.m3vpn.app.data.local.entity.ServerSubscriptionCrossRef
 import com.m3vpn.app.data.security.SecretCipher
 import com.m3vpn.app.domain.parser.ParsedServerConfig
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 import kotlinx.coroutines.flow.first
 import java.net.URI
 import java.security.MessageDigest
@@ -21,16 +23,16 @@ class SubscriptionRefreshService(
     private val fetcher: SubscriptionFetcher = SubscriptionFetcher(),
     private val clock: () -> Long = System::currentTimeMillis
 ) {
-    suspend fun refresh(id: String): RefreshResult {
+    suspend fun refresh(id: String): RefreshResult = withContext(Dispatchers.IO) {
         try {
-            val sub = database.subscriptionDao().getById(id) ?: return RefreshResult(id, errorCode = "not_found")
+            val sub = database.subscriptionDao().getById(id) ?: return@withContext RefreshResult(id, errorCode = "not_found")
             val parsed = fetcher.fetch(cipher.decrypt(sub.urlCiphertext, sub.urlNonce))
             // Encrypt before opening the transaction. No existing data is changed on fetch or preparation failure.
             val prepared = parsed.servers.map { config ->
                 val fingerprint = fingerprint(config.rawConfig)
                 val secret = cipher.encrypt(config.rawConfig)
                 val (host, port) = endpoint(config)
-                ServerEntity(id = "sub-" + fingerprint.joinToString("") { "%02x".format(it) },
+                ServerEntity(id = "sub-" + fingerprint.joinToString("") { HEX[(it.toInt() and 255) ushr 4].toString() + HEX[it.toInt() and 15] },
                     displayName = config.suggestedName, protocol = config.protocol, host = host, port = port,
                     configCiphertext = secret.ciphertext, configNonce = secret.nonce,
                     fingerprint = fingerprint, isManual = false, createdAt = clock(), updatedAt = clock())
@@ -52,14 +54,16 @@ class SubscriptionRefreshService(
                 }
                 database.subscriptionDao().upsert(current.copy(lastSuccessAt = clock(), lastErrorCode = null))
             }
-            return RefreshResult(id, prepared.size, parsed.rejectedCount, parsed.duplicateCount, rejectionReasons = parsed.rejectionReasons, protocolCounts = parsed.protocolCounts)
+            RefreshResult(id, prepared.size, parsed.rejectedCount, parsed.duplicateCount, rejectionReasons = parsed.rejectionReasons, protocolCounts = parsed.protocolCounts)
         } catch (e: CancellationException) {
             throw e
         } catch (e: Exception) {
             val code = (e as? FetchFailure)?.code ?: "refresh_failed"
-            return RefreshResult(id, errorCode = code)
+            RefreshResult(id, errorCode = code)
         }
     }
+
+    private val HEX = "0123456789abcdef"
 
     suspend fun refreshAll(): List<RefreshResult> {
         val ids = database.subscriptionDao().observeAll().first().map { it.id }
