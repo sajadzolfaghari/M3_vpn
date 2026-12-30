@@ -1,7 +1,11 @@
 package com.m3vpn.app.presentation.navigation
 
 import android.content.res.Configuration
+import android.text.TextUtils
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.background
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.NavigationBar
 import androidx.compose.material3.NavigationBarItem
@@ -10,9 +14,11 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalLayoutDirection
@@ -39,11 +45,18 @@ import java.util.Locale
 @Composable
 fun M3VpnApp(container: AppContainer) {
     val preferences by container.preferences.collectAsStateWithLifecycle(
-        initialValue = AppPreferences()
+        initialValue = null
     )
+    val loadedPreferences = preferences
+    if (loadedPreferences == null) {
+        M3VpnTheme {
+            Box(Modifier.fillMaxSize().background(Color.Black))
+        }
+        return
+    }
     val context = LocalContext.current
     val baseConfiguration = LocalConfiguration.current
-    val locale = remember(preferences.language) {
+    val locale = remember(loadedPreferences.language) {
         when (preferences.language) {
             AppPreferences.LANGUAGE_ENGLISH -> Locale.ENGLISH
             AppPreferences.LANGUAGE_PERSIAN -> Locale("fa")
@@ -59,7 +72,7 @@ fun M3VpnApp(container: AppContainer) {
     val localizedContext = remember(context, localizedConfiguration) {
         context.createConfigurationContext(localizedConfiguration)
     }
-    val layoutDirection = if (locale.language == "fa" || locale.language == "ar") {
+    val layoutDirection = if (TextUtils.getLayoutDirectionFromLocale(locale) == android.view.View.LAYOUT_DIRECTION_RTL) {
         LayoutDirection.Rtl
     } else {
         LayoutDirection.Ltr
@@ -130,7 +143,7 @@ fun M3VpnApp(container: AppContainer) {
                     }
                     composable(AppDestination.SETTINGS.route) {
                         SettingsScreen(
-                            preferences = preferences,
+                            preferences = loadedPreferences,
                             onLanguageChange = { language ->
                                 scope.launch { container.setLanguage(language) }
                             },
