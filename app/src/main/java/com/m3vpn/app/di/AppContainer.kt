@@ -26,7 +26,8 @@ class AppContainer(context: Context) {
     )
     val subscriptionRepository: SubscriptionRepository = RoomSubscriptionRepository(
         database.subscriptionDao(),
-        secretCipher
+        secretCipher,
+        database
     )
     val subscriptionRefreshService = SubscriptionRefreshService(database, secretCipher)
     val preferences = preferencesRepository.preferences
