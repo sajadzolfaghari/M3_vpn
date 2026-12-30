@@ -161,7 +161,7 @@ fun SubscriptionScreen(repository: SubscriptionRepository) {
         AlertDialog(
             onDismissRequest = { pendingDelete = null },
             title = { Text(stringResource(R.string.subscription_delete_title)) },
-            text = { Text(stringResource(R.string.subscription_delete_message, item.host)) },
+            text = { Text(stringResource(R.string.subscription_delete_message, runCatching { URI(item.url).host }.getOrNull().orEmpty().ifBlank { item.name })) },
             confirmButton = {
                 TextButton(onClick = {
                     scope.launch {
