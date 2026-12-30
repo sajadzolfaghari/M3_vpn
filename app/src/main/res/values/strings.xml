@@ -87,10 +87,17 @@
     <string name="settings_data_section">داده‌ها و حریم خصوصی</string>
     <string name="settings_confirm_clear_title">تأیید پیش از پاک‌سازی</string>
     <string name="settings_confirm_clear_description">پیش از پاک‌کردن داده‌های محلی، تأیید گرفته شود.</string>
-    <string name="settings_data_notice">ذخیره دائمی این ترجیحات و عملیات مدیریت داده در مراحل ذخیره‌سازی اضافه می‌شود.</string>
+    <string name="settings_data_notice">ترجیحات روی همین دستگاه ذخیره می‌شوند. اتصال اطلاعات سرورها و اشتراک‌ها به پایگاه داده در مرحله بعد انجام می‌شود.</string>
     <string name="settings_about_section">درباره برنامه</string>
     <string name="settings_app_name">نام برنامه</string>
     <string name="settings_version">نسخه</string>
     <string name="settings_about_description">نسخه اولیه اندروید M3 VPN</string>
     <string name="settings_about_credits">ساخته شده توسط Reza و Sajad</string>
+
+    <string name="settings_language_section">زبان برنامه</string>
+    <string name="settings_language_description">زبان برنامه را مستقل از زبان گوشی انتخاب کن.</string>
+    <string name="settings_language_system">پیروی از زبان دستگاه</string>
+    <string name="settings_language_english">English</string>
+    <string name="settings_language_persian">فارسی</string>
+
 </resources>
