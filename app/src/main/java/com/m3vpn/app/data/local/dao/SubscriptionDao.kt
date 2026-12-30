@@ -15,6 +15,7 @@ interface SubscriptionDao {
 
     data class SubscriptionServerCount(val subscriptionId: String, val serverCount: Int)
 
+    @Upsert
     suspend fun upsert(subscription: SubscriptionEntity)
 
     @Query("SELECT * FROM subscriptions WHERE id = :subscriptionId")
