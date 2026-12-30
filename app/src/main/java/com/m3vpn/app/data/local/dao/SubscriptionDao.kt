@@ -10,7 +10,11 @@ import kotlinx.coroutines.flow.Flow
 
 @Dao
 interface SubscriptionDao {
-    @Upsert
+    @Query("SELECT subscriptionId, COUNT(*) AS serverCount FROM server_subscription GROUP BY subscriptionId")
+    fun observeServerCounts(): Flow<List<SubscriptionServerCount>>
+
+    data class SubscriptionServerCount(val subscriptionId: String, val serverCount: Int)
+
     suspend fun upsert(subscription: SubscriptionEntity)
 
     @Query("SELECT * FROM subscriptions WHERE id = :subscriptionId")
