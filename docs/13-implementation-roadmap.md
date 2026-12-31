@@ -960,3 +960,15 @@ Get-Item (Join-Path $inner 'AndroidManifest.xml'),(Join-Path $inner 'classes.jar
 - [x] خطای جدید Unit Test نشان داد fake repository در `HomeViewModelTest` جریان `ping` را پیاده‌سازی نکرده و سازنده ViewModel نیز آرگومان دوم را دریافت نمی‌کرد.
 - [x] تست با `MutableStateFlow(PingResult())` به‌روزرسانی شد و همان جریان به fake repository و `HomeViewModel` داده می‌شود.
 - [ ] این اصلاح تست commit شده، اما اجرای مجدد Unit Test و assemble هنوز در انتظار کاربر است.
+
+
+### اصلاحیه اعلان، مکث اتصال و Ping — edit31 / 2026-12-31
+
+- کاربر در edit30 اجرای `clean testDebugUnitTest assembleDebug "-Pm3vpn.enableLibXrayArtifact=true"` را با `BUILD SUCCESSFUL` (۵۰ task؛ ۴۹ اجرا، ۱ به‌روز) و نصب APK روی SM-A736B / Android 16 را موفق گزارش کرد.
+- گزارش دستگاه: اعلان foreground اکنون ظاهر می‌شود، اما آیکون سیستم هشدار/خطر بود و دکمه‌های کنترلی نداشت؛ همچنین Ping در زمان اتصال ناموفق بود.
+- آیکون اعلان از `stat_sys_warning` به آیکون تک‌رنگ اختصاصی سپر تغییر کرد.
+- اعلان هنگام اتصال دکمه‌های Pause و Stop دارد؛ در حالت مکث، دکمه Resume و Stop نمایش داده می‌شوند. Pause به‌صورت توقف امن Xray و بستن TUN پیاده شده و تنظیمات/شناسه سرور در سرویس نگه داشته می‌شود؛ Resume تونل و موتور را با همان کانفیگ دوباره می‌سازد. این «مکث» توقف و راه‌اندازی مجدد موتور است، نه freeze کردن threadهای Xray.
+- وضعیت Paused به مدل اتصال، broadcast و Home اضافه شد؛ دکمه Resume در Home نیز به سرویس متصل است.
+- علت محتمل خطای Ping این بود که resolve کردن hostname می‌توانست از DNS داخل VPN عبور کند و probe را به DNS تونل وابسته کند. اکنون سرویس، شبکه فیزیکی فعال پیش از ساخت TUN را نگه می‌دارد، hostname را ابتدا روی همان Network resolve می‌کند و سپس سوکت را با `protect(socket)` خارج از VPN به IP مقصد وصل می‌کند. خطای واقعی probe نیز در Logcat ثبت می‌شود.
+- اندازه‌گیری همچنان TCP connect latency به endpoint پروکسی است، نه ICMP echo؛ در نتیجه مقدار آن با Ping سیستم یا زمان پاسخ کامل وب‌سایت یکسان نیست.
+- این اصلاحیه هنوز Build/Unit Test و تست دستگاهی نشده است. معیار پذیرش: ظاهرشدن آیکون سپر؛ وجود Pause/Stop؛ توقف واقعی عبور ترافیک در Pause؛ بازگشت اتصال و ترافیک با Resume؛ قطع کامل با Stop؛ و نمایش مقدار Ping یا ثبت علت قابل تشخیص در Logcat.
