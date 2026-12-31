@@ -1,0 +1,22 @@
+package com.m3vpn.app.engine.vpn
+
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
+import org.junit.Test
+
+class TcpProbePolicyTest {
+    @Test fun rejectsSuspiciousAndInvalidSamples() {
+        assertFalse(TcpProbePolicy.isTrusted(TcpProbeSample(1, true, true)))
+        assertFalse(TcpProbePolicy.isTrusted(TcpProbeSample(3, true, true)))
+        assertFalse(TcpProbePolicy.isTrusted(TcpProbeSample(80, false, true)))
+        assertFalse(TcpProbePolicy.isTrusted(TcpProbeSample(80, true, false)))
+        assertTrue(TcpProbePolicy.isTrusted(TcpProbeSample(80, true, true)))
+    }
+
+    @Test fun medianIsOrderIndependent() {
+        assertEquals(80L, TcpProbePolicy.median(listOf(100, 60, 80)))
+        assertEquals(90L, TcpProbePolicy.median(listOf(100, 80)))
+        assertEquals(null, TcpProbePolicy.median(emptyList()))
+    }
+}
