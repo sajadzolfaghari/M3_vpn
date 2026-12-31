@@ -236,3 +236,8 @@ Logcat دستگاه نشان داد دسترسی `ConnectivityManager.getActiveN
 ### پذیرش edit35 روی گوشی — 2026-12-31
 
 کاربر Build و Unit Test را با `BUILD SUCCESSFUL` (۵۰ task)، نصب APK و هر سه آزمون اتصال VPN، عبور اینترنت و TCP Ping را موفق گزارش کرد. این نسخه شامل اعلام شبکه زیرین با `Builder.setUnderlyingNetworks(...)` است. تغییر شبکه حین اتصال، DNS، IPv4/IPv6 واقعی و آزمون‌های نشت همچنان باز هستند؛ جزئیات در [نقشه راه](docs/13-implementation-roadmap.md) آمده است.
+
+
+### پایش تغییر شبکه — پیاده‌سازی اولیه در شاخه
+
+`AndroidVpnService` اکنون callback شبکه پیش‌فرض Android را ثبت می‌کند، شبکه جدید را دنبال می‌کند و metadata شبکه زیرین VPN را به‌روزرسانی می‌کند. در نبود شبکه، حالت بدون upstream به‌صورت صریح ثبت می‌شود. این کد هنوز Build/Test و روی دستگاه آزمایش نشده است. بازسازی اتصال‌های TCP موجود Xray با `libXray.resetConnections` هنوز فعال نشده، چون نیازمند هماهنگ‌سازی connection tracking با Socket/Dialer Controller فعلی است. جزئیات در [نقشه راه](docs/13-implementation-roadmap.md) آمده است.
