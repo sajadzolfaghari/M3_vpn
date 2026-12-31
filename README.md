@@ -124,3 +124,8 @@ adapter واقعی فراخوانی `LibXray.invoke(String)` به‌صورت ref
 
 ### تأیید edit22 — 2026-12-31
 کاربر در edit22 پس از دریافت اصلاح idempotency سرویس، clean testDebugUnitTest assembleDebug را با موفقیت (۵۰ actionable task) و assembleDebug با AAR رسمی محلی را نیز با موفقیت (۳۹ actionable task) اجرا کرد. SHA-256 فایل AAR با مقدار مورد انتظار مطابقت داشت. این شواهد فقط Build/Unit Test و بسته‌بندی را تأیید می‌کنند؛ اتصال واقعی VPN و عبور ترافیک هنوز نیازمند تست دستگاهی است.
+
+
+### زیرمرحله ۱۴.۱۶ ج — اتصال UI به چرخه VPN (پیاده‌سازی‌شده، در انتظار تست)
+
+انتخاب سرور در صفحه Servers به Preferences DataStore متصل شده و Home سرور انتخاب‌شده را نشان می‌دهد. دکمه‌های Connect/Disconnect به factory تبدیل سرور به Xray config، درخواست system VPN consent و فرمان سرویس VPN متصل شده‌اند. وضعیت سرویس از process اختصاصی با broadcastهای package-scoped و بدون اطلاعات محرمانه به رابط کاربری منتقل می‌شود؛ هنگام بازشدن دوباره برنامه نیز Query برای بازیابی state اجرا می‌شود. تست‌های واحد factory برای چهار پروتکل و رد کانفیگ ناسازگار/پشتیبانی‌نشده اضافه شده‌اند. این snapshot هنوز Build/Test نشده و هیچ اتصال واقعی یا عبور ترافیکی تأیید نشده است؛ جزئیات در Roadmap ثبت شده است.
