@@ -972,3 +972,10 @@ Get-Item (Join-Path $inner 'AndroidManifest.xml'),(Join-Path $inner 'classes.jar
 - علت محتمل خطای Ping این بود که resolve کردن hostname می‌توانست از DNS داخل VPN عبور کند و probe را به DNS تونل وابسته کند. اکنون سرویس، شبکه فیزیکی فعال پیش از ساخت TUN را نگه می‌دارد، hostname را ابتدا روی همان Network resolve می‌کند و سپس سوکت را با `protect(socket)` خارج از VPN به IP مقصد وصل می‌کند. خطای واقعی probe نیز در Logcat ثبت می‌شود.
 - اندازه‌گیری همچنان TCP connect latency به endpoint پروکسی است، نه ICMP echo؛ در نتیجه مقدار آن با Ping سیستم یا زمان پاسخ کامل وب‌سایت یکسان نیست.
 - این اصلاحیه هنوز Build/Unit Test و تست دستگاهی نشده است. معیار پذیرش: ظاهرشدن آیکون سپر؛ وجود Pause/Stop؛ توقف واقعی عبور ترافیک در Pause؛ بازگشت اتصال و ترافیک با Resume؛ قطع کامل با Stop؛ و نمایش مقدار Ping یا ثبت علت قابل تشخیص در Logcat.
+
+
+### اصلاح خطای منابع edit31 — 2026-12-31
+
+- کاربر در edit31 تأیید کرد SHA-256 فایل `libxray.aar` صحیح است: `B398AAFBD8949A159F6EE9DD48FBEA205E4D832B56E83A3EEEA5C099A9B82470`.
+- Build در `compileDebugKotlin` به‌دلیل نبودن منبع فارسی `home_connection_paused_description` متوقف شد؛ منبع انگلیسی موجود بود اما مقدار پیش‌فرض در `values/strings.xml` تعریف نشده بود.
+- رشته فارسی اضافه شد (commit `696ce85`). این اصلاح هنوز نیازمند اجرای مجدد Build/Unit Test و سپس تست دستگاهی Pause/Resume/Stop و Ping است.
