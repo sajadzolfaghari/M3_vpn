@@ -14,6 +14,19 @@ class TcpProbePolicyTest {
         assertTrue(TcpProbePolicy.isTrusted(TcpProbeSample(80, true, true)))
     }
 
+    @Test fun aggregateRequiresTwoTrustedSamples() {
+        val good = TcpProbeSample(80, true, true)
+        val bad = TcpProbeSample(2, true, true)
+        assertEquals(null, TcpProbePolicy.aggregate(listOf(good, bad)))
+        assertEquals(90L, TcpProbePolicy.aggregate(listOf(good, TcpProbeSample(100, true, true), bad)))
+        assertEquals(null, TcpProbePolicy.aggregate(emptyList()))
+    }
+
+    @Test(expected = IllegalArgumentException::class)
+    fun rejectsInvalidMinimum() {
+        TcpProbePolicy.aggregate(emptyList(), 0)
+    }
+
     @Test fun medianIsOrderIndependent() {
         assertEquals(80L, TcpProbePolicy.median(listOf(100, 60, 80)))
         assertEquals(90L, TcpProbePolicy.median(listOf(100, 80)))
