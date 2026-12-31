@@ -113,4 +113,8 @@
     <string name="subscription_paste">چسباندن</string>
     <string name="subscription_import_counts">کل: %1$d | معتبر: %2$d | تکراری: %3$d | ردشده: %4$d</string>
     <string name="subscription_server_count">کانفیگ‌های ذخیره‌شده: %1$d</string>
+    <string name="vpn_notification_channel">وضعیت اتصال VPN</string>
+    <string name="vpn_notification_title">M3 VPN</string>
+    <string name="vpn_notification_starting">در حال راه‌اندازی تونل امن…</string>
+    <string name="vpn_notification_connected">تونل VPN فعال است</string>
 </resources>
