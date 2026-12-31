@@ -890,3 +890,25 @@ Get-Item (Join-Path $inner 'AndroidManifest.xml'),(Join-Path $inner 'classes.jar
 - [x] launcher درخواست مجوز VPN و state درخواست در انتظار از داخل مقصد Home به سطح اصلی `M3VpnApp`، بالاتر از NavHost، منتقل شدند تا lifecycle owner از Activity اصلی در دسترس باشد. Commit: `b0d91f80cb4467af3597f261c05d4ca2d0d48b3f`.
 - [ ] اصلاح Crash هنوز نیازمند Build/Unit Test و نصب/اجرای مجدد روی گوشی است. تا دریافت نتیجه تست، رفع Crash قطعی تلقی نمی‌شود.
 - [ ] بعد از بازشدن پایدار برنامه، جریان اجازه VPN و Start/Stop سرویس باید جداگانه روی دستگاه تست شود؛ عبور ترافیک هنوز تأیید نشده است.
+
+
+### پذیرش اصلاح Crash و زیرمرحله ۱۴.۱۶ ج — edit26 (2026-12-31)
+
+- [x] کاربر در edit26 دستور `clean testDebugUnitTest assembleDebug -Pm3vpn.enableLibXrayArtifact=true` را با **BUILD SUCCESSFUL** گزارش کرد (۵۰ task؛ ۴۹ اجرا، ۱ up-to-date).
+- [x] APK روی گوشی SM-A736B / Android 16 با `adb install -r` نصب و با `monkey` اجرا شد؛ کاربر بازشدن برنامه بدون Crash را تأیید کرد.
+- [x] کاربر افزودن کانفیگ، اتصال و قطع اتصال را در رابط برنامه عملاً آزمایش و موفق گزارش کرد.
+- [x] علت Crash قبلی، نبودن `LocalActivityResultRegistryOwner` در مقصد Home بود؛ انتقال Activity Result launcher به سطح اصلی `M3VpnApp` در edit26 تأیید عملی شد.
+- [ ] این تست هنوز عبور واقعی ترافیک، DNS/IPv6، محافظت در برابر نشت یا پایداری طولانی‌مدت را اثبات نمی‌کند؛ این موارد در پذیرش بعدی موتور بررسی می‌شوند.
+
+### زیرمرحله ۱۴.۱۶ د — Paste کانفیگ تکی
+
+- [x] در ویرایشگر افزودن/ویرایش سرور، دکمه «چسباندن / Paste» اضافه شد؛ متن از Clipboard خوانده و در فیلد کانفیگ قرار می‌گیرد.
+- [x] پس از Paste، Parser فعلی همچنان پروتکل را خودکار تشخیص می‌دهد؛ هیچ انتخاب دستی پروتکل لازم نیست.
+- [x] برای Clipboard خالی پیام فارسی و انگلیسی اضافه شد.
+- [ ] Build، Unit Test و تست دستی این تغییر در snapshot بعدی در انتظار است.
+- فایل‌های تغییرکرده: `ServersScreen.kt` و منابع `values/strings.xml` و `values-en/strings.xml`.
+- Commitهای کد و منابع: `63c7810`، `e7ba36c`، `eba6460`.
+
+### گام بعدی طبق نقشه راه
+
+پس از تأیید Build/Test و Paste روی گوشی، پذیرش مرحله موتور VPN ادامه می‌یابد: بررسی نتیجه Start/Stop و اعلان foreground، سپس آزمون کنترل‌شده عبور ترافیک و DNS/IPv4/IPv6. هیچ‌یک از موارد نشت‌نداشتن یا پایداری شبکه تا اجرای تست اختصاصی پذیرفته‌شده محسوب نمی‌شوند.
