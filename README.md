@@ -155,3 +155,11 @@ adapter واقعی فراخوانی `LibXray.invoke(String)` به‌صورت ref
 - Logcat گوشی علت Crash را مشخص کرد: نبودن `LocalActivityResultRegistryOwner` هنگام فراخوانی `rememberLauncherForActivityResult` از داخل مقصد Home در NavHost.
 - launcher درخواست مجوز VPN به سطح اصلی `M3VpnApp` و بالاتر از NavHost منتقل شد (commit `b0d91f80cb4467af3597f261c05d4ca2d0d48b3f`). Build و تست دستگاهی این اصلاح هنوز در انتظار است.
 - APK پس از محدودسازی ABI به ARM در edit25 برابر **77.06 MB** گزارش شد؛ کاهش نسبت به 149 MB اولیه تأیید شد، اما حجم همچنان نیازمند بررسی و بهینه‌سازی بیشتر است.
+
+
+## آخرین وضعیت توسعه — 2026-12-31
+
+- edit26: Build و Unit Test موفق؛ نصب و اجرای برنامه روی SM-A736B / Android 16 بدون Crash تأیید شد.
+- کاربر افزودن کانفیگ تکی و اتصال/قطع اتصال را روی دستگاه موفق گزارش کرد.
+- زیرمرحله ۱۴.۱۶ د: دکمه Paste برای واردکردن کانفیگ تکی از Clipboard و تشخیص خودکار پروتکل اضافه شد؛ Build/Test این snapshot هنوز در انتظار است.
+- جزئیات و چک‌لیست پذیرش در [نقشه راه](docs/13-implementation-roadmap.md) ثبت می‌شود.
