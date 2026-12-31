@@ -757,7 +757,7 @@ Get-Item (Join-Path $inner 'AndroidManifest.xml'),(Join-Path $inner 'classes.jar
 **ممیزی API رسمی نسخه pin‌شده v26.12.22 (انجام‌شده):**
 - [x] ورودی lifecycle همان `LibXray.invoke(String)` با API v3 است؛ متدهای رسمی `runXray`، `stopXray` و `getXrayState` در `invoke_model.go` و `invoke.go` تأیید شدند. درخواست Start payload شامل `xrayJson` است؛ Stop payload لازم ندارد.
 - [x] برای TUN، API قدیمی `SetTunFd` وجود ندارد؛ شماره FD باید پیش از `runXray` در `env.xray.tun.fd` داخل ریشه JSON کانفیگ قرار گیرد.
-- [x] در Android، `RegisterDialerController` و `RegisterListenerController` callback از نوع `ProtectFd(int)` می‌گیرند؛ `SetDNS(controller, server)` نیز resolver پردازش را با محافظت socket تنظیم می‌کند و بعد از توقف باید `ResetDNS` فراخوانی شود.
+- [x] امضای واقعی Java از AAR با `javap` تأیید شد: `registerDialerController(DialerController)` و `registerListenerController(DialerController)` هر دو همان interface را می‌گیرند؛ متد callback برابر `protectFd(long): boolean` است (نه `int`). کلاس جداگانه‌ای به نام ListenerController در `classes.jar` وجود ندارد. `setDNS(DialerController, String)` و `resetDNS()` نیز متدهای native مستقیم‌اند.
 - [x] نسخه pin‌شده `android_wrapper.go` همچنین `RegisterProcessFinder` و `SetTunFlowAdmission` را دارد؛ این دو برای MVP اولیه اجباری نیستند و per-app routing/flow admission به مرحله جداگانه موکول می‌شود.
 - [x] `testXray` نباید هنگام اجرای managed instance در همان process فراخوانی شود؛ پردازش اعتبارسنجی فعلی از پردازش engine جدا باقی می‌ماند. هر process فقط همین AAR و یک Go runtime را بارگذاری می‌کند.
 
@@ -768,3 +768,25 @@ Get-Item (Join-Path $inner 'AndroidManifest.xml'),(Join-Path $inner 'classes.jar
 - [ ] تفکیک خطاهای config، native runtime، permission و network؛ نتیجه `testXray` به‌عنوان تست اتصال استفاده نشود.
 - [ ] پیاده‌سازی Start/Stop/State با تست واحد و instrumentation؛ سپس اتصال عملی به Android `VpnService` و TUN در مرحله ۱۵.
 - مانع باز: ممیزی مجوزها/باینری همچنان برای انتشار عمومی باز است. lifecycle می‌تواند در محیط توسعه پیاده‌سازی شود، اما انتشار عمومی تا تکمیل ممیزی مجاز تلقی نمی‌شود.
+
+
+### مرحله ۱۴.۱۶ الف — adapter چرخه‌عمر libXray (پیاده‌سازی اولیه، در انتظار Build/Test)
+
+- [x] خروجی واقعی `jar tf` و `javap` از AAR محلی در edit19 دریافت شد؛ کلاس‌ها و امضاها دقیقاً ثبت شدند:
+  - `libXray.LibXray.invoke(String)`
+  - `registerDialerController(DialerController)` و `registerListenerController(DialerController)`
+  - `DialerController.protectFd(long): boolean`
+  - `registerProcessFinder(ProcessFinder, long)`؛ callback برابر `findProcessByConnection(String, String, long, String, long): long`
+  - `setTunFlowAdmission(TunFlowAdmission))؛ callback برابر `admit(String, String, long, String, long): boolean`
+  - `setDNS(DialerController, String)) و `resetDNS()`
+- [x] اختلاف مستندات قبلی اصلاح شد: gomobile در این artifact برای FD از Java `long` استفاده کرده است؛ از این پس در مرز reflection و callback همین نوع مبناست.
+- [x] فایل `ReflectiveLibXrayRuntimeInvoker.kt` اضافه شد؛ Controllerهای Android با dynamic proxy ساخته می‌شوند تا build پیش‌فرض و Release همچنان بدون وابستگی compile-time به AAR بمانند. referenceهای proxy در طول session نگهداری می‌شوند.
+- [x] فایل `LibXrayRuntimeBridge.kt` اضافه شد؛ API v3 برای `getXrayState`، `runXray` و `stopXray)، تزریق FD در `env.xray.tun.fd)، ثبت socket controllerها، پذیرش اولیه flowها و lifecycle مربوط به DNS را پوشش می‌دهد.
+- [x] در صورت Start ناموفق، cleanup تلاش می‌کند Core را متوقف کند، DNS را reset کند و callback مربوط به TUN flow را پاک کند. متن خطای native یا کانفیگ حساس در log ثبت نمی‌شود.
+- [x] تست‌های واحد برای تزریق FD و حفظ env موجود، رد JSON خراب، جلوگیری از Start دوباره و ترتیب Stop/DNS reset اضافه شدند.
+- [ ] کاربر هنوز `testDebugUnitTest`، `clean assembleDebug` و build با AAR opt-in را برای این تغییر اجرا نکرده است؛ تا دریافت نتیجه، این زیرمرحله پذیرفته نیست.
+- [ ] این adapter هنوز به Android `VpnService` وصل نشده است؛ ایجاد TUN واقعی، گرفتن permission، مدیریت foreground notification، انتقال FD، قطع/بازیابی شبکه و عبور ترافیک در گام بعدی پیاده می‌شوند.
+- [ ] `ProcessFinder` هنوز ثبت نمی‌شود؛ per-app routing خارج از دامنه این زیرمرحله است. callback اولیه `TunFlowAdmission` فقط اجازه عبور flowها را می‌دهد و policy per-app اعمال نمی‌کند.
+- [ ] ممیزی کامل مجوزها و BOM باینری همچنان پیش از انتشار عمومی باز است.
+- وضعیت: adapter چرخه‌عمر به شاخه اضافه شد اما هنوز Build/Test کاربر را نگرفته است؛ هیچ ادعایی درباره اتصال VPN یا TUN واقعی وجود ندارد.
+- Commitهای کد: `4350b55`، `0a4c978`، `97a4754`، `69dc1fa`، `75eae5a`، `2eecc24`، `90f6e80`، `fe28e8f`.
