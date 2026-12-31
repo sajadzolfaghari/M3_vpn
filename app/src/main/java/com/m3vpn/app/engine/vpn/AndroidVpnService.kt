@@ -56,6 +56,12 @@ class AndroidVpnService : VpnService() {
 
     private fun startTunnel(configurationJson: String?, startId: Int) {
         if (stopping.get() || !starting.compareAndSet(false, true)) return
+        // A duplicate START must not create a second TUN and then close the
+        // descriptor currently owned by an already-running Xray instance.
+        if (runtimeStarted) {
+            starting.set(false)
+            return
+        }
         if (configurationJson.isNullOrBlank() ||
             configurationJson.toByteArray(Charsets.UTF_8).size > AndroidVpnServiceCommands.MAX_CONFIG_BYTES
         ) {
@@ -126,6 +132,18 @@ class AndroidVpnService : VpnService() {
                     runtimeStarted = true
                     updateNotification(getString(R.string.vpn_notification_connected))
                 } else {
+                    // An unexpected pre-existing native instance cannot own this
+                    // newly-created TUN descriptor. Stop it before tearing down.
+                    if (result == XrayRuntimeStartResult.AlreadyRunning) {
+                        val cleanup = runCatching { runtime.stop() }.getOrNull()
+                        if (cleanup != XrayRuntimeStopResult.Stopped &&
+                            cleanup != XrayRuntimeStopResult.AlreadyStopped
+                        ) {
+                            Process.killProcess(Process.myPid())
+                            return@execute
+                        }
+                        nativeRuntimeTouched = false
+                    }
                     closeTunInterface()
                     stopForeground(STOP_FOREGROUND_REMOVE)
                     stopSelfResult(startId)
