@@ -30,6 +30,7 @@ fun HomeScreen(
     selectedServerName: String?,
     onConnect: () -> Unit,
     onDisconnect: () -> Unit,
+    onPing: () -> Unit,
     onBrowseServers: () -> Unit
 ) {
     val statusLabel = when (state.connection) {
@@ -100,6 +101,24 @@ fun HomeScreen(
                     enabled = connected || (!busy && selectedServerName != null),
                     modifier = Modifier.fillMaxWidth()
                 )
+                if (connected) {
+                    val pingLabel = when {
+                        state.ping.loading -> stringResource(R.string.home_ping_loading)
+                        state.ping.latencyMs != null -> stringResource(
+                            R.string.home_ping_value,
+                            state.ping.latencyMs
+                        )
+                        state.ping.failed -> stringResource(R.string.home_ping_failed)
+                        else -> stringResource(R.string.home_ping_measure)
+                    }
+                    TextButton(
+                        onClick = onPing,
+                        enabled = !state.ping.loading,
+                        modifier = Modifier.fillMaxWidth()
+                    ) {
+                        Text(pingLabel)
+                    }
+                }
                 if (selectedServerName == null && !connected) {
                     Text(
                         text = stringResource(R.string.home_connect_unavailable_hint),
