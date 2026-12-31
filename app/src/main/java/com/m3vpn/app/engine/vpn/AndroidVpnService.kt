@@ -318,20 +318,31 @@ class AndroidVpnService : VpnService() {
                     // Diagnostic only: compare the same endpoint on an explicitly protected
                     // socket and the existing network-bound socket. Do not change displayed
                     // ping or trust policy until the device results are reviewed.
-                    fun diagnosticProbe(protected: Boolean): Long? = runCatching {
-                        Socket().use { socket ->
-                            if (protected) check(protect(socket)) { "ping_diagnostic_protect_failed" }
-                            probeNetwork.bindSocket(socket)
+                    // Diagnostic only. Materialize the descriptor before protect:
+                    // a newly constructed java.net.Socket may not yet own a valid fd.
+                    fun diagnosticProbe(mode: String): Long? = runCatching {
+                        val socket = if (mode == "factory") probeNetwork.socketFactory.createSocket() else Socket()
+                        socket.use {
+                            when (mode) {
+                                "protect_after_bind" -> {
+                                    it.bind(InetSocketAddress(0))
+                                    check(protect(it)) { "ping_diagnostic_protect_after_bind_failed" }
+                                    probeNetwork.bindSocket(it)
+                                }
+                                "factory" -> Unit
+                                else -> probeNetwork.bindSocket(it)
+                            }
                             val start = SystemClock.elapsedRealtimeNanos()
-                            socket.connect(InetSocketAddress(endpoint, port), PING_TIMEOUT_MS)
+                            it.connect(InetSocketAddress(endpoint, port), PING_TIMEOUT_MS)
                             (SystemClock.elapsedRealtimeNanos() - start) / 1_000_000L
                         }
                     }.onFailure { error ->
-                        Log.w(TAG, "TCP ping diagnostic protected=$protected failed", error)
+                        Log.w(TAG, "TCP ping diagnostic mode=$mode failed", error)
                     }.getOrNull()
-                    val protectedMs = diagnosticProbe(true)
-                    val unprotectedMs = diagnosticProbe(false)
-                    Log.i(TAG, "TCP ping diagnostic protectedMs=$protectedMs unprotectedMs=$unprotectedMs networkUnchanged=${underlyingNetwork == probeNetwork}")
+                    val protectedMs = diagnosticProbe("protect_after_bind")
+                    val factoryMs = diagnosticProbe("factory")
+                    val unprotectedMs = diagnosticProbe("network_bind")
+                    Log.i(TAG, "TCP ping diagnostic protectedAfterBindMs=$protectedMs factoryMs=$factoryMs unprotectedMs=$unprotectedMs networkUnchanged=${underlyingNetwork == probeNetwork}")
                     check(underlyingNetwork == probeNetwork) { "ping_network_changed_during_diagnostic" }
                     val samples = (0 until 3).map { index ->
                         runCatching {
