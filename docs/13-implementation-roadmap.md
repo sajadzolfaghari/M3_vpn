@@ -690,3 +690,10 @@ Get-Item (Join-Path $inner 'AndroidManifest.xml'),(Join-Path $inner 'classes.jar
 - [ ] در صورت موفقیت، پذیرش فقط برای fixture مصنوعی است، نه اثبات رفتار JNI واقعی یا مجوزهای release.
 - محدودیت‌ها: تست به scheduling دستگاه وابسته است؛ marker حداکثر ۵ ثانیه، مرگ worker حداکثر ۱۲ ثانیه و پاسخ عادی حداکثر ۵ ثانیه انتظار دارد. PID reuse نادر می‌تواند تست بازیابی را نیازمند تکرار کند. ویرایشگر مستقلاً build یا instrumentation اجرا نکرده است.
 - Commitهای کد: 56d7840، 9fa87a3، c85fd13، 68bffd2، 76628c4. مرحله ۱۴ همچنان باز است.
+
+### گزارش پذیرش ۱۴.۱۵ ب — edit12 (2026-12-31)
+- [x] گزارش کاربر: clean assembleDebug با AAR فعال موفق (۱۱ ثانیه، ۳۸ task اجرا از ۳۹).
+- [x] testDebugUnitTest با AAR فعال موفق (۸ ثانیه، ۱۰ task اجرا از ۳۱).
+- [x] connectedDebugAndroidTest با AAR فعال روی SM-A736B / Android 16 موفق (۳۶ ثانیه، ۵ تست، BUILD SUCCESSFUL؛ ۲۹ task اجرا از ۶۸). ADB با وضعیت device. هشدارهای Kapt و strip غیرمسدود.
+- [x] پذیرش سناریوی مصنوعی watchdog بر اساس موفقیت مجموعه ۵ تست؛ شامل مرگ Binder، رد درخواست موازی و بازیابی سرویس طبق تست افزوده‌شده. گزارش خلاصه نام تک‌تک تست‌ها را نشان نمی‌دهد؛ ویرایشگر اجرا را مستقلاً انجام نداده است.
+- [ ] ممیزی دقیق license/notice نسخه release و وابستگی‌ها، سپس JNI واقعی و تست مستقل. موفقیت fixture اثبات رفتار native واقعی نیست. مرحله ۱۴ باز است.
