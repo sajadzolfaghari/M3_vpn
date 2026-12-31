@@ -854,3 +854,10 @@ Get-Item (Join-Path $inner 'AndroidManifest.xml'),(Join-Path $inner 'classes.jar
 - [ ] همه تغییرات پس از edit22 هنوز Build/Unit Test نشده‌اند؛ تا دریافت خروجی کاربر هیچ‌کدام پذیرفته‌شده محسوب نمی‌شوند.
 - [ ] تست دستگاهی باید بعد از Build/Test موفق انجام شود؛ ابتدا فقط permission dialog و Start/Stop و وضعیت notification بررسی می‌شوند، سپس تست ترافیک واقعی و DNS/IPv4/IPv6 در سناریوی کنترل‌شده انجام خواهد شد.
 - Commitهای تکمیلی: `460f892`، `82502e8`، `f7a37c7`، `cf0194a` و تست event: `513173e`.
+
+
+#### اصلاح خطای کامپایل edit23 (2026-12-31)
+
+- [x] گزارش کاربر از edit23 ثبت شد: 50 تست/بیلد در snapshot قبلی edit22 موفق بود؛ در edit23 کامپایل Kotlin در `M3VpnApp.kt` به‌علت حذف import مربوط به `withContext` شکست خورد و خطاهای type inference بعدی زنجیره‌ای بودند.
+- [x] importهای `Dispatchers` و `withContext` بازگردانده شد و نوع نتیجه بارگذاری سرور به‌صورت صریح `Server?` تعیین شد؛ commit اصلاحی: `06aeabef2db0340c785966f6219d72b0b38bdf15`.
+- [ ] این اصلاح هنوز توسط کاربر Build و Unit Test نشده است؛ تا تأیید خروجی جدید، زیرمرحله ۱۴.۱۶ ج پذیرفته‌شده نیست.
