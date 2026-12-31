@@ -1125,3 +1125,9 @@ Get-Item (Join-Path $inner 'AndroidManifest.xml'),(Join-Path $inner 'classes.jar
 - [~] DNS و bind فقط روی یک Network فیزیکی انجام می‌شوند؛ fallback به DNS پیش‌فرض و protect حذف شد. در نبود شبکه یا تغییر شبکه حین DNS/تست، نتیجه نامعتبر است. زمان connect با ساعت monotonic نانوثانیه اندازه‌گیری و به میلی‌ثانیه تبدیل می‌شود.
 - [!] آستانه ۵ms همچنان موقت است؛ مقدار پایین الزاماً غلط نیست. TCP connect و remoteSocketAddress اثبات عبور از VPN یا پاسخ Gemini نیستند. بررسی مسیر واقعی، مقایسه مستقل و سنجش HTTPS از داخل تونل باقی است. آدرس/سرور در مستندات ثبت نشود.
 - commits: `5132b9d`، `4e22f1a`. Build، unit test و تست گوشی برای این تغییر اجرا نشده‌اند؛ هیچ نتیجه موفق ادعا نمی‌شود. پیش از تست گوشی، اجرای build و تست‌های واحد لازم است.
+
+
+### رفع باگ Build edit37
+- کاربر اجرای clean testDebugUnitTest assembleDebug با libXray را گزارش کرد؛ compileDebugKotlin در AndroidVpnService.kt:65 با This annotation is not repeatable شکست خورد.
+- علت بررسی‌شده در سورس: دو annotation متوالی @Volatile روی underlyingNetwork. یکی حذف شد؛ رفتار volatile حفظ شد. تغییر فقط نحوی است.
+- هشدارهای strip و Kapt علت این خطا نیستند. Build مجدد، Unit Test و آزمون Ping دستگاه هنوز اجرا/تأیید نشده‌اند؛ 14.17.3 بسته نشده است.
