@@ -292,7 +292,14 @@ class AndroidVpnService : VpnService() {
                         underlyingNetwork?.getAllByName(host)?.firstOrNull()
                     }.getOrNull() ?: InetAddress.getAllByName(host).first()
                     Socket().use { socket ->
-                        check(protect(socket)) { "socket_protection_failed" }
+                        // Bind directly to the physical network captured before TUN creation.
+                        // This is more deterministic than protect(fd) on some Android builds.
+                        val physicalNetwork = underlyingNetwork
+                        if (physicalNetwork != null) {
+                            physicalNetwork.bindSocket(socket)
+                        } else {
+                            check(protect(socket)) { "socket_protection_failed_no_underlying_network" }
+                        }
                         val startedAt = SystemClock.elapsedRealtime()
                         socket.connect(InetSocketAddress(endpoint, port), PING_TIMEOUT_MS)
                         (SystemClock.elapsedRealtime() - startedAt).coerceAtLeast(0L)
