@@ -120,3 +120,7 @@ adapter واقعی فراخوانی `LibXray.invoke(String)` به‌صورت ref
 - AAR رسمی محلی با SHA-256 صحیح منتقل شد؛ assembleDebug -Pm3vpn.enableLibXrayArtifact=true: موفق؛ ۳۹ task (۱۶ اجرا، ۲۳ up-to-date).
 
 این خروجی‌ها کد اولیه سرویس و TUN را از نظر بیلد/تست واحد تأیید می‌کنند، اما اجرای دستگاهی سرویس، اخذ مجوز VPN، runXray یا عبور واقعی ترافیک را اثبات نمی‌کنند. پس از این تست، اصلاح idempotency سرویس در commit 7e2f767 اضافه شد و هنوز نیازمند Build/Test مجدد است.
+
+
+### تأیید edit22 — 2026-12-31
+کاربر در edit22 پس از دریافت اصلاح idempotency سرویس، clean testDebugUnitTest assembleDebug را با موفقیت (۵۰ actionable task) و assembleDebug با AAR رسمی محلی را نیز با موفقیت (۳۹ actionable task) اجرا کرد. SHA-256 فایل AAR با مقدار مورد انتظار مطابقت داشت. این شواهد فقط Build/Unit Test و بسته‌بندی را تأیید می‌کنند؛ اتصال واقعی VPN و عبور ترافیک هنوز نیازمند تست دستگاهی است.
