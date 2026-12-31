@@ -38,6 +38,9 @@ class AndroidVpnService : VpnService() {
     @Volatile
     private var runtimeStarted = false
 
+    @Volatile
+    private var nativeRuntimeTouched = false
+
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
         when (intent?.action) {
             ACTION_START -> startTunnel(intent.getStringExtra(EXTRA_CONFIGURATION), startId)
@@ -48,7 +51,7 @@ class AndroidVpnService : VpnService() {
     }
 
     private fun startTunnel(configurationJson: String?, startId: Int) {
-        if (!starting.compareAndSet(false, true)) return
+        if (stopping.get() || !starting.compareAndSet(false, true)) return
         if (configurationJson.isNullOrBlank() ||
             configurationJson.toByteArray(Charsets.UTF_8).size > AndroidVpnServiceCommands.MAX_CONFIG_BYTES
         ) {
@@ -99,6 +102,7 @@ class AndroidVpnService : VpnService() {
                     Process.killProcess(Process.myPid())
                 }
             }, START_TIMEOUT_MS, TimeUnit.MILLISECONDS)
+            nativeRuntimeTouched = true
             val result = try {
                 runtime.start(
                     configuration = tunConfiguration,
@@ -146,8 +150,10 @@ class AndroidVpnService : VpnService() {
                 }
                 if (!settled.compareAndSet(false, true)) return@execute
                 deadline.cancel(false)
-                runtimeStarted = result != XrayRuntimeStopResult.Stopped &&
-                    result != XrayRuntimeStopResult.AlreadyStopped
+                val stopped = result == XrayRuntimeStopResult.Stopped ||
+                    result == XrayRuntimeStopResult.AlreadyStopped
+                runtimeStarted = !stopped
+                if (stopped) nativeRuntimeTouched = false
             }
             closeTunInterface()
             stopForeground(STOP_FOREGROUND_REMOVE)
@@ -239,10 +245,15 @@ class AndroidVpnService : VpnService() {
     }
 
     override fun onDestroy() {
+        val mustTerminateRuntime = nativeRuntimeTouched || starting.get()
         closeTunInterface()
         worker.shutdownNow()
         watchdog.shutdownNow()
         super.onDestroy()
+        if (mustTerminateRuntime) {
+            // The service owns this process; fail closed if teardown was not confirmed.
+            Process.killProcess(Process.myPid())
+        }
     }
 
     companion object {
