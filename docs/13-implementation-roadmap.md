@@ -1148,3 +1148,11 @@ Ping diagnostics: edit38 log confirms TUN-to-proxy traffic observed, not success
 - [x] علت Failed در سیاست فعلی تأیید شد؛ مسیر واقعی socket و معنای latency هنوز اثبات نشده است.
 - [ ] edit40: مقایسه تشخیصی دو اتصال TCP به همان endpoint، یکی با VpnService.protect و یکی بدون آن، هر دو bind به شبکه ثبت‌شده. لاگ protectedMs/unprotectedMs بدون آدرس؛ نتیجه در UI و سیاست 5ms تغییر نکرده. تست build/unit/device و مقایسه لاگ با مسیر TUN باز است.
 - [ ] در صورت تأیید مسیر، طراحی معیار HTTPS از داخل تونل و مقایسه مستقل؛ اعداد زیر 5ms را صرفاً به دلیل کوچکی نامعتبر تلقی نکنیم.
+
+
+### 14.17.3 — پذیرش edit40 و تشخیص edit41
+- [x] کاربر clean build، unit test و نصب edit40 را موفق گزارش کرد.
+- [x] DNS IPv4، شبکه پایدار؛ protect روی Socket تازه false با ping_diagnostic_protect_failed؛ اتصال بدون protect برابر 1ms و نمونه‌ها 1/1/1ms. سیاست 5ms همه را رد کرد. لاگ Xray نشان‌دهنده ترافیک TUN به proxy است اما تطبیق قطعی با سوکت اندازه‌گیری نشده.
+- [!] تصمیم: نتیجه 1ms برای رتبه‌بندی معتبر نیست؛ آستانه 5ms علت بنیادی را حل نمی‌کند. اتصال VPN و اینترنت طبق تست قبلی جایگزین سنجش مستقیم نیست.
+- [~] edit41 commit 25e1f974: فقط تشخیص؛ Socket ابتدا bind به wildcard برای ایجاد fd سپس protect و bind شبکه، مقایسه با Network.socketFactory و روش قبلی. زمان فقط connect. نتیجه UI و سیاست بدون تغییر. فرضیه ایجاد fd پیش از protect نیازمند تأیید دستگاه است؛ رفتار شبکه کارخانه نیز باید جداگانه بررسی شود.
+- [ ] Build/unit/device edit41 و تطبیق لاگ TUN باز است. هیچ تضمین bypass یا صحت latency اعلام نمی‌شود. پس از تأیید مسیر، تست HTTPS داخل تونل و Gemini مستقل لازم است.
