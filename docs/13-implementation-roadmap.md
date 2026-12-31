@@ -986,3 +986,12 @@ Get-Item (Join-Path $inner 'AndroidManifest.xml'),(Join-Path $inner 'classes.jar
 - Logcat دستگاه SM-A736B نشان داد سرویس `:xray_runtime` بلافاصله هنگام START_VPN به‌دلیل نبود مجوز `android.permission.ACCESS_NETWORK_STATE` متوقف می‌شود؛ خطا در فراخوانی `ConnectivityManager.getActiveNetwork()` از `AndroidVpnService.startTunnel()` رخ داده است.
 - مجوز عادی `ACCESS_NETWORK_STATE` به Manifest اضافه شد. این مجوز runtime prompt ندارد.
 - Build/Test اصلاح هنوز نیازمند اجرای کاربر است؛ پس از آن باید Connect، Pause/Resume، Stop و Ping روی گوشی دوباره بررسی شوند.
+
+
+### تشخیص و اصلاح مسیر سوکت Ping — edit33 / 2026-12-31
+
+- Logcat روی SM-A736B نشان داد probe به endpoint عددی `102.177.189.2:2087` می‌رسد، اما `VpnService.protect(socket)` مقدار false برمی‌گرداند و خطای `socket_protection_failed` ثبت می‌شود؛ بنابراین شکست در مرحله خارج‌کردن سوکت از VPN است، نه در resolve دامنه یا دسترسی به پورت.
+- مسیر Ping اصلاح شد: وقتی شبکه فیزیکی پیش از ایجاد TUN در دسترس است، سوکت تازه با `underlyingNetwork.bindSocket(socket)` مستقیماً به همان شبکه bind می‌شود. `protect(socket)` فقط fallback زمانی است که شبکه فیزیکی ثبت نشده باشد.
+- این تغییر فقط probe را لمس می‌کند و در مسیر Start/Stop موتور یا TUN دخالت ندارد.
+- [ ] Build و Unit Test نسخه edit34 و تست واقعی Ping روی گوشی هنوز در انتظار است. معیار پذیرش: نمایش latency تازه در Home؛ در صورت شکست، Logcat باید علت شبکه‌ای دقیق‌تری ارائه کند.
+- Pause/Resume/Stop در edit33 توسط کاربر روی گوشی تأیید شد؛ این پذیرش از اصلاح جدید Ping مستقل است.
