@@ -315,64 +315,31 @@ class AndroidVpnService : VpnService() {
                     val endpoint = probeNetwork.getAllByName(host).first()
                     Log.i(TAG, "TCP ping DNS resolved; family=${if (endpoint is java.net.Inet6Address) "IPv6" else "IPv4"}")
                     check(underlyingNetwork == probeNetwork) { "ping_network_changed_during_dns" }
-                    // Diagnostic only: compare the same endpoint on an explicitly protected
-                    // socket and the existing network-bound socket. Do not change displayed
-                    // ping or trust policy until the device results are reviewed.
-                    // Diagnostic only. Materialize the descriptor before protect:
-                    // a newly constructed java.net.Socket may not yet own a valid fd.
-                    fun diagnosticProbe(mode: String): Long? = runCatching {
-                        val socket = if (mode == "factory") probeNetwork.socketFactory.createSocket() else Socket()
-                        socket.use {
-                            when (mode) {
-                                "protect_after_bind" -> {
-                                    it.bind(InetSocketAddress(0))
-                                    check(protect(it)) { "ping_diagnostic_protect_after_bind_failed" }
-                                    probeNetwork.bindSocket(it)
-                                }
-                                "network_then_protect" -> {
-                                    probeNetwork.bindSocket(it)
-                                    check(protect(it)) { "ping_diagnostic_network_then_protect_failed" }
-                                }
-                                "protect_only" -> {
-                                    it.bind(InetSocketAddress(0))
-                                    check(protect(it)) { "ping_diagnostic_protect_only_failed" }
-                                    // No Network.bindSocket after protect: preserve VPN bypass mark.
-                                }
-                                "factory" -> Unit
-                                else -> probeNetwork.bindSocket(it)
-                            }
-                            val start = SystemClock.elapsedRealtimeNanos()
-                            it.connect(InetSocketAddress(endpoint, port), PING_TIMEOUT_MS)
-                            val elapsedNanos = SystemClock.elapsedRealtimeNanos() - start
-                            Log.i(TAG, "TCP ping diagnostic mode=$mode localAddress=${it.localAddress?.hostAddress} localPort=${it.localPort} elapsedUs=${elapsedNanos / 1_000L}")
-                            elapsedNanos / 1_000_000L
-                        }
-                    }.onFailure { error ->
-                        Log.w(TAG, "TCP ping diagnostic mode=$mode failed", error)
-                    }.getOrNull()
-                    val protectedMs = diagnosticProbe("protect_after_bind")
-                    val reverseMs = diagnosticProbe("network_then_protect")
-                    val protectOnlyMs = diagnosticProbe("protect_only")
-                    val factoryMs = diagnosticProbe("factory")
-                    val unprotectedMs = diagnosticProbe("network_bind")
-                    Log.i(TAG, "TCP ping diagnostic protectedAfterBindMs=$protectedMs networkThenProtectMs=$reverseMs protectOnlyMs=$protectOnlyMs factoryMs=$factoryMs unprotectedMs=$unprotectedMs networkUnchanged=${underlyingNetwork == probeNetwork}")
-                    check(underlyingNetwork == probeNetwork) { "ping_network_changed_during_diagnostic" }
+                    // The device comparison showed that Network.bindSocket sends these
+                    // probes into TUN even when protect() succeeds. Keep the fd materialization
+                    // and protect-only sequence; never fall back to the tunnel on failure.
+                    val physicalAddresses = checkNotNull(
+                        getSystemService(ConnectivityManager::class.java).getLinkProperties(probeNetwork)
+                    ) { "ping_no_physical_link_properties" }.linkAddresses.map { it.address }.toSet()
                     val samples = (0 until 3).map { index ->
                         runCatching {
                             Socket().use { socket ->
-                                probeNetwork.bindSocket(socket)
+                                socket.bind(InetSocketAddress(0))
+                                check(protect(socket)) { "ping_socket_protect_failed" }
                                 val target = InetSocketAddress(endpoint, port)
                                 val startedAt = SystemClock.elapsedRealtimeNanos()
                                 socket.connect(target, PING_TIMEOUT_MS)
                                 val elapsedNanos = SystemClock.elapsedRealtimeNanos() - startedAt
                                 val elapsed = elapsedNanos / 1_000_000L
-                                val sample = TcpProbeSample(elapsed, underlyingNetwork == probeNetwork, socket.isConnected && socket.remoteSocketAddress == target)
-                                Log.i(TAG, "TCP ping sample=${index + 1} localPort=${socket.localPort} elapsedUs=${elapsedNanos / 1_000L} elapsedMs=$elapsed networkUnchanged=${sample.networkUnchanged} endpointVerified=${sample.endpointVerified} trusted=${TcpProbePolicy.isTrusted(sample)}")
+                                val sourceVerified = socket.localAddress in physicalAddresses
+                                val sample = TcpProbeSample(elapsed, underlyingNetwork == probeNetwork,
+                                    sourceVerified && socket.isConnected && socket.remoteSocketAddress == target)
+                                Log.i(TAG, "TCP ping sample=${index + 1} elapsedMs=$elapsed sourceVerified=$sourceVerified networkUnchanged=${sample.networkUnchanged} trusted=${TcpProbePolicy.isTrusted(sample)}")
                                 sample
                             }
                         }.onFailure { error ->
                             Log.w(TAG, "TCP ping sample=${index + 1} failed", error)
-                        }.getOrNull() ?: TcpProbeSample(0, false, false)
+                        }.getOrNull() ?: TcpProbeSample(-1, false, false)
                     }
                     check(underlyingNetwork == probeNetwork) { "ping_network_changed_during_probe" }
                     val result = TcpProbePolicy.aggregate(samples)
