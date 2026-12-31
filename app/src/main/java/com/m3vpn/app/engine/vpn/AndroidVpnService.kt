@@ -134,6 +134,12 @@ class AndroidVpnService : VpnService() {
             val settled = AtomicBoolean(false)
             val deadline = watchdog.schedule({
                 if (settled.compareAndSet(false, true)) {
+                    VpnConnectionEvents.publish(
+                        this,
+                        VpnConnectionEvents.STATE_ERROR,
+                        serverId,
+                        AppError.Timeout.name
+                    )
                     // The runtime has its own process; killing it closes the TUN FD safely.
                     Process.killProcess(Process.myPid())
                 }
@@ -200,6 +206,12 @@ class AndroidVpnService : VpnService() {
                 val settled = AtomicBoolean(false)
                 val deadline = watchdog.schedule({
                     if (settled.compareAndSet(false, true)) {
+                        VpnConnectionEvents.publish(
+                            this,
+                            VpnConnectionEvents.STATE_ERROR,
+                            activeServerId,
+                            AppError.Timeout.name
+                        )
                         Process.killProcess(Process.myPid())
                     }
                 }, STOP_TIMEOUT_MS, TimeUnit.MILLISECONDS)
