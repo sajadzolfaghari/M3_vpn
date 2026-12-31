@@ -21,8 +21,8 @@ class LibXrayRuntimeBridgeTest {
         )
 
         assertEquals(XrayRuntimeStartResult.Started, result)
-        assertEquals(42L, protectedFd)
         assertTrue(invoker.socketProtector?.invoke(42L) == true)
+        assertEquals(42L, protectedFd)
         assertTrue(invoker.controllersRegistered)
         assertTrue(invoker.dnsConfigured)
         assertTrue(invoker.flowAdmissionEnabled)
