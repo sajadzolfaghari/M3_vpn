@@ -8,12 +8,10 @@ internal data class TcpProbeSample(
 )
 
 internal object TcpProbePolicy {
-    const val MIN_TRUSTED_MS = 5L
-
     fun isTrusted(sample: TcpProbeSample): Boolean =
         sample.endpointVerified &&
             sample.networkUnchanged &&
-            sample.elapsedMs >= MIN_TRUSTED_MS
+            sample.elapsedMs >= 0L
 
     fun aggregate(samples: List<TcpProbeSample>, minimumSamples: Int = 2): Long? {
         require(minimumSamples > 0)
