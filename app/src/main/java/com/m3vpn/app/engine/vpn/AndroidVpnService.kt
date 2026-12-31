@@ -221,14 +221,19 @@ class AndroidVpnService : VpnService() {
         getSystemService(NotificationManager::class.java).createNotificationChannel(channel)
     }
 
-    private fun closeTunInterface() {
+    private fun closeTunDescriptorOnly() {
         runCatching { tunInterface?.close() }
         tunInterface = null
+    }
+
+    private fun closeTunInterface() {
+        closeTunDescriptorOnly()
         runtimeStarted = false
     }
 
     override fun onRevoke() {
-        // Android revokes VPN consent by closing the interface; stop Xray as well.
+        // Stop routing immediately, then let the runtime worker shut Xray down.
+        closeTunDescriptorOnly()
         stopTunnel(startId = null)
         super.onRevoke()
     }
