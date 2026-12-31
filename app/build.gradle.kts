@@ -1,3 +1,27 @@
+import java.security.MessageDigest
+
+// Local, opt-in verification only. The artifact is never committed.
+val enableLibXrayArtifact = providers.gradleProperty("m3vpn.enableLibXrayArtifact")
+    .map { it.toBooleanStrict() }.orElse(false)
+val libXrayAar = layout.projectDirectory.file("libs/libxray.aar")
+val libXraySha256 = "b398aafbd8949a1596fee9dd48fbea205e4d832b56e83a3eeea5c099a9b82470"
+if (enableLibXrayArtifact.get()) {
+    val artifact = libXrayAar.asFile
+    require(artifact.isFile) { "Missing app/libs/libxray.aar; see docs/13-implementation-roadmap.md" }
+    val digest = MessageDigest.getInstance("SHA-256")
+    artifact.inputStream().use { input ->
+        val buffer = ByteArray(64 * 1024)
+        while (true) {
+            val n = input.read(buffer)
+            if (n < 0) break
+            digest.update(buffer, 0, n)
+        }
+    }
+    require(digest.digest().joinToString("") { "%02x".format(it) } == libXraySha256) {
+        "libXray AAR checksum mismatch; refusing to package"
+    }
+}
+
 plugins {
     id("com.android.application")
     id("org.jetbrains.kotlin.android")
@@ -24,6 +48,7 @@ android {
 }
 kotlin { jvmToolchain(17) }
 dependencies {
+    if (enableLibXrayArtifact.get()) debugImplementation(files(libXrayAar))
     implementation(platform("androidx.compose:compose-bom:2024.12.01"))
     implementation("androidx.activity:activity-compose:1.10.0")
     implementation("androidx.compose.material3:material3")
