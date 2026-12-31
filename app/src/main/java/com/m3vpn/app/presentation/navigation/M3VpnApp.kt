@@ -26,6 +26,7 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.produceState
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalConfiguration
@@ -42,6 +43,7 @@ import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import com.m3vpn.app.data.preferences.AppPreferences
 import com.m3vpn.app.di.AppContainer
+import com.m3vpn.app.domain.model.Server
 import com.m3vpn.app.presentation.home.HomeScreen
 import com.m3vpn.app.presentation.home.HomeViewModel
 import com.m3vpn.app.presentation.servers.ServersScreen
@@ -49,6 +51,8 @@ import com.m3vpn.app.presentation.settings.SettingsScreen
 import com.m3vpn.app.presentation.subscription.SubscriptionScreen
 import com.m3vpn.app.ui.theme.M3VpnTheme
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 import java.util.Locale
 
 @Composable
@@ -148,15 +152,30 @@ fun M3VpnApp(container: AppContainer) {
                             factory = HomeViewModel.factory(container.observeConnectionState())
                         )
                         val state by homeViewModel.uiState.collectAsStateWithLifecycle()
+                        val selectedServer by produceState<Server?>(
+                            initialValue = null,
+                            key1 = loadedPreferences.selectedServerId
+                        ) {
+                            value = loadedPreferences.selectedServerId?.let { id ->
+                                withContext(Dispatchers.IO) { container.serverRepository.getServer(id) }
+                            }
+                        }
                         HomeScreen(
                             state = state,
+                            selectedServerName = selectedServer?.name,
                             onBrowseServers = {
                                 navigateToTopLevel(AppDestination.SERVERS)
                             }
                         )
                     }
                     composable(AppDestination.SERVERS.route) {
-                        ServersScreen(container.serverRepository)
+                        ServersScreen(
+                            repository = container.serverRepository,
+                            selectedServerId = loadedPreferences.selectedServerId,
+                            onSelectServer = { serverId ->
+                                scope.launch { container.setSelectedServerId(serverId) }
+                            }
+                        )
                     }
                     composable(AppDestination.SUBSCRIPTION.route) {
                         SubscriptionScreen(container.subscriptionRepository, container.subscriptionRefreshService)
