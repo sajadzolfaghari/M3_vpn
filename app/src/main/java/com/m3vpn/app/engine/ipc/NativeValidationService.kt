@@ -8,6 +8,9 @@ import android.os.Looper
 import android.os.Message
 import android.os.Messenger
 import android.os.Process
+import com.m3vpn.app.domain.engine.EngineConfigPreflight
+import com.m3vpn.app.domain.engine.EngineConfiguration
+import com.m3vpn.app.domain.engine.PreflightResult
 import com.m3vpn.app.domain.engine.LibXrayValidationBridge
 import com.m3vpn.app.domain.engine.ReflectiveLibXrayInvoker
 import com.m3vpn.app.domain.engine.NativeValidationResult
@@ -70,8 +73,12 @@ open class NativeValidationService : Service() {
      * Release builds do not package it and therefore fail closed (UNAVAILABLE).
      * JNI is invoked only inside this isolated, watchdog-protected process.
      */
-    protected open fun validateForRequest(config: String): NativeValidationResult =
-        LibXrayValidationBridge(ReflectiveLibXrayInvoker()).validate(config)
+    protected open fun validateForRequest(config: String): NativeValidationResult {
+        if (EngineConfigPreflight.check(EngineConfiguration(config)) != PreflightResult.RequiresNativeValidation) {
+            return NativeValidationResult.INVALID
+        }
+        return LibXrayValidationBridge(ReflectiveLibXrayInvoker()).validate(config)
+    }
 
     private fun sendResult(reply: Messenger, result: NativeValidationResult) {
         try {
