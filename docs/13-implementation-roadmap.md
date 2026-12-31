@@ -842,3 +842,15 @@ Get-Item (Join-Path $inner 'AndroidManifest.xml'),(Join-Path $inner 'classes.jar
 - [ ] ممیزی کامل مجوزها و BOM باینری همچنان پیش‌شرط انتشار عمومی است.
 - فایل‌های اصلی: `XrayConnectionConfigurationFactory.kt`، `BroadcastConnectionRepository.kt`، `VpnConnectionEvents.kt`، `AndroidVpnService.kt`، `AndroidVpnServiceCommands.kt`، `ServersScreen.kt`، `HomeScreen.kt` و `M3VpnApp.kt`.
 - Commitهای اصلی: `69bcd26`، `18391f1`، `1ee6e89`، `ec6e5a6`، `ed87cdd`، `6d2211b`، `c26bfee`، `deb7b49`، `7dde3ad`، `0c93f78`، `443a32a`، `5f0516a`، `8e5a864` و `9baced1`.
+
+
+#### بازبینی نهایی زیرمرحله ۱۴.۱۶ ج — DNS و بازیابی وضعیت (2026-12-31)
+
+- [x] هنگام شروع Xray، DNS native با endpoint عددی `1.1.1.1:53` و همان callback محافظت socket از VPN route جدا می‌شود؛ این کار پیش از `runXray` انجام می‌شود و `resetDNS` پس از توقف باقی می‌ماند. این رفتار مطابق راهنمای رسمی libXray برای Android است: SetDNS باید قبل از runXray اجرا شود تا Go resolver از DNS انتخاب‌شده استفاده کند و socket آن از VPN tunnel محافظت شود؛ ResetDNS پس از توقف. منبع: https://github.com/XTLS/libXray/blob/main/README.md#dns-resolver
+- [x] watchdog شروع/توقف پیش از خاتمه process، وضعیت Timeout را به UI ارسال می‌کند تا رابط در Connecting/Disconnecting گیر نکند.
+- [x] دریافت وضعیت از process سرویس هنگام بازشدن UI اضافه شد؛ اگر process UI بازسازی شود، Query وضعیت runtime را بازیابی می‌کند.
+- [x] برای تغییر/ویرایش سرور انتخابی، نام از stream خلاصه‌های Room به‌روز می‌شود و هنگام فشردن Connect، کانفیگ رمزگشایی‌شده و آخرین نسخه سرور دوباره از Repository خوانده می‌شود؛ config قدیمی در state صفحه نگهداری نمی‌شود.
+- [x] دو تست Robolectric برای نگاشت broadcastهای lifecycle و خطاها اضافه شد؛ سه تست factory نیز در زیرمرحله ۱۴.۱۶ ج ثبت شده‌اند.
+- [ ] همه تغییرات پس از edit22 هنوز Build/Unit Test نشده‌اند؛ تا دریافت خروجی کاربر هیچ‌کدام پذیرفته‌شده محسوب نمی‌شوند.
+- [ ] تست دستگاهی باید بعد از Build/Test موفق انجام شود؛ ابتدا فقط permission dialog و Start/Stop و وضعیت notification بررسی می‌شوند، سپس تست ترافیک واقعی و DNS/IPv4/IPv6 در سناریوی کنترل‌شده انجام خواهد شد.
+- Commitهای تکمیلی: `460f892`، `82502e8`، `f7a37c7`، `cf0194a` و تست event: `513173e`.
