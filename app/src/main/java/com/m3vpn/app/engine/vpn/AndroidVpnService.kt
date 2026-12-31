@@ -315,6 +315,24 @@ class AndroidVpnService : VpnService() {
                     val endpoint = probeNetwork.getAllByName(host).first()
                     Log.i(TAG, "TCP ping DNS resolved; family=${if (endpoint is java.net.Inet6Address) "IPv6" else "IPv4"}")
                     check(underlyingNetwork == probeNetwork) { "ping_network_changed_during_dns" }
+                    // Diagnostic only: compare the same endpoint on an explicitly protected
+                    // socket and the existing network-bound socket. Do not change displayed
+                    // ping or trust policy until the device results are reviewed.
+                    fun diagnosticProbe(protected: Boolean): Long? = runCatching {
+                        Socket().use { socket ->
+                            if (protected) check(protect(socket)) { "ping_diagnostic_protect_failed" }
+                            probeNetwork.bindSocket(socket)
+                            val start = SystemClock.elapsedRealtimeNanos()
+                            socket.connect(InetSocketAddress(endpoint, port), PING_TIMEOUT_MS)
+                            (SystemClock.elapsedRealtimeNanos() - start) / 1_000_000L
+                        }
+                    }.onFailure { error ->
+                        Log.w(TAG, "TCP ping diagnostic protected=$protected failed", error)
+                    }.getOrNull()
+                    val protectedMs = diagnosticProbe(true)
+                    val unprotectedMs = diagnosticProbe(false)
+                    Log.i(TAG, "TCP ping diagnostic protectedMs=$protectedMs unprotectedMs=$unprotectedMs networkUnchanged=${underlyingNetwork == probeNetwork}")
+                    check(underlyingNetwork == probeNetwork) { "ping_network_changed_during_diagnostic" }
                     val samples = (0 until 3).map { index ->
                         runCatching {
                             Socket().use { socket ->
