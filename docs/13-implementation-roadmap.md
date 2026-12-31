@@ -676,8 +676,8 @@ Get-Item (Join-Path $inner 'AndroidManifest.xml'),(Join-Path $inner 'classes.jar
 - [x] جلوگیری از صف و اجرای هم‌زمان: هنگام مشغول بودن سرویس درخواست بعدی UNAVAILABLE دریافت می‌کند. نتیجه و watchdog با AtomicBoolean فقط یک برنده دارند؛ پس از اتمام موفق deadline لغو می‌شود.
 - [x] در teardown سرویس، اگر کار فعال باشد، همان پردازش خاتمه می‌یابد؛ interrupt به تنهایی برای JNI کافی نیست.
 - [x] مسیرهای قطع ارتباط و خطا fail-closed؛ محتوای کانفیگ و خطای native ثبت نمی‌شود. محدودیت اندازه قبلی بدون تغییر.
-- [ ] اجرای clean assembleDebug، testDebugUnitTest و connectedDebugAndroidTest روی دستگاه توسط کاربر؛ کد جدید مستقلاً build نشده است.
+- [x] گزارش کاربر از edit11: clean assembleDebug موفق (۱۲ ثانیه، ۳۸ task اجرا)، testDebugUnitTest موفق (۸ ثانیه، ۱۰ task اجرا)، هر دو با property فعال AAR. connectedDebugAndroidTest روی SM-A736B / Android 16 موفق (۲۶ ثانیه، ۴ تست اجرا، ۶۸ task). ADB دستگاه R5CTB14CZZT با وضعیت device. هشدارهای Kapt و strip مانع بیلد نبودند. اجرای مستقل توسط ویرایشگر انجام نشده است.
 - [ ] تست اختصاصی deadline با worker مصنوعی مسدود، رد درخواست موازی و بازیابی پس از مرگ پردازش؛ تست‌های موجود این مسیرها را اثبات نمی‌کنند.
 - [ ] ممیزی license/notice دقیق release و وابستگی‌ها، سپس اتصال RealLibXrayInvoker در گام جداگانه. هیچ JNI جدیدی در این گام فعال نشده و runtime همچنان fail-closed است.
-- محدودیت: کد watchdog و teardown قبل از تأیید دستگاه در حد پیاده‌سازی اولیه است؛ فعال‌سازی JNI، انتشار و اتصال VPN مجاز نیست. Process.killProcess فقط با فرض declaration موجود service در process اختصاصی معتبر است؛ باید در تست اختصاصی PID و بقای main process تأیید شود.
+- محدودیت: کد watchdog و teardown پس از موفقیت بیلد و تست‌های موجود، تا زمان آزمون اختصاصی در حد پیاده‌سازی اولیه است؛ فعال‌سازی JNI، انتشار و اتصال VPN مجاز نیست. Process.killProcess فقط با فرض declaration موجود service در process اختصاصی معتبر است؛ باید در تست اختصاصی PID و بقای main process تأیید شود.
 - Commitهای کد: 8361771، 323c5b8، c70fe77.
