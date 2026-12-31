@@ -9,6 +9,7 @@ import android.content.pm.ServiceInfo
 import android.net.VpnService
 import android.os.Build
 import android.os.ParcelFileDescriptor
+import android.os.Process
 import com.m3vpn.app.MainActivity
 import com.m3vpn.app.R
 import com.m3vpn.app.domain.engine.EngineConfiguration
@@ -17,6 +18,7 @@ import com.m3vpn.app.domain.engine.ReflectiveLibXrayRuntimeInvoker
 import com.m3vpn.app.domain.engine.XrayRuntimeStartResult
 import com.m3vpn.app.domain.engine.XrayRuntimeStopResult
 import java.util.concurrent.Executors
+import java.util.concurrent.TimeUnit
 import java.util.concurrent.atomic.AtomicBoolean
 
 /**
@@ -25,6 +27,7 @@ import java.util.concurrent.atomic.AtomicBoolean
  */
 class AndroidVpnService : VpnService() {
     private val worker = Executors.newSingleThreadExecutor()
+    private val watchdog = Executors.newSingleThreadScheduledExecutor()
     private val runtime = LibXrayRuntimeBridge(ReflectiveLibXrayRuntimeInvoker())
     private val starting = AtomicBoolean(false)
     private val stopping = AtomicBoolean(false)
@@ -89,37 +92,67 @@ class AndroidVpnService : VpnService() {
         }
 
         worker.execute {
-            val result = runtime.start(
-                configuration = tunConfiguration,
-                tunFileDescriptor = descriptor.fd,
-                protectFd = { fd ->
-                    fd in 0L..Int.MAX_VALUE.toLong() && protect(fd.toInt())
-                },
-            )
-            if (result == XrayRuntimeStartResult.Started) {
-                runtimeStarted = true
-                updateNotification(getString(R.string.vpn_notification_connected))
-            } else {
-                closeTunInterface()
-                stopForeground(STOP_FOREGROUND_REMOVE)
-                stopSelfResult(startId)
+            val settled = AtomicBoolean(false)
+            val deadline = watchdog.schedule({
+                if (settled.compareAndSet(false, true)) {
+                    // The runtime has its own process; killing it closes the TUN FD safely.
+                    Process.killProcess(Process.myPid())
+                }
+            }, START_TIMEOUT_MS, TimeUnit.MILLISECONDS)
+            val result = try {
+                runtime.start(
+                    configuration = tunConfiguration,
+                    tunFileDescriptor = descriptor.fd,
+                    protectFd = { fd ->
+                        fd in 0L..Int.MAX_VALUE.toLong() && protect(fd.toInt())
+                    },
+                )
+            } catch (_: Exception) {
+                XrayRuntimeStartResult.Failed
+            } catch (_: LinkageError) {
+                XrayRuntimeStartResult.Unavailable
             }
-            starting.set(false)
+            if (settled.compareAndSet(false, true)) {
+                deadline.cancel(false)
+                if (result == XrayRuntimeStartResult.Started) {
+                    runtimeStarted = true
+                    updateNotification(getString(R.string.vpn_notification_connected))
+                } else {
+                    closeTunInterface()
+                    stopForeground(STOP_FOREGROUND_REMOVE)
+                    stopSelfResult(startId)
+                }
+                starting.set(false)
+            }
         }
     }
 
-    private fun stopTunnel(startId: Int) {
+    private fun stopTunnel(startId: Int?) {
         if (!stopping.compareAndSet(false, true)) return
         worker.execute {
             if (runtimeStarted) {
-                val result = runtime.stop()
-                runtimeStarted = result == XrayRuntimeStopResult.Failed ||
-                    result == XrayRuntimeStopResult.Unavailable
+                val settled = AtomicBoolean(false)
+                val deadline = watchdog.schedule({
+                    if (settled.compareAndSet(false, true)) {
+                        Process.killProcess(Process.myPid())
+                    }
+                }, STOP_TIMEOUT_MS, TimeUnit.MILLISECONDS)
+                val result = try {
+                    runtime.stop()
+                } catch (_: Exception) {
+                    XrayRuntimeStopResult.Failed
+                } catch (_: LinkageError) {
+                    XrayRuntimeStopResult.Unavailable
+                }
+                if (!settled.compareAndSet(false, true)) return@execute
+                deadline.cancel(false)
+                runtimeStarted = result != XrayRuntimeStopResult.Stopped &&
+                    result != XrayRuntimeStopResult.AlreadyStopped
             }
             closeTunInterface()
             stopForeground(STOP_FOREGROUND_REMOVE)
             stopping.set(false)
-            stopSelfResult(startId)
+            if (startId != null) stopSelfResult(startId) else stopSelf()
         }
     }
 
@@ -196,13 +229,14 @@ class AndroidVpnService : VpnService() {
 
     override fun onRevoke() {
         // Android revokes VPN consent by closing the interface; stop Xray as well.
-        stopTunnel(startId = 0)
+        stopTunnel(startId = null)
         super.onRevoke()
     }
 
     override fun onDestroy() {
         closeTunInterface()
         worker.shutdownNow()
+        watchdog.shutdownNow()
         super.onDestroy()
     }
 
@@ -212,5 +246,7 @@ class AndroidVpnService : VpnService() {
         const val EXTRA_CONFIGURATION = "com.m3vpn.app.extra.XRAY_CONFIGURATION"
         private const val NOTIFICATION_CHANNEL = "m3vpn_vpn_status"
         private const val NOTIFICATION_ID = 3101
+        private const val START_TIMEOUT_MS = 20_000L
+        private const val STOP_TIMEOUT_MS = 10_000L
     }
 }
