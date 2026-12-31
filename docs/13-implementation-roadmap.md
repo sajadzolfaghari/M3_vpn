@@ -788,13 +788,13 @@ Get-Item (Join-Path $inner 'AndroidManifest.xml'),(Join-Path $inner 'classes.jar
 - [x] `LibXrayRuntimeBridge` تزریق FD به `env.xray.tun.fd` را در process runtime انجام می‌دهد؛ TUN descriptor تا پایان session باز نگه داشته می‌شود.
 - [x] مشخصات اولیه dual-stack تعریف شد: IPv4 `10.64.0.1/30`، IPv6 `fd64:6d33:7670::1/126`، routeهای default و DNSهای Cloudflare برای هر دو خانواده. هنوز روی شبکه واقعی تأیید نشده‌اند.
 - [x] محدودیت اندازه config برابر 128 KiB، single worker و watchdog شروع 20 ثانیه/توقف 10 ثانیه اضافه شدند؛ timeout پردازش اختصاصی runtime را خاتمه می‌دهد تا FD/Go runtime رها شوند.
-- [ ] Build و تست واحد `AndroidTunConfigurationBuilderTest` در edit جدید توسط کاربر اجرا شود.
-- [ ] جریان UI برای نمایش درخواست permission، ساخت config از سرور انتخاب‌شده و dispatch Start/Stop هنوز سیم‌کشی نشده است؛ اتصال دکمه Home عمداً غیرفعال می‌ماند.
+- [x] Build و تست واحد `AndroidTunConfigurationBuilderTest` و مجموعه تست‌ها در edit22 توسط کاربر موفق گزارش شد؛ جزئیات پایین‌تر ثبت شده‌اند.
+- [x] جریان اولیه UI برای انتخاب پایدار سرور، نمایش سرور انتخاب‌شده، درخواست مجوز VPN و dispatch فرمان‌های Start/Stop در زیرمرحله ۱۴.۱۶ ج اضافه شد؛ هنوز Build/Test این snapshot و تست دستگاهی آن لازم است.
 - [ ] تست دستگاهی مجزا برای permission، Start/Stop، DNS، عبور واقعی ترافیک IPv4/IPv6، قطع شبکه، بازیابی و نبود نشت ترافیک پس از اتصال UI انجام شود.
 - [ ] ممیزی مجوزها و BOM باینری همچنان پیش از انتشار عمومی باز است؛ موفقیت build داخلی مجوز انتشار عمومی ایجاد نمی‌کند.
 
 
-**وضعیت ۱۴.۱۶ الف:** Build عادی، 50 تست واحد و build با AAR واقعی طبق خروجی کاربر موفق‌اند؛ زیرمرحله پذیرفته شد. **وضعیت ۱۴.۱۶ ب:** کد اولیه سرویس و TUN در شاخه قرار دارد؛ Build/Test کاربر و آزمون دستگاهی هنوز در انتظار است. UI، مجوز تعاملی و عبور واقعی ترافیک هنوز آماده نیستند.
+**وضعیت ۱۴.۱۶ الف:** Build عادی، 50 تست واحد و build با AAR واقعی طبق خروجی کاربر موفق‌اند؛ زیرمرحله پذیرفته شد. **وضعیت ۱۴.۱۶ ب:** Build/Test کاربر در edit22 موفق است؛ تست دستگاهی سرویس/TUN هنوز در انتظار است. **وضعیت ۱۴.۱۶ ج:** اتصال اولیه UI/مجوز/انتخاب سرور به سرویس در شاخه اضافه شده، اما هنوز تست نشده است.
 - Commitهای کد: `4350b55`، `0a4c978`، `97a4754`، `69dc1fa`، `75eae5a`، `2eecc24`، `90f6e80`، `fe28e8f`، `a74e9f6`.
 
 
@@ -825,3 +825,20 @@ Get-Item (Join-Path $inner 'AndroidManifest.xml'),(Join-Path $inner 'classes.jar
 - assembleDebug -Pm3vpn.enableLibXrayArtifact=true: BUILD SUCCESSFUL؛ ۳۹ actionable task (۱۶ اجرا، ۲۳ up-to-date).
 - هشدار SDK XML نسخه ۴ و هشدار Kapt/strip غیرمسدودکننده بودند.
 - نتیجه: اصلاح idempotency و بسته‌بندی AAR از نظر Build و Unit Test پذیرفته شدند. اجرای سرویس روی دستگاه، مجوز VPN، شروع واقعی Xray، TUN و عبور ترافیک هنوز اثبات نشده‌اند.
+
+
+### زیرمرحله ۱۴.۱۶ ج — سیم‌کشی انتخاب سرور و کنترل اتصال (پیاده‌سازی‌شده؛ در انتظار Build/Test)
+
+- [x] `XrayConnectionConfigurationFactory` اضافه شد تا مدل ذخیره‌شده `Server` را با Parser/Mapper موجود به کانفیگ Xray تبدیل کند؛ پروتکل ذخیره‌شده با پروتکل تشخیص‌داده‌شده تطبیق داده می‌شود و ورودی خالی/ناسازگار یا قابلیت پشتیبانی‌نشده fail-closed می‌شود.
+- [x] سه تست واحد برای ساخت کانفیگ چهار پروتکل VLESS/VMess/Trojan/Shadowsocks، رد پروتکل ناسازگار و رد Reality اضافه شد.
+- [x] انتخاب سرور در صفحه Servers به Preferences DataStore متصل شد؛ انتخاب با بستن برنامه باقی می‌ماند و حذف سرور انتخاب‌شده، شناسه انتخابی را پاک می‌کند.
+- [x] Home نام سرور انتخاب‌شده را نشان می‌دهد؛ اگر اتصال فعال باشد، نام سرور واقعاً متصل‌شده را از شناسه session نمایش می‌دهد.
+- [x] دکمه Home برای Connect/Disconnect سیم‌کشی شد؛ در Connect، کانفیگ از سرور انتخابی ساخته و در صورت نیاز system VPN consent با Activity Result درخواست می‌شود؛ پس از تأیید، سرویس شروع می‌شود.
+- [x] `AndroidVpnServiceCommands` اکنون serverId را همراه config به process اختصاصی می‌فرستد؛ فرمان Query نیز برای بازیابی state هنگام بازسازی process رابط اضافه شد.
+- [x] رویدادهای package-scoped و بدون اطلاعات محرمانه برای Connecting/Connected/Disconnecting/Idle/Error اضافه شدند؛ UI process از طریق `BroadcastConnectionRepository` آن‌ها را به `ConnectionState` تبدیل می‌کند.
+- [x] خطاهای ورودی نامعتبر، قابلیت پشتیبانی‌نشده، مجوز ردشده و خطای موتور به وضعیت UI تبدیل می‌شوند؛ متن کانفیگ/رمزها در broadcast قرار نمی‌گیرند.
+- [ ] snapshot جدید هنوز توسط کاربر Build و Unit Test نشده است؛ تست اتصال سرویس روی گوشی نیز اجرا نشده است.
+- [ ] هنوز هیچ ادعایی درباره موفقیت واقعی `runXray`، عبور TCP/UDP، DNS، IPv4/IPv6، قطع/وصل مجدد یا نبود نشت ترافیک وجود ندارد.
+- [ ] ممیزی کامل مجوزها و BOM باینری همچنان پیش‌شرط انتشار عمومی است.
+- فایل‌های اصلی: `XrayConnectionConfigurationFactory.kt`، `BroadcastConnectionRepository.kt`، `VpnConnectionEvents.kt`، `AndroidVpnService.kt`، `AndroidVpnServiceCommands.kt`، `ServersScreen.kt`، `HomeScreen.kt` و `M3VpnApp.kt`.
+- Commitهای اصلی: `69bcd26`، `18391f1`، `1ee6e89`، `ec6e5a6`، `ed87cdd`، `6d2211b`، `c26bfee`، `deb7b49`، `7dde3ad`، `0c93f78`، `443a32a`، `5f0516a`، `8e5a864` و `9baced1`.
