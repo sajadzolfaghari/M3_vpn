@@ -326,6 +326,7 @@ class AndroidVpnService : VpnService() {
                             }
                         }.getOrNull() ?: TcpProbeSample(0, false, false)
                     }
+                    check(underlyingNetwork == probeNetwork) { "ping_network_changed_during_probe" }
                     TcpProbePolicy.aggregate(samples)
                 }.onFailure { error ->
                     Log.w(TAG, "TCP ping probe failed: $host:$port", error)
