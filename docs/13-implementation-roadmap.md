@@ -1066,3 +1066,17 @@ Get-Item (Join-Path $inner 'AndroidManifest.xml'),(Join-Path $inner 'classes.jar
 - [ ] این تست به‌تنهایی تغییر شبکه در حین اتصال، DNS leak، IPv6 واقعی، رفتار fail-closed یا پوشش کامل شبکه را ثابت نمی‌کند.
 - Commit کد مربوط به اعلام شبکه زیرین: `48f2bbf`.
 
+
+
+### پیاده‌سازی اولیه پایش تغییر شبکه — edit36 در شاخه — 2026-12-31
+
+- [x] سرویس `AndroidVpnService` اکنون `ConnectivityManager.registerDefaultNetworkCallback` را در `onCreate` ثبت می‌کند و در `onDestroy` آزاد می‌کند.
+- [x] با `onAvailable` شبکه پیش‌فرض جدید ذخیره می‌شود؛ اگر VPN فعال باشد، `VpnService.setUnderlyingNetworks` نیز با شبکه جدید به‌روزرسانی می‌شود.
+- [x] `onLost` فقط وقتی شبکه ازدست‌رفته هنوز شبکه جاری است آن را پاک می‌کند؛ بنابراین callback دیررس شبکه قبلی، شبکه جدید را overwrite نمی‌کند.
+- [x] هنگام ساخت TUN، اگر شبکه فیزیکی در دسترس نباشد آرایه خالی به Builder داده می‌شود. طبق قرارداد Android، آرایه خالی یعنی هیچ شبکه زیرینی وجود ندارد و `null` یعنی استفاده از شبکه پیش‌فرض سیستم؛ این دو معنای متفاوت دارند.
+- [x] پس از پایان Start، وضعیت شبکه دوباره اعمال می‌شود تا تغییر شبکه‌ای که حین startup رخ داده از دست نرود.
+- [ ] این تغییر هنوز توسط کاربر Build/Test یا روی دستگاه آزمایش نشده است؛ فعلاً صرفاً پیاده‌سازی سورس محسوب می‌شود.
+- [ ] **محدودیت مهم:** تغییر metadata شبکه زیرین به‌تنهایی سوکت‌های TCP موجود Xray را روی شبکه جدید بازسازی نمی‌کند. برای handover مطمئن باید امکان `resetConnections` در libXray و الزام connection tracking بررسی شود. در مستند رسمی libXray، `resetConnections` فقط وقتی فعال است که `env.libxray.conntrack=true` پیش از اولین `runXray` تنظیم شود؛ این گزینه با registration فعلی DialerController باید از نظر API/رفتار AAR دقیقاً سازگار‌سازی شود، بنابراین هنوز فعال نشده است.
+- [ ] تست واقعی Wi-Fi → دیتای موبایل و برگشت، و رفتار در زمان نبودن شبکه همچنان لازم است.
+- فایل: `AndroidVpnService.kt`؛ commits کد: `ab8f0ec` و اصلاح تکمیلی `07caad7`.
+
