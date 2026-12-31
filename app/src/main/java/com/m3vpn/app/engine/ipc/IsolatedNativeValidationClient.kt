@@ -27,11 +27,11 @@ class IsolatedNativeValidationClient(context: Context) {
 
     suspend fun validate(config: String, timeoutMs: Long = 10_000): NativeValidationResult {
         if (config.isBlank()) return NativeValidationResult.INVALID
+        if (config.toByteArray(Charsets.UTF_8).size > NativeValidationService.MAX_BYTES ||
+            timeoutMs <= 0) return NativeValidationResult.UNAVAILABLE
         if (EngineConfigPreflight.check(EngineConfiguration(config)) != PreflightResult.RequiresNativeValidation) {
             return NativeValidationResult.INVALID
         }
-        if (config.toByteArray(Charsets.UTF_8).size > NativeValidationService.MAX_BYTES ||
-            timeoutMs <= 0) return NativeValidationResult.UNAVAILABLE
         return mutex.withLock {
             withTimeoutOrNull(timeoutMs) {
                 suspendCancellableCoroutine { continuation ->
