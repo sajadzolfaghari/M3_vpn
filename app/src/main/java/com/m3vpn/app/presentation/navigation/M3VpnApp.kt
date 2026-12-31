@@ -163,7 +163,6 @@ fun M3VpnApp(container: AppContainer) {
                         val serverSummaries by container.serverRepository.observeServerSummaries()
                             .collectAsStateWithLifecycle(initialValue = emptyList())
                         val selectedServerId = loadedPreferences.selectedServerId
-                        val selectedServerSummary = serverSummaries.firstOrNull { it.id == selectedServerId }
                         val displayedServerId = when (val connection = state.connection) {
                             is com.m3vpn.app.domain.model.ConnectionState.Connecting -> connection.serverId
                             is com.m3vpn.app.domain.model.ConnectionState.Connected -> connection.serverId
