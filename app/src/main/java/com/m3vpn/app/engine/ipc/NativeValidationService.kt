@@ -50,7 +50,7 @@ open class NativeValidationService : Service() {
         try {
             worker.execute {
                 try {
-                    // Native integration remains disabled pending the release/license audit.
+                    // Debug-only JNI is present only when the checksum-gated AAR opt-in is enabled.
                     val result = validateForRequest(config)
                     finish(result)
                 } catch (_: Exception) {
