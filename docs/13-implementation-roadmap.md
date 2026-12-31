@@ -870,3 +870,12 @@ Get-Item (Join-Path $inner 'AndroidManifest.xml'),(Join-Path $inner 'classes.jar
 - [x] اصلاح import/type در `M3VpnApp.kt` از نظر کامپایل و مجموعه تست واحد تأیید شد؛ زیرمرحله ۱۴.۱۶ ج از نظر Build/Unit Test پذیرفته شد.
 - [ ] تست دستگاهی هنوز انجام نشده است. گام بعدی نصب همین APK و بررسی مجوز VPN، شروع/توقف سرویس، اعلان foreground و نمایش صحیح state در UI است.
 - [ ] این موفقیت Build به‌تنهایی صحت اجرای native `runXray`، عبور ترافیک، DNS، IPv4/IPv6 یا نبود نشت ترافیک را اثبات نمی‌کند.
+
+
+### کاهش حجم APK و پیگیری Crash در edit25 — 2026-12-31
+
+- [x] علت اصلی رشد حجم شناسایی شد: AAR رسمی libXray شامل ABIهای arm64-v8a، armeabi-v7a، x86 و x86_64 است و پیکربندی قبلی همه را در APK واحد بسته‌بندی می‌کرد.
+- [x] در `defaultConfig.ndk.abiFilters` فقط ABIهای ARM یعنی `arm64-v8a` و `armeabi-v7a` نگه داشته شدند تا گوشی‌های ARM 64/32 بیتی پشتیبانی شوند و کتابخانه‌های x86 از APK حذف شوند. Commit: `c65c7a8d3d541286d8689d88795e8c4d5cb6f80f`.
+- [ ] کاهش واقعی حجم باید با ساخت APK جدید و مقایسه اندازه تأیید شود؛ هنوز خروجی کاربر دریافت نشده است.
+- [ ] کاربر گزارش کرده با زدن Open برنامه بلافاصله بسته می‌شود و آیکون M3 VPN در فهرست برنامه‌ها پیدا نیست. Manifest فعلی دارای MAIN/LAUNCHER و label برابر M3 VPN است؛ علت Crash هنوز بدون Logcat قابل تعیین نیست.
+- [ ] برای تشخیص، باید نصب بودن package، launcher resolution و stack trace شامل `FATAL EXCEPTION` از دستگاه Android 16 دریافت شود. تا پیش از دریافت Logcat علت Crash حدس زده نمی‌شود.
