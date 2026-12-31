@@ -739,13 +739,24 @@ Get-Item (Join-Path $inner 'AndroidManifest.xml'),(Join-Path $inner 'classes.jar
 
 ### مرحله ۱۴.۱۵ د — سیم‌کشی JNI محدود به Debug (2026-12-31)
 
-- [x] افزودن `ReflectiveLibXrayInvoker` بدون وابستگی کامپایل مستقیم به AAR؛ این کار اجازه می‌دهد بیلد پیش‌فرض و Release بدون فایل native همچنان ساخته شوند.
-- [x] resolve کلاس generated به‌صورت سازگار با پیشوند پیش‌فرض gomobile یعنی `go.libXray.LibXray` و fallback برای artifactهایی که `-javapkg` سفارشی دارند: `libXray.LibXray`.
-- [x] فراخوانی متد static `invoke(String)` که ورودی/خروجی JSON را به libXray منتقل می‌کند؛ ساختار درخواست API v3 و `testXray` در `LibXrayValidationCodec` ثابت می‌ماند.
-- [x] اتصال adapter به مسیر پیش‌فرض `NativeValidationService`. اجرای JNI فقط در پردازش جداگانه `:xray_validation` و زیر watchdog هشت‌ثانیه‌ای انجام می‌شود.
-- [x] محدودیت Gradle حفظ شد: AAR فقط با `-Pm3vpn.enableLibXrayArtifact=true` و فقط برای Debug اضافه می‌شود؛ checksum قبل از بسته‌بندی بررسی می‌شود. هیچ AAR یا .so به Git اضافه نشده است.
-- [ ] اجرای یکپارچه `clean assembleDebug testDebugUnitTest connectedDebugAndroidTest` با AAR opt-in؛ تست جدید `minimalConfigIsAcceptedByRealNativeCoreWhenArtifactIsOptedIn` فقط در حالت opt-in یک کانفیگ freedom حداقلی را از JNI عبور می‌دهد. این اولین تستی است که واقعاً JNI را لمس می‌کند و از fixture قبلی متفاوت است.
-- [ ] پذیرش نتیجه تست JNI: پاسخ VALID برای کانفیگ حداقلی، عدم crash پردازش اصلی و حفظ watchdog پردازش اختصاصی. در صورت شکست فقط همان علت مشخص بررسی می‌شود.
-- محدودیت مهم: `testXray` فقط ساخت و بستن Core را بررسی می‌کند؛ Start، ایجاد TUN، مجوز VPN، اتصال شبکه، DNS و پایداری تونل را آزمایش نمی‌کند. پاسخ منفی فعلاً به‌صورت UNAVAILABLE طبقه‌بندی می‌شود تا خطای پیکربندی با خطای زیرساخت اشتباه نشود.
-- وضعیت: کد adapter و wiring ثبت شده‌اند؛ هنوز هیچ ادعایی درباره موفقیت build پس از این تغییر یا اجرای JNI واقعی وجود ندارد. Release همچنان AAR را دریافت نمی‌کند و مسیر production اتصال فعال نشده است.
-- Commitهای کد: `81ae85f`، `91fdf2c`، `b0149ac`، `32c43ca`، `96ad074`، `844abfa`، `ae735bc`.
+- [x] افزودن `ReflectiveLibXrayInvoker` بدون وابستگی کامپایل مستقیم به AAR؛ بیلد پیش‌فرض و Release بدون فایل native ساخته می‌شوند.
+- [x] resolve کلاس generated سازگار با gomobile؛ کلاس واقعی AAR با `javap` به‌صورت `libXray.LibXray` تأیید شد و متد static `invoke(String)` در دسترس است.
+- [x] اتصال adapter به مسیر `NativeValidationService` در پردازش اختصاصی `:xray_validation` زیر watchdog هشت‌ثانیه‌ای.
+- [x] AAR فقط با `-Pm3vpn.enableLibXrayArtifact=true` و فقط برای Debug اضافه می‌شود؛ checksum پیش از بسته‌بندی بررسی می‌شود و AAR/.so وارد Git نشده‌اند.
+- [x] رفع ناسازگاری تست با schema نسخه فعلی Xray: VLESS flat settings، `streamSettings.method=raw` و TLS با `serverName` تنظیم شد. خطاهای قبلی نشان داده بودند JNI و API v3 واقعاً اجرا می‌شوند و Xray درخواست را parse می‌کند.
+- [x] پذیرش واقعی JNI روی دستگاه: کاربر در 2026-12-31 دستور `connectedDebugAndroidTest "-Pm3vpn.enableLibXrayArtifact=true"` را در پوشه `edit19` اجرا کرد؛ هر ۷ تست روی `SM-A736B - Android 16` موفق شدند (۰ شکست، ۰ skip). emulator آفلاین بود و تست‌ها روی گوشی فیزیکی اجرا شدند.
+- [x] تست `minimalConfigIsAcceptedByRealNativeCoreWhenArtifactIsOptedIn` نتیجه `VALID` گرفت؛ تست تشخیصی مستقیم `LibXray.invoke(String)` نیز پاسخ موفق native را تأیید کرد.
+- [x] تست‌های رد ورودی نامعتبر، payload بیش‌ازحد بزرگ، و watchdog/process isolation نیز در همان مجموعه سبز ماندند.
+- [ ] ممیزی کامل مجوزها و inventory وابستگی‌های باینری همچنان باز است؛ پیش از انتشار عمومی باید تکمیل شود.
+- [ ] تست Start واقعی Core، اتصال TUN، مجوز `VpnService`، DNS، عبور ترافیک و توقف/بازیابی تونل هنوز انجام نشده است. `testXray` صرفاً ساخت و بستن Core را اعتبارسنجی می‌کند.
+- وضعیت: **اعتبارسنجی واقعی JNI در Debug تأیید شد**؛ این نتیجه به‌معنای اتصال VPN واقعی یا آماده‌بودن Release نیست. مرحله ۱۴ همچنان در حال انجام است.
+- Commitهای سیم‌کشی/اصلاح تست: `81ae85f`، `91fdf2c`، `b0149ac`، `32c43ca`، `96ad074`، `844abfa`، `ae735bc`، `058a582`، `7c55241`، `d308dbf`، `f51221f`، `ae6be46`، `38cd5ef`، `0365367`، `b224f09`.
+
+### گام بعدی — مرحله ۱۴.۱۶: آماده‌سازی lifecycle واقعی Xray
+
+- [ ] بررسی APIهای رسمی موجود در libXray برای start/stop، تنظیمات TUN و مدیریت lifecycle؛ از حدس‌زدن نام متدها یا فراخوانی مستقیم API نامستند خودداری شود.
+- [ ] طراحی قرارداد engine session و مدیریت امن فایل/JSON کانفیگ بدون ثبت secrets در log.
+- [ ] حفظ اجرای native در پردازش ایزوله و watchdog؛ عملیات طولانی start نباید روی main thread اجرا شود.
+- [ ] تفکیک خطاهای config، native runtime، permission و network؛ نتیجه تستXray به‌عنوان تست اتصال استفاده نشود.
+- [ ] پس از تثبیت قرارداد، پیاده‌سازی lifecycle با تست‌های واحد و instrumentation؛ سپس اتصال به Android VpnService و TUN در مرحله ۱۵.
+- مانع باز: ممیزی مجوزها/باینری همچنان برای انتشار باز است؛ بررسی API lifecycle می‌تواند در محیط توسعه ادامه یابد اما انتشار عمومی تا تکمیل آن مجاز تلقی نشود.
