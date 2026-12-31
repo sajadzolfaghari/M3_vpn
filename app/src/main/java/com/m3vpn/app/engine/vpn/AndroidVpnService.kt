@@ -310,13 +310,14 @@ class AndroidVpnService : VpnService() {
                 runCatching {
                     // Resolve on the physical network captured before TUN establishment.
                     // Resolving through the VPN itself can deadlock the probe on tunnel DNS.
+                    val probeNetwork = underlyingNetwork
                     val endpoint = runCatching {
-                        underlyingNetwork?.getAllByName(host)?.firstOrNull()
+                        probeNetwork?.getAllByName(host)?.firstOrNull()
                     }.getOrNull() ?: InetAddress.getAllByName(host).first()
                     Socket().use { socket ->
                         // Bind directly to the physical network captured before TUN creation.
                         // This is more deterministic than protect(fd) on some Android builds.
-                        val physicalNetwork = underlyingNetwork
+                        val physicalNetwork = probeNetwork
                         if (physicalNetwork != null) {
                             physicalNetwork.bindSocket(socket)
                         } else {
@@ -324,7 +325,10 @@ class AndroidVpnService : VpnService() {
                         }
                         val startedAt = SystemClock.elapsedRealtime()
                         socket.connect(InetSocketAddress(endpoint, port), PING_TIMEOUT_MS)
-                        (SystemClock.elapsedRealtime() - startedAt).coerceAtLeast(0L)
+                        val elapsed = SystemClock.elapsedRealtime() - startedAt
+                        check(underlyingNetwork == probeNetwork) { "ping_network_changed" }
+                        check(elapsed >= 5L) { "ping_implausibly_low" }
+                        elapsed
                     }
                 }.onFailure { error ->
                     Log.w(TAG, "TCP ping probe failed: $host:$port", error)
