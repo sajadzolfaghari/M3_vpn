@@ -302,3 +302,12 @@ edit41: کاربر build/unit/install موفق؛ protect بعد از bind 2ms، 
 - نتیجه تست edit46: اتصال TCP در بازه 96 تا 122 میلی‌ثانیه موفق، اما network=264/266/268 آدرس رابط VPN را برگرداند؛ sourceVerified=false و نتیجه نهایی Failed. تست واقعی کاربر، بدون کرش در لاگ ارسالی.
 - علت ریشه‌ای شناسایی‌شده: default network callback می‌تواند پس از برقراری TUN شبکه VPN را گزارش کند. در edit47 انتخاب شبکه به callback شبکه‌های دارای INTERNET و NOT_VPN تغییر کرد و دیگر activeNetwork برای مقداردهی اولیه استفاده نمی‌شود. protect-only و اعتبارسنجی آدرس مبدأ حفظ شدند.
 - commit کد: 3704ef4bf300613c61521e94434b295d2e4a3db7. build، unit test و تست گوشی edit47 هنوز انجام نشده‌اند؛ نتیجه نهایی Ping و رفتار تغییر Wi-Fi/موبایل در انتظار تأیید است.
+
+
+### تأیید edit47 — TCP Ping
+
+- کاربر ابتدا با ZIP edit47 به‌دلیل نبودن فایل محلی `app/libs/libxray.aar` با خطای build مواجه شد؛ فایل معتبر را از نسخه edit14 کپی کرد (SHA-256: `B398AAFBD8949A1596FEE9DD48FBEA205E4D832B56E83A3EEEA5C099A9B82470`). این فایل dependency محلی است و در ZIP مخزن موجود نبود.
+- اجرای مجدد `clean testDebugUnitTest assembleDebug -Pm3vpn.enableLibXrayArtifact=true` موفق شد؛ نصب APK روی دستگاه نیز موفق بود.
+- تست واقعی دستگاه: سه اجرای متوالی Ping، در هر اجرا هر سه نمونه `sourceVerified=true`، `networkUnchanged=true` و `trusted=true` شدند. مقادیر aggregate به‌ترتیب 98، 96 و 101 ms. اتصال TCP و بررسی مبدأ فیزیکی تأیید شدند.
+- نتیجه: مشکل تشخیص شبکه فیزیکی TCP Ping در edit47 برطرف و تست دستگاه موفق شد. هشدارهای compile شامل deprecated بودن `allNetworks` و دو فراخوانی Notification API است؛ build را ناموفق نمی‌کنند و فعلاً مانع عملکرد نیستند.
+- مورد باقی‌مانده برای مرحله بعد: تست handover واقعی Wi-Fi به دیتای موبایل و برعکس؛ سپس ادامه آزمون‌های کیفیت اتصال و Gemini طبق نقشه راه.
