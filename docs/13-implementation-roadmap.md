@@ -656,10 +656,17 @@ Get-Item (Join-Path $inner 'AndroidManifest.xml'),(Join-Path $inner 'classes.jar
 - [x] بررسی منابع رسمی: release libXray v26.12.22 commit 6088b4e؛ Go package نسخه v1.261222.0 اعلام می‌کند Xray-core روی tag v26.12.22 pin شده است. مجوزهای شاخه اصلی libXray MIT و Xray-core MPL-2.0 هستند. این بررسی اولیه جایگزین ممیزی فایل‌های دقیق release و وابستگی‌های ترانزیتی نیست. منابع: https://github.com/XTLS/libXray/releases/tag/v26.12.22 ، https://pkg.go.dev/github.com/xtls/libxray@v1.261222.0 ، https://github.com/XTLS/libXray/blob/main/LICENSE ، https://github.com/XTLS/Xray-core/blob/main/LICENSE .
 - [x] افزودن ورودی اختیاری Gradle فقط برای debug با property `m3vpn.enableLibXrayArtifact=true`. حالت پیش‌فرض false؛ release و runtime تغییر نکرده‌اند.
 - [x] کنترل SHA-256 فایل محلی app/libs/libxray.aar قبل از بسته‌بندی: B398AAFBD8949A1596FEE9DD48FBEA205E4D832B56E83A3EEEA5C099A9B82470 (مقدار ثبت‌شده از بررسی قبلی کاربر؛ در این گام مستقل بازبینی نشده). فایل AAR در Git نادیده گرفته می‌شود و هیچ باینری در مخزن قرار نگرفته است.
-- [ ] تست Gradle پیش‌فرض و تست debug با artifact محلی روی محیط کاربر؛ بسته‌بندی opt-in به معنای اجرای JNI نیست.
+- [x] تست Gradle پیش‌فرض و opt-in روی محیط کاربر؛ بسته‌بندی opt-in به معنای اجرای JNI نیست.
 - [ ] استخراج و ثبت license/notice دقیق release و وابستگی‌های transitive؛ تعیین روش ارائه سورس مطابق مجوزهای قابل اعمال قبل از انتشار.
 - [ ] طراحی توقف سخت worker و جلوگیری از اجرای موازی پس از timeout؛ اتصال JNI فقط پس از حل این موارد و تست واقعی. سرویس همچنان stub و fail-closed است.
 - محدودیت: صحت AAR در build opt-in بررسی می‌شود، نه اصالت زنجیره تأمین کامل یا تطابق آن با تمام سورس‌های منتشرشده. هیچ ادعای تأیید حقوقی یا اجرای native وجود ندارد.
 - Commitهای کد: bc69919 (Gradle)، 97a74aa (.gitignore).
 
 - گزارش کاربر 2026-12-31 (edit10): هش AAR محلی مطابق B398...2470؛ clean assembleDebug پیش‌فرض 13s و opt-in 14s موفق؛ testDebugUnitTest پیش‌فرض 9s و opt-in 8s موفق. libgojni.so در opt-in پردازش شد. هشدارهای strip/Kapt غیرمسدود. Instrumentation با AAR هنوز اجرا نشده؛ خطای PowerShell مربوط به متغیر adb تعریف‌نشده در نشست جدید است، نه خطای Gradle. اجرای JNI همچنان انجام نشده است.
+
+### گزارش تکمیلی ۱۴.۱۴ — تست دستگاه با AAR (2026-12-31)
+- [x] دستگاه SM-A736B با Android 16 از طریق ADB با وضعیت device شناسایی شد.
+- [x] اجرای `connectedDebugAndroidTest -Pm3vpn.enableLibXrayArtifact=true` روی edit10 طبق گزارش کاربر: ۴ تست از ۴ تست روی گوشی واقعی، BUILD SUCCESSFUL در ۲۷ ثانیه؛ ۶۸ task (۲۹ اجرا، ۳۹ به‌روز). emulator-5554 آفلاین بود و کنار گذاشته شد.
+- [x] پذیرش بسته‌بندی debug و رگرسیون IPC با AAR حاضر؛ این نتیجه اجرای JNI یا TestXray را اثبات نمی‌کند. سرویس هنوز stub است.
+- [ ] ممیزی مجوزهای دقیق release، طراحی توقف سخت پردازش native و سپس پیاده‌سازی invoker واقعی و تست جداگانه. مرحله ۱۴ همچنان باز است.
+- نتیجه بر اساس گزارش کاربر ثبت شده؛ ویرایشگر مستقلاً build/device را اجرا نکرده است.
