@@ -1141,3 +1141,10 @@ Get-Item (Join-Path $inner 'AndroidManifest.xml'),(Join-Path $inner 'classes.jar
 
 
 Ping diagnostics: edit38 log confirms TUN-to-proxy traffic observed, not successful end-to-end connectivity. Per-sample exceptions were suppressed in code. Commit 00178fa adds logs for physical network, DNS family, sample elapsed/trust and aggregate; no endpoint address logged in new diagnostics. Build/unit/device verification pending; no ping policy change. Next: targeted logcat test on device.
+
+
+### نتیجه edit39 و تشخیص edit40
+- [x] کاربر build/unit/install موفق گزارش کرد. DNS IPv4 موفق؛ سه نمونه 2، 1، 1ms با شبکه پایدار و endpointVerified=true؛ aggregate null چون MIN_TRUSTED_MS=5.
+- [x] علت Failed در سیاست فعلی تأیید شد؛ مسیر واقعی socket و معنای latency هنوز اثبات نشده است.
+- [ ] edit40: مقایسه تشخیصی دو اتصال TCP به همان endpoint، یکی با VpnService.protect و یکی بدون آن، هر دو bind به شبکه ثبت‌شده. لاگ protectedMs/unprotectedMs بدون آدرس؛ نتیجه در UI و سیاست 5ms تغییر نکرده. تست build/unit/device و مقایسه لاگ با مسیر TUN باز است.
+- [ ] در صورت تأیید مسیر، طراحی معیار HTTPS از داخل تونل و مقایسه مستقل؛ اعداد زیر 5ms را صرفاً به دلیل کوچکی نامعتبر تلقی نکنیم.
