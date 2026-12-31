@@ -64,6 +64,26 @@ class AndroidVpnService : VpnService() {
     @Volatile
     private var underlyingNetwork: Network? = null
 
+    private var networkCallback: ConnectivityManager.NetworkCallback? = null
+
+    override fun onCreate() {
+        super.onCreate()
+        val manager = getSystemService(ConnectivityManager::class.java)
+        val callback = object : ConnectivityManager.NetworkCallback() {
+            override fun onAvailable(network: Network) {
+                applyUnderlyingNetwork(network)
+            }
+
+            override fun onLost(network: Network) {
+                // Ignore a late loss callback for a network already replaced by a newer one.
+                if (underlyingNetwork == network) applyUnderlyingNetwork(null)
+            }
+        }
+        networkCallback = callback
+        runCatching { manager.registerDefaultNetworkCallback(callback) }
+            .onFailure { Log.w(TAG, "Unable to register default network callback", it) }
+    }
+
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
         latestStartId = startId
         when (intent?.action) {
@@ -122,7 +142,7 @@ class AndroidVpnService : VpnService() {
         activeServerId = serverId
         activeConfigurationJson = configurationJson
         paused = false
-        updateUnderlyingNetwork(getSystemService(ConnectivityManager::class.java).activeNetwork)
+        applyUnderlyingNetwork(getSystemService(ConnectivityManager::class.java).activeNetwork)
         VpnConnectionEvents.publish(this, VpnConnectionEvents.STATE_CONNECTING, serverId)
 
         val baseConfiguration = EngineConfiguration(configurationJson)
@@ -190,6 +210,8 @@ class AndroidVpnService : VpnService() {
                 deadline.cancel(false)
                 if (result == XrayRuntimeStartResult.Started) {
                     runtimeStarted = true
+                    // A network callback may have arrived while Xray was starting.
+                    applyUnderlyingNetwork(underlyingNetwork)
                     updateNotification(getString(R.string.vpn_notification_connected))
                     VpnConnectionEvents.publish(
                         this,
@@ -264,7 +286,7 @@ class AndroidVpnService : VpnService() {
                 activeServerId = null
                 activeConfigurationJson = null
                 paused = false
-                updateUnderlyingNetwork(null)
+                applyUnderlyingNetwork(null)
                 VpnConnectionEvents.publish(this, VpnConnectionEvents.STATE_IDLE)
             } else {
                 VpnConnectionEvents.publish(
@@ -356,7 +378,7 @@ class AndroidVpnService : VpnService() {
             // The physical network is known before TUN establishment; Builder is the API
             // that declares it at this point (VpnService.setUnderlyingNetworks requires
             // an already-established VPN interface).
-            .setUnderlyingNetworks(underlyingNetwork?.let { arrayOf(it) })
+            .setUnderlyingNetworks(underlyingNetwork?.let { arrayOf(it) } ?: emptyArray())
             .setSession(getString(R.string.app_name))
             .setMtu(AndroidVpnTunnelSpec.MTU)
             .addAddress(AndroidVpnTunnelSpec.IPV4_ADDRESS, AndroidVpnTunnelSpec.IPV4_PREFIX)
@@ -443,9 +465,17 @@ class AndroidVpnService : VpnService() {
         getSystemService(NotificationManager::class.java).createNotificationChannel(channel)
     }
 
-    /** Remember the physical network captured before TUN establishment for the Builder and probes. */
-    private fun updateUnderlyingNetwork(network: Network?) {
+    /**
+     * Keep the selected physical network synchronized with Android's VPN routing metadata.
+     * An empty array means no upstream exists; null would mean "use the system default".
+     */
+    private fun applyUnderlyingNetwork(network: Network?) {
         underlyingNetwork = network
+        if (runtimeStarted && tunInterface != null) {
+            val networks = network?.let { arrayOf(it) } ?: emptyArray()
+            val applied = runCatching { setUnderlyingNetworks(networks) }.getOrDefault(false)
+            if (!applied) Log.w(TAG, "Android rejected underlying network update")
+        }
     }
 
     private fun closeTunDescriptorOnly() {
@@ -467,7 +497,11 @@ class AndroidVpnService : VpnService() {
 
     override fun onDestroy() {
         val mustTerminateRuntime = nativeRuntimeTouched || starting.get()
-        updateUnderlyingNetwork(null)
+        networkCallback?.let { callback ->
+            runCatching { getSystemService(ConnectivityManager::class.java).unregisterNetworkCallback(callback) }
+        }
+        networkCallback = null
+        applyUnderlyingNetwork(null)
         closeTunInterface()
         worker.shutdownNow()
         watchdog.shutdownNow()
