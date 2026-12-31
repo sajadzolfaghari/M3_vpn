@@ -18,6 +18,7 @@ object VpnConnectionEvents {
     const val STATE_IDLE = "idle"
     const val STATE_CONNECTING = "connecting"
     const val STATE_CONNECTED = "connected"
+    const val STATE_PAUSED = "paused"
     const val STATE_DISCONNECTING = "disconnecting"
     const val STATE_ERROR = "error"
 
