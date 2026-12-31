@@ -21,15 +21,18 @@
     <string name="connection_preparing">Preparing</string>
     <string name="connection_connecting">Connecting</string>
     <string name="connection_connected">Connected</string>
+    <string name="connection_paused">Paused</string>
     <string name="connection_disconnecting">Disconnecting</string>
     <string name="connection_error">Connection error</string>
     <string name="home_connection_idle_description">Choose a server to get started.</string>
     <string name="home_connection_in_progress_description">Your connection request is being processed.</string>
     <string name="home_connection_connected_description">The VPN connection is active.</string>
+    <string name="home_connection_paused_description">The tunnel is temporarily paused. Tap Resume to continue.</string>
     <string name="home_connection_disconnecting_description">The VPN connection is being closed.</string>
     <string name="home_connection_error_description">Connection failed. Detailed error handling will be added in a later stage.</string>
     <string name="home_connect_button">Connect</string>
     <string name="home_disconnect_button">Disconnect</string>
+    <string name="home_resume_button">Resume</string>
     <string name="home_connect_unavailable_hint">Choose a server from the Servers section before connecting.</string>
     <string name="home_ping_measure">Measure server ping</string>
     <string name="home_ping_loading">Measuring ping…</string>
@@ -125,4 +128,8 @@
     <string name="vpn_notification_title">M3 VPN</string>
     <string name="vpn_notification_starting">Starting secure tunnel…</string>
     <string name="vpn_notification_connected">VPN tunnel is active</string>
+    <string name="vpn_notification_paused">VPN connection is temporarily paused</string>
+    <string name="vpn_notification_pause">Pause</string>
+    <string name="vpn_notification_resume">Resume</string>
+    <string name="vpn_notification_stop">Stop</string>
 </resources>
