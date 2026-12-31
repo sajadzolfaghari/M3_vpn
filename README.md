@@ -142,3 +142,9 @@ adapter واقعی فراخوانی `LibXray.invoke(String)` به‌صورت ref
 - `clean testDebugUnitTest assembleDebug`: **BUILD SUCCESSFUL** (۵۰ task؛ ۴۹ اجرا، ۱ up-to-date).
 - `assembleDebug -Pm3vpn.enableLibXrayArtifact=true`: **BUILD SUCCESSFUL** (۳۹ task؛ ۱۶ اجرا، ۲۳ up-to-date).
 - اصلاح کامپایل `M3VpnApp.kt` تأیید شد. گام بعدی تست دستگاهی permission و چرخه Start/Stop و اعلان است؛ هنوز اتصال واقعی و عبور ترافیک تأیید نشده‌اند.
+
+
+### APK size and startup issue
+
+- Native packaging is now restricted to Android ARM ABIs (`arm64-v8a`, `armeabi-v7a`); x86 variants are excluded to reduce phone APK size. New build size is pending verification.
+- A startup crash was reported on device. The manifest contains a launcher activity; root cause remains open pending Android Logcat stack trace.
