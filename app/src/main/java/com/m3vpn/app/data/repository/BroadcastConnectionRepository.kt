@@ -27,7 +27,7 @@ class BroadcastConnectionRepository(context: Context) : ConnectionRepository {
             val serverId = intent.getStringExtra(VpnConnectionEvents.EXTRA_SERVER_ID)
             mutableState.value = when (intent.getStringExtra(VpnConnectionEvents.EXTRA_STATE)) {
                 VpnConnectionEvents.STATE_CONNECTING ->
-                    serverId?.let(ConnectionState::Connecting) ?: ConnectionState.Idle
+                    serverId?.let { ConnectionState.Connecting(it) } ?: ConnectionState.Idle
                 VpnConnectionEvents.STATE_CONNECTED ->
                     serverId?.let {
                         ConnectionState.Connected(
