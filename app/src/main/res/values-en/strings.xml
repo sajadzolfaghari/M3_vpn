@@ -51,6 +51,8 @@
     <string name="servers_invalid_config">Invalid configuration or unsupported protocol.</string>
     <string name="servers_name_optional">Server name (optional)</string>
     <string name="servers_name_auto">Name will be detected automatically</string>
+    <string name="servers_select">Select</string>
+    <string name="servers_selected">Selected server</string>
     <string name="servers_edit">Edit</string>
     <string name="servers_delete">Delete</string>
     <string name="servers_delete_title">Delete server</string>
