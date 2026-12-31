@@ -51,6 +51,8 @@
     <string name="servers_invalid_config">کانفیگ معتبر نیست یا پروتکل آن پشتیبانی نمی‌شود.</string>
     <string name="servers_name_optional">نام سرور (اختیاری)</string>
     <string name="servers_name_auto">نام به‌صورت خودکار تشخیص داده می‌شود</string>
+    <string name="servers_select">انتخاب</string>
+    <string name="servers_selected">سرور انتخاب‌شده</string>
     <string name="servers_edit">ویرایش</string>
     <string name="servers_delete">حذف</string>
     <string name="servers_delete_title">حذف سرور</string>
