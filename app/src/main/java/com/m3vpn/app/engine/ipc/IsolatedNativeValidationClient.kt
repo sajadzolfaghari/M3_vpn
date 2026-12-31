@@ -81,8 +81,7 @@ class IsolatedNativeValidationClient(context: Context) {
                             finish(NativeValidationResult.UNAVAILABLE)
                         }
                     } catch (_: Exception) {
-                        val token = continuation.tryResume(NativeValidationResult.UNAVAILABLE)
-                        if (token != null) continuation.completeResume(token)
+                        finish(NativeValidationResult.UNAVAILABLE)
                     }
                 }
             } ?: NativeValidationResult.UNAVAILABLE
