@@ -27,7 +27,9 @@ import com.m3vpn.app.ui.theme.M3VpnColors
 @Composable
 fun HomeScreen(
     state: HomeUiState,
-    selectedServerName: String? = null,
+    selectedServerName: String?,
+    onConnect: () -> Unit,
+    onDisconnect: () -> Unit,
     onBrowseServers: () -> Unit
 ) {
     val statusLabel = when (state.connection) {
@@ -51,6 +53,10 @@ fun HomeScreen(
         ConnectionState.Disconnecting -> stringResource(R.string.home_connection_disconnecting_description)
         is ConnectionState.Error -> stringResource(R.string.home_connection_error_description)
     }
+    val connected = state.connection is ConnectionState.Connected
+    val busy = state.connection == ConnectionState.Preparing ||
+        state.connection == ConnectionState.Disconnecting ||
+        state.connection is ConnectionState.Connecting
 
     Column(
         modifier = Modifier
@@ -87,16 +93,20 @@ fun HomeScreen(
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
                 M3PrimaryButton(
-                    text = stringResource(R.string.home_connect_button),
-                    onClick = {},
-                    enabled = false,
+                    text = stringResource(
+                        if (connected) R.string.home_disconnect_button else R.string.home_connect_button
+                    ),
+                    onClick = if (connected) onDisconnect else onConnect,
+                    enabled = connected || (!busy && selectedServerName != null),
                     modifier = Modifier.fillMaxWidth()
                 )
-                Text(
-                    text = stringResource(R.string.home_connect_unavailable_hint),
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                )
+                if (selectedServerName == null && !connected) {
+                    Text(
+                        text = stringResource(R.string.home_connect_unavailable_hint),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                }
             }
         }
 
