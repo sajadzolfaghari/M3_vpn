@@ -12,6 +12,7 @@ import android.os.ParcelFileDescriptor
 import android.os.Process
 import com.m3vpn.app.MainActivity
 import com.m3vpn.app.R
+import com.m3vpn.app.domain.model.AppError
 import com.m3vpn.app.domain.engine.EngineConfiguration
 import com.m3vpn.app.domain.engine.LibXrayRuntimeBridge
 import com.m3vpn.app.domain.engine.ReflectiveLibXrayRuntimeInvoker
@@ -44,40 +45,63 @@ class AndroidVpnService : VpnService() {
     @Volatile
     private var latestStartId = 0
 
+    @Volatile
+    private var activeServerId: String? = null
+
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
         latestStartId = startId
         when (intent?.action) {
-            ACTION_START -> startTunnel(intent.getStringExtra(EXTRA_CONFIGURATION), startId)
+            ACTION_START -> startTunnel(
+                intent.getStringExtra(EXTRA_CONFIGURATION),
+                intent.getStringExtra(EXTRA_SERVER_ID),
+                startId
+            )
             ACTION_STOP -> stopTunnel(startId)
+            ACTION_QUERY_STATE -> {
+                val state = when {
+                    runtimeStarted -> VpnConnectionEvents.STATE_CONNECTED
+                    starting.get() -> VpnConnectionEvents.STATE_CONNECTING
+                    stopping.get() -> VpnConnectionEvents.STATE_DISCONNECTING
+                    else -> VpnConnectionEvents.STATE_IDLE
+                }
+                VpnConnectionEvents.publish(this, state, activeServerId)
+                if (!runtimeStarted && !starting.get() && !stopping.get()) stopSelfResult(startId)
+            }
             else -> stopSelfResult(latestStartId)
         }
         return START_NOT_STICKY
     }
 
-    private fun startTunnel(configurationJson: String?, startId: Int) {
+    private fun startTunnel(configurationJson: String?, serverId: String?, startId: Int) {
         if (stopping.get() || !starting.compareAndSet(false, true)) return
         // A duplicate START must not create a second TUN and then close the
         // descriptor currently owned by an already-running Xray instance.
         if (runtimeStarted) {
+            VpnConnectionEvents.publish(this, VpnConnectionEvents.STATE_CONNECTED, activeServerId)
             starting.set(false)
             return
         }
-        if (configurationJson.isNullOrBlank() ||
+        if (serverId.isNullOrBlank() || configurationJson.isNullOrBlank() ||
             configurationJson.toByteArray(Charsets.UTF_8).size > AndroidVpnServiceCommands.MAX_CONFIG_BYTES
         ) {
+            VpnConnectionEvents.publish(this, VpnConnectionEvents.STATE_ERROR, errorCode = AppError.InvalidInput.name)
             starting.set(false)
             stopSelfResult(startId)
             return
         }
         if (VpnService.prepare(this) != null) {
+            VpnConnectionEvents.publish(this, VpnConnectionEvents.STATE_ERROR, serverId, AppError.PermissionDenied.name)
             starting.set(false)
             stopSelfResult(startId)
             return
         }
+        activeServerId = serverId
+        VpnConnectionEvents.publish(this, VpnConnectionEvents.STATE_CONNECTING, serverId)
 
         val baseConfiguration = EngineConfiguration(configurationJson)
         val tunConfiguration = AndroidTunConfigurationBuilder.addAndroidTunInbound(baseConfiguration)
         if (tunConfiguration == null) {
+            VpnConnectionEvents.publish(this, VpnConnectionEvents.STATE_ERROR, serverId, AppError.InvalidInput.name)
             starting.set(false)
             stopSelfResult(startId)
             return
@@ -89,6 +113,7 @@ class AndroidVpnService : VpnService() {
             null
         }
         if (descriptor == null) {
+            VpnConnectionEvents.publish(this, VpnConnectionEvents.STATE_ERROR, serverId, AppError.EngineFailure.name)
             starting.set(false)
             stopSelfResult(startId)
             return
@@ -99,6 +124,7 @@ class AndroidVpnService : VpnService() {
             promoteToForeground(getString(R.string.vpn_notification_starting))
         } catch (_: RuntimeException) {
             closeTunInterface()
+            VpnConnectionEvents.publish(this, VpnConnectionEvents.STATE_ERROR, serverId, AppError.EngineFailure.name)
             starting.set(false)
             stopSelfResult(startId)
             return
@@ -131,6 +157,12 @@ class AndroidVpnService : VpnService() {
                 if (result == XrayRuntimeStartResult.Started) {
                     runtimeStarted = true
                     updateNotification(getString(R.string.vpn_notification_connected))
+                    VpnConnectionEvents.publish(
+                        this,
+                        VpnConnectionEvents.STATE_CONNECTED,
+                        serverId,
+                        connectedAt = System.currentTimeMillis()
+                    )
                 } else {
                     // An unexpected pre-existing native instance cannot own this
                     // newly-created TUN descriptor. Stop it before tearing down.
@@ -146,6 +178,12 @@ class AndroidVpnService : VpnService() {
                     }
                     closeTunInterface()
                     stopForeground(STOP_FOREGROUND_REMOVE)
+                    val error = when (result) {
+                        XrayRuntimeStartResult.InvalidConfiguration -> AppError.InvalidInput
+                        XrayRuntimeStartResult.Unavailable -> AppError.EngineUnavailable
+                        else -> AppError.EngineFailure
+                    }
+                    VpnConnectionEvents.publish(this, VpnConnectionEvents.STATE_ERROR, serverId, error.name)
                     stopSelfResult(startId)
                 }
                 starting.set(false)
@@ -155,7 +193,9 @@ class AndroidVpnService : VpnService() {
 
     private fun stopTunnel(startId: Int?) {
         if (!stopping.compareAndSet(false, true)) return
+        VpnConnectionEvents.publish(this, VpnConnectionEvents.STATE_DISCONNECTING, activeServerId)
         worker.execute {
+            var stopSucceeded = true
             if (runtimeStarted) {
                 val settled = AtomicBoolean(false)
                 val deadline = watchdog.schedule({
@@ -175,10 +215,22 @@ class AndroidVpnService : VpnService() {
                 val stopped = result == XrayRuntimeStopResult.Stopped ||
                     result == XrayRuntimeStopResult.AlreadyStopped
                 runtimeStarted = !stopped
+                stopSucceeded = stopped
                 if (stopped) nativeRuntimeTouched = false
             }
             closeTunInterface()
             stopForeground(STOP_FOREGROUND_REMOVE)
+            if (stopSucceeded) {
+                activeServerId = null
+                VpnConnectionEvents.publish(this, VpnConnectionEvents.STATE_IDLE)
+            } else {
+                VpnConnectionEvents.publish(
+                    this,
+                    VpnConnectionEvents.STATE_ERROR,
+                    activeServerId,
+                    AppError.EngineFailure.name
+                )
+            }
             stopping.set(false)
             if (startId != null) stopSelfResult(startId) else stopSelf()
         }
@@ -281,6 +333,8 @@ class AndroidVpnService : VpnService() {
     companion object {
         const val ACTION_START = "com.m3vpn.app.action.START_VPN"
         const val ACTION_STOP = "com.m3vpn.app.action.STOP_VPN"
+        const val ACTION_QUERY_STATE = "com.m3vpn.app.action.QUERY_VPN_STATE"
+        const val EXTRA_SERVER_ID = "com.m3vpn.app.extra.SERVER_ID"
         const val EXTRA_CONFIGURATION = "com.m3vpn.app.extra.XRAY_CONFIGURATION"
         private const val NOTIFICATION_CHANNEL = "m3vpn_vpn_status"
         private const val NOTIFICATION_ID = 3101
