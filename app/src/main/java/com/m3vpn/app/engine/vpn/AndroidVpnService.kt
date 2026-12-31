@@ -152,6 +152,7 @@ class AndroidVpnService : VpnService() {
                     protectFd = { fd ->
                         fd in 0L..Int.MAX_VALUE.toLong() && protect(fd.toInt())
                     },
+                    dnsEndpoint = "${AndroidVpnTunnelSpec.IPV4_DNS}:53",
                 )
             } catch (_: Exception) {
                 XrayRuntimeStartResult.Failed
