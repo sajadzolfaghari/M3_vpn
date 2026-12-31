@@ -4,6 +4,7 @@ sealed interface ConnectionState {
     data object Preparing : ConnectionState
     data class Connecting(val serverId: String) : ConnectionState
     data class Connected(val serverId: String, val since: Long) : ConnectionState
+    data class Paused(val serverId: String) : ConnectionState
     data object Disconnecting : ConnectionState
     data class Error(val code: AppError) : ConnectionState
 }
@@ -16,6 +17,7 @@ fun ConnectionState.persianMessage(): String = when(this) {
     ConnectionState.Preparing -> "در حال آماده‌سازی"
     is ConnectionState.Connecting -> "در حال اتصال"
     is ConnectionState.Connected -> "متصل"
+    is ConnectionState.Paused -> "متوقف موقت"
     ConnectionState.Disconnecting -> "در حال قطع اتصال"
     is ConnectionState.Error -> when(code) {
         AppError.InvalidInput -> "ورودی نامعتبر است"
