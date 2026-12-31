@@ -47,6 +47,7 @@
     <string name="servers_add_title">Add server</string>
     <string name="servers_edit_title">Edit server</string>
     <string name="servers_config_input">Server link or configuration</string>
+    <string name="servers_clipboard_empty">There is no text in the clipboard.</string>
     <string name="servers_config_hint">Paste a vless://, vmess://, trojan:// or ss:// link, or an Xray/V2Ray JSON configuration containing outbounds.</string>
     <string name="servers_detected_protocol">Detected protocol: %1$s</string>
     <string name="servers_invalid_config">Invalid configuration or unsupported protocol.</string>
