@@ -3,13 +3,16 @@ package com.m3vpn.app.engine.vpn
 import android.content.Context
 import android.content.Intent
 
-/** Package-scoped, secret-free state events between the VPN runtime and UI process. */
+/** Package-scoped, secret-free lifecycle and latency events between runtime and UI. */
 object VpnConnectionEvents {
     const val ACTION_STATE_CHANGED = "com.m3vpn.app.action.CONNECTION_STATE_CHANGED"
     const val EXTRA_STATE = "com.m3vpn.app.extra.CONNECTION_STATE"
     const val EXTRA_SERVER_ID = "com.m3vpn.app.extra.SERVER_ID"
     const val EXTRA_ERROR_CODE = "com.m3vpn.app.extra.ERROR_CODE"
     const val EXTRA_CONNECTED_AT = "com.m3vpn.app.extra.CONNECTED_AT"
+    const val EXTRA_PING_RESULT = "com.m3vpn.app.extra.PING_RESULT"
+    const val EXTRA_PING_SUCCESS = "com.m3vpn.app.extra.PING_SUCCESS"
+    const val EXTRA_PING_MS = "com.m3vpn.app.extra.PING_MS"
 
     const val STATE_IDLE = "idle"
     const val STATE_CONNECTING = "connecting"
@@ -31,5 +34,16 @@ object VpnConnectionEvents {
         errorCode?.let { intent.putExtra(EXTRA_ERROR_CODE, it) }
         connectedAt?.let { intent.putExtra(EXTRA_CONNECTED_AT, it) }
         context.sendBroadcast(intent)
+    }
+
+    fun publishPing(context: Context, serverId: String, latencyMs: Long?) {
+        context.sendBroadcast(
+            Intent(ACTION_STATE_CHANGED)
+                .setPackage(context.packageName)
+                .putExtra(EXTRA_PING_RESULT, true)
+                .putExtra(EXTRA_SERVER_ID, serverId)
+                .putExtra(EXTRA_PING_SUCCESS, latencyMs != null)
+                .putExtra(EXTRA_PING_MS, latencyMs ?: -1L)
+        )
     }
 }
