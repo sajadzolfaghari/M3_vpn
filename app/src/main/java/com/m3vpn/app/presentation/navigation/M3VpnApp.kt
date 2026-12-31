@@ -33,7 +33,6 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.produceState
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalConfiguration
@@ -50,7 +49,6 @@ import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import com.m3vpn.app.data.preferences.AppPreferences
 import com.m3vpn.app.di.AppContainer
-import com.m3vpn.app.domain.model.Server
 import com.m3vpn.app.domain.model.AppError
 import com.m3vpn.app.domain.engine.XrayConnectionConfigurationFactory
 import com.m3vpn.app.domain.engine.XrayConnectionConfigurationResult
@@ -62,8 +60,6 @@ import com.m3vpn.app.presentation.settings.SettingsScreen
 import com.m3vpn.app.presentation.subscription.SubscriptionScreen
 import com.m3vpn.app.ui.theme.M3VpnTheme
 import kotlinx.coroutines.launch
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.withContext
 import java.util.Locale
 
 @Composable
@@ -164,27 +160,16 @@ fun M3VpnApp(container: AppContainer) {
                             factory = HomeViewModel.factory(container.observeConnectionState())
                         )
                         val state by homeViewModel.uiState.collectAsStateWithLifecycle()
-                        val selectedServer by produceState<Server?>(
-                            initialValue = null,
-                            key1 = loadedPreferences.selectedServerId
-                        ) {
-                            value = loadedPreferences.selectedServerId?.let { id ->
-                                withContext(Dispatchers.IO) { container.serverRepository.getServer(id) }
-                            }
-                        }
+                        val serverSummaries by container.serverRepository.observeServerSummaries()
+                            .collectAsStateWithLifecycle(initialValue = emptyList())
+                        val selectedServerId = loadedPreferences.selectedServerId
+                        val selectedServerSummary = serverSummaries.firstOrNull { it.id == selectedServerId }
                         val displayedServerId = when (val connection = state.connection) {
                             is com.m3vpn.app.domain.model.ConnectionState.Connecting -> connection.serverId
                             is com.m3vpn.app.domain.model.ConnectionState.Connected -> connection.serverId
-                            else -> loadedPreferences.selectedServerId
+                            else -> selectedServerId
                         }
-                        val displayedServer by produceState<Server?>(
-                            initialValue = null,
-                            key1 = displayedServerId
-                        ) {
-                            value = displayedServerId?.let { id ->
-                                withContext(Dispatchers.IO) { container.serverRepository.getServer(id) }
-                            }
-                        }
+                        val displayedServer = serverSummaries.firstOrNull { it.id == displayedServerId }
                         var pendingConnection by remember { mutableStateOf<Pair<String, String>?>(null) }
                         val vpnPermissionLauncher = rememberLauncherForActivityResult(
                             ActivityResultContracts.StartActivityForResult()
@@ -208,33 +193,46 @@ fun M3VpnApp(container: AppContainer) {
                             }
                         }
                         fun requestVpnConnection() {
-                            val server = selectedServer ?: return
-                            when (val result = XrayConnectionConfigurationFactory.create(server)) {
-                                is XrayConnectionConfigurationResult.Success -> {
-                                    val permissionIntent = VpnService.prepare(context)
-                                    if (permissionIntent == null) {
-                                        runCatching {
-                                            AndroidVpnServiceCommands.start(
-                                                context, server.id, result.configuration.json
-                                            )
-                                        }.onFailure {
-                                            AndroidVpnServiceCommands.reportError(
-                                                context, server.id, AppError.EngineFailure
-                                            )
-                                        }
-                                    } else {
-                                        pendingConnection = server.id to result.configuration.json
-                                        vpnPermissionLauncher.launch(permissionIntent)
+                            val serverId = selectedServerId ?: return
+                            scope.launch {
+                                val server = runCatching {
+                                    withContext(kotlinx.coroutines.Dispatchers.IO) {
+                                        container.serverRepository.getServer(serverId)
                                     }
+                                }.getOrNull()
+                                if (server == null) {
+                                    AndroidVpnServiceCommands.reportError(
+                                        context, serverId, AppError.StorageFailure
+                                    )
+                                    return@launch
                                 }
-                                XrayConnectionConfigurationResult.InvalidConfig ->
-                                    AndroidVpnServiceCommands.reportError(
-                                        context, server.id, AppError.InvalidInput
-                                    )
-                                XrayConnectionConfigurationResult.UnsupportedFeature ->
-                                    AndroidVpnServiceCommands.reportError(
-                                        context, server.id, AppError.UnsupportedFeature
-                                    )
+                                when (val result = XrayConnectionConfigurationFactory.create(server)) {
+                                    is XrayConnectionConfigurationResult.Success -> {
+                                        val permissionIntent = VpnService.prepare(context)
+                                        if (permissionIntent == null) {
+                                            runCatching {
+                                                AndroidVpnServiceCommands.start(
+                                                    context, server.id, result.configuration.json
+                                                )
+                                            }.onFailure {
+                                                AndroidVpnServiceCommands.reportError(
+                                                    context, server.id, AppError.EngineFailure
+                                                )
+                                            }
+                                        } else {
+                                            pendingConnection = server.id to result.configuration.json
+                                            vpnPermissionLauncher.launch(permissionIntent)
+                                        }
+                                    }
+                                    XrayConnectionConfigurationResult.InvalidConfig ->
+                                        AndroidVpnServiceCommands.reportError(
+                                            context, server.id, AppError.InvalidInput
+                                        )
+                                    XrayConnectionConfigurationResult.UnsupportedFeature ->
+                                        AndroidVpnServiceCommands.reportError(
+                                            context, server.id, AppError.UnsupportedFeature
+                                        )
+                                }
                             }
                         }
                         HomeScreen(
