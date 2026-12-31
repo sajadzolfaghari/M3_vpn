@@ -21,6 +21,7 @@
     <string name="connection_preparing">در حال آماده‌سازی</string>
     <string name="connection_connecting">در حال اتصال</string>
     <string name="connection_connected">متصل</string>
+    <string name="connection_paused">مکث شده</string>
     <string name="connection_disconnecting">در حال قطع اتصال</string>
     <string name="connection_error">خطا در اتصال</string>
     <string name="home_connection_idle_description">برای شروع، ابتدا یک سرور انتخاب کنید.</string>
@@ -30,6 +31,7 @@
     <string name="home_connection_error_description">اتصال برقرار نشد. جزئیات خطا در مراحل بعد اضافه می‌شود.</string>
     <string name="home_connect_button">اتصال</string>
     <string name="home_disconnect_button">قطع اتصال</string>
+    <string name="home_resume_button">ادامه اتصال</string>
     <string name="home_connect_unavailable_hint">برای اتصال، ابتدا از بخش سرورها یک سرور انتخاب کن.</string>
     <string name="home_ping_measure">اندازه‌گیری پینگ سرور</string>
     <string name="home_ping_loading">در حال اندازه‌گیری پینگ…</string>
@@ -125,4 +127,8 @@
     <string name="vpn_notification_title">M3 VPN</string>
     <string name="vpn_notification_starting">در حال راه‌اندازی تونل امن…</string>
     <string name="vpn_notification_connected">تونل VPN فعال است</string>
+    <string name="vpn_notification_paused">اتصال موقتاً متوقف شده است</string>
+    <string name="vpn_notification_pause">مکث</string>
+    <string name="vpn_notification_resume">ادامه</string>
+    <string name="vpn_notification_stop">توقف</string>
 </resources>
