@@ -376,6 +376,7 @@ class AndroidVpnService : VpnService() {
         const val ACTION_START = "com.m3vpn.app.action.START_VPN"
         const val ACTION_STOP = "com.m3vpn.app.action.STOP_VPN"
         const val ACTION_QUERY_STATE = "com.m3vpn.app.action.QUERY_VPN_STATE"
+        const val ACTION_PING = "com.m3vpn.app.action.PING_SERVER"
         const val EXTRA_SERVER_ID = "com.m3vpn.app.extra.SERVER_ID"
         const val EXTRA_CONFIGURATION = "com.m3vpn.app.extra.XRAY_CONFIGURATION"
         const val EXTRA_PING_HOST = "com.m3vpn.app.extra.PING_HOST"
