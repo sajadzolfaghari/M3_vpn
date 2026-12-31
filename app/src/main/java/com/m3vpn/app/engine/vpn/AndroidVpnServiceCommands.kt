@@ -3,6 +3,7 @@ package com.m3vpn.app.engine.vpn
 import android.content.Context
 import android.content.Intent
 import android.net.VpnService
+import com.m3vpn.app.domain.model.AppError
 
 /**
  * In-app command entry points. Call start only after VpnService.prepare()
@@ -11,7 +12,8 @@ import android.net.VpnService
 object AndroidVpnServiceCommands {
     const val MAX_CONFIG_BYTES = 128 * 1024
 
-    fun start(context: Context, xrayConfigurationJson: String) {
+    fun start(context: Context, serverId: String, xrayConfigurationJson: String) {
+        require(serverId.isNotBlank()) { "invalid_server_id" }
         require(xrayConfigurationJson.toByteArray(Charsets.UTF_8).size in 1..MAX_CONFIG_BYTES) {
             "invalid_vpn_configuration_size"
         }
@@ -19,6 +21,7 @@ object AndroidVpnServiceCommands {
 
         val intent = Intent(context, AndroidVpnService::class.java)
             .setAction(AndroidVpnService.ACTION_START)
+            .putExtra(AndroidVpnService.EXTRA_SERVER_ID, serverId)
             .putExtra(AndroidVpnService.EXTRA_CONFIGURATION, xrayConfigurationJson)
         context.startForegroundService(intent)
     }
@@ -27,5 +30,21 @@ object AndroidVpnServiceCommands {
         val intent = Intent(context, AndroidVpnService::class.java)
             .setAction(AndroidVpnService.ACTION_STOP)
         context.startService(intent)
+    }
+
+    /** Rehydrates UI state after its process is recreated without starting a tunnel. */
+    fun query(context: Context) {
+        val intent = Intent(context, AndroidVpnService::class.java)
+            .setAction(AndroidVpnService.ACTION_QUERY_STATE)
+        context.startService(intent)
+    }
+
+    fun reportError(context: Context, serverId: String?, error: AppError) {
+        VpnConnectionEvents.publish(
+            context = context,
+            state = VpnConnectionEvents.STATE_ERROR,
+            serverId = serverId,
+            errorCode = error.name
+        )
     }
 }
