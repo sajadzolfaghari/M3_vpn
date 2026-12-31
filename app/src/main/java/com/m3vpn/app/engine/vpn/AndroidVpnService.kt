@@ -122,7 +122,7 @@ class AndroidVpnService : VpnService() {
         activeServerId = serverId
         activeConfigurationJson = configurationJson
         paused = false
-        underlyingNetwork = getSystemService(ConnectivityManager::class.java).activeNetwork
+        updateUnderlyingNetwork(getSystemService(ConnectivityManager::class.java).activeNetwork)
         VpnConnectionEvents.publish(this, VpnConnectionEvents.STATE_CONNECTING, serverId)
 
         val baseConfiguration = EngineConfiguration(configurationJson)
@@ -264,7 +264,7 @@ class AndroidVpnService : VpnService() {
                 activeServerId = null
                 activeConfigurationJson = null
                 paused = false
-                underlyingNetwork = null
+                updateUnderlyingNetwork(null)
                 VpnConnectionEvents.publish(this, VpnConnectionEvents.STATE_IDLE)
             } else {
                 VpnConnectionEvents.publish(
@@ -328,6 +328,7 @@ class AndroidVpnService : VpnService() {
             if (result == XrayRuntimeStopResult.Stopped || result == XrayRuntimeStopResult.AlreadyStopped) {
                 nativeRuntimeTouched = false
                 closeTunInterface()
+                updateUnderlyingNetwork(null)
                 paused = true
                 updateNotification(getString(R.string.vpn_notification_paused))
                 VpnConnectionEvents.publish(this, VpnConnectionEvents.STATE_PAUSED, activeServerId)
@@ -438,6 +439,12 @@ class AndroidVpnService : VpnService() {
         getSystemService(NotificationManager::class.java).createNotificationChannel(channel)
     }
 
+    /** Keep Android's VPN routing metadata aligned with the physical network used by Xray. */
+    private fun updateUnderlyingNetwork(network: Network?) {
+        underlyingNetwork = network
+        runCatching { setUnderlyingNetworks(network?.let { arrayOf(it) }) }
+    }
+
     private fun closeTunDescriptorOnly() {
         runCatching { tunInterface?.close() }
         tunInterface = null
@@ -457,6 +464,7 @@ class AndroidVpnService : VpnService() {
 
     override fun onDestroy() {
         val mustTerminateRuntime = nativeRuntimeTouched || starting.get()
+        updateUnderlyingNetwork(null)
         closeTunInterface()
         worker.shutdownNow()
         watchdog.shutdownNow()
