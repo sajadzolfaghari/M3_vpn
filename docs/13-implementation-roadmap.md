@@ -707,7 +707,7 @@ Get-Item (Join-Path $inner 'AndroidManifest.xml'),(Join-Path $inner 'classes.jar
 - [ ] تعیین BOM دقیق artifact رسمی؛ build script upstream می‌تواند go.mod/go.sum را بازسازی کند، پس go.mod tag به‌تنهایی اثبات dependencyهای AAR نیست. اگر build manifest رسمی یا reproducible build در دسترس نبود، این محدودیت باید صریحاً ثبت شود.
 - [ ] آماده‌سازی THIRD_PARTY_NOTICES، متن مجوزها، لینک/آرشیو سورس pinned و تغییرات احتمالی؛ کنترل مجوزهای transitive، Go runtime، generated bindings و ابزارهای build. مجوزهای test-only/build-only جدا شوند.
 - [ ] بررسی حقوقی و تأیید انتشار پیش از توزیع عمومی. برای JNI آزمایشی داخلی، مسیر runtime فعلاً غیرفعال است؛ هیچ ادعای تکمیل ممیزی یا اجازه انتشار داده نمی‌شود.
-- تصمیم: ممیزی اولیه منابع upstream انجام شده ولی گام ۱۴.۱۵ ج باز می‌ماند. JNI واقعی تا تکمیل بررسی لازم برای تصمیم داخلی یا تأیید صریح کاربر درباره دامنه ریسک فعال نمی‌شود. منابع و SHAهای GitHub connector مستقل از باینری محلی بررسی شدند.
+- تصمیم: ممیزی اولیه منابع upstream انجام شده ولی گام ۱۴.۱۵ ج باز می‌ماند. فقط JNI آزمایشی در build محلی Debug، با opt-in صریح، پردازش جداگانه و watchdog برای ارزیابی فنی داخلی مجاز است؛ مسیر production/Release و توزیع عمومی تا تکمیل بررسی مجوزها و تأیید دامنه ریسک فعال نمی‌شود. منابع و SHAهای GitHub connector مستقل از باینری محلی بررسی شدند.
 
 #### نتیجه تست محلی edit13 — 2026-12-31
 - [x] کاربر scripts/inspect-libxray-license-inputs.ps1 را پس از Process execution policy bypass اجرا کرد. AAR محلی SHA256 B398AAFBD8949A1596FEE9DD48FBEA205E4D832B56E83A3EEEA5C099A9B82470 مطابق hash مورد انتظار داشت. گزارش libxray-license-inputs.txt ساخته و خوانده شد.
@@ -748,4 +748,4 @@ Get-Item (Join-Path $inner 'AndroidManifest.xml'),(Join-Path $inner 'classes.jar
 - [ ] پذیرش نتیجه تست JNI: پاسخ VALID برای کانفیگ حداقلی، عدم crash پردازش اصلی و حفظ watchdog پردازش اختصاصی. در صورت شکست فقط همان علت مشخص بررسی می‌شود.
 - محدودیت مهم: `testXray` فقط ساخت و بستن Core را بررسی می‌کند؛ Start، ایجاد TUN، مجوز VPN، اتصال شبکه، DNS و پایداری تونل را آزمایش نمی‌کند. پاسخ منفی فعلاً به‌صورت UNAVAILABLE طبقه‌بندی می‌شود تا خطای پیکربندی با خطای زیرساخت اشتباه نشود.
 - وضعیت: کد adapter و wiring ثبت شده‌اند؛ هنوز هیچ ادعایی درباره موفقیت build پس از این تغییر یا اجرای JNI واقعی وجود ندارد. Release همچنان AAR را دریافت نمی‌کند و مسیر production اتصال فعال نشده است.
-- Commitهای کد: `81ae85f`، `91fdf2c`، `b0149ac`، `32c43ca`.
+- Commitهای کد: `81ae85f`، `91fdf2c`، `b0149ac`، `32c43ca`، `96ad074`، `844abfa`، `ae735bc`.
