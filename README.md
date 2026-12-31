@@ -199,3 +199,8 @@ Logcat دستگاه نشان داد دسترسی `ConnectivityManager.getActiveN
 ### اصلاح مسیر Ping پس از تست edit33 — 2026-12-31
 
 کاربر تأیید کرد کنترل‌های Pause و Stop روی گوشی درست کار می‌کنند. Logcat نشان داد خطای Ping از `VpnService.protect(socket)` و `socket_protection_failed` است. برای probe، سوکت اکنون در صورت وجود به شبکه فیزیکی ذخیره‌شده پیش از TUN با `Network.bindSocket` متصل می‌شود و `protect` فقط fallback است. این اصلاح در شاخه نسخه ۱.۰ commit شده و منتظر Build/Unit Test و تست Ping روی دستگاه است. جزئیات در [نقشه راه](docs/13-implementation-roadmap.md) ثبت شده است.
+
+
+### پذیرش edit34 — Ping و چرخه اتصال پایه (2026-12-31)
+
+کاربر Build و Unit Test را با موفقیت گزارش کرد: `clean testDebugUnitTest assembleDebug "-Pm3vpn.enableLibXrayArtifact=true"`، نتیجه `BUILD SUCCESSFUL` با ۵۰ task. نصب APK نیز پس از تعریف متغیرهای ADB موفق بود. کاربر تأیید کرد Ping روی دستگاه کار می‌کند؛ علت قبلی، رد شدن `VpnService.protect(socket)` بود و bind کردن سوکت probe به شبکه فیزیکی ذخیره‌شده مشکل را رفع کرد. Pause و Stop نیز پیش‌تر تأیید شده‌اند. تست مستقل Resume، DNS، IPv4/IPv6، تغییر شبکه و leak test همچنان باز هستند؛ جزئیات در [نقشه راه](docs/13-implementation-roadmap.md) آمده است.
