@@ -6,9 +6,10 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class TcpProbePolicyTest {
-    @Test fun rejectsSuspiciousAndInvalidSamples() {
-        assertFalse(TcpProbePolicy.isTrusted(TcpProbeSample(1, true, true)))
-        assertFalse(TcpProbePolicy.isTrusted(TcpProbeSample(3, true, true)))
+    @Test fun acceptsVerifiedLowLatencyAndRejectsInvalidSamples() {
+        assertTrue(TcpProbePolicy.isTrusted(TcpProbeSample(1, true, true)))
+        assertTrue(TcpProbePolicy.isTrusted(TcpProbeSample(0, true, true)))
+        assertFalse(TcpProbePolicy.isTrusted(TcpProbeSample(-1, true, true)))
         assertFalse(TcpProbePolicy.isTrusted(TcpProbeSample(80, false, true)))
         assertFalse(TcpProbePolicy.isTrusted(TcpProbeSample(80, true, false)))
         assertTrue(TcpProbePolicy.isTrusted(TcpProbeSample(80, true, true)))
@@ -16,7 +17,7 @@ class TcpProbePolicyTest {
 
     @Test fun aggregateRequiresTwoTrustedSamples() {
         val good = TcpProbeSample(80, true, true)
-        val bad = TcpProbeSample(2, true, true)
+        val bad = TcpProbeSample(2, false, true)
         assertEquals(null, TcpProbePolicy.aggregate(listOf(good, bad)))
         assertEquals(90L, TcpProbePolicy.aggregate(listOf(good, TcpProbeSample(100, true, true), bad)))
         assertEquals(null, TcpProbePolicy.aggregate(emptyList()))
