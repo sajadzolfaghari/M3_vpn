@@ -979,3 +979,10 @@ Get-Item (Join-Path $inner 'AndroidManifest.xml'),(Join-Path $inner 'classes.jar
 - کاربر در edit31 تأیید کرد SHA-256 فایل `libxray.aar` صحیح است: `B398AAFBD8949A159F6EE9DD48FBEA205E4D832B56E83A3EEEA5C099A9B82470`.
 - Build در `compileDebugKotlin` به‌دلیل نبودن منبع فارسی `home_connection_paused_description` متوقف شد؛ منبع انگلیسی موجود بود اما مقدار پیش‌فرض در `values/strings.xml` تعریف نشده بود.
 - رشته فارسی اضافه شد (commit `696ce85`). این اصلاح هنوز نیازمند اجرای مجدد Build/Unit Test و سپس تست دستگاهی Pause/Resume/Stop و Ping است.
+
+
+### رفع Crash شروع VPN در edit32 — 2026-12-31
+
+- Logcat دستگاه SM-A736B نشان داد سرویس `:xray_runtime` بلافاصله هنگام START_VPN به‌دلیل نبود مجوز `android.permission.ACCESS_NETWORK_STATE` متوقف می‌شود؛ خطا در فراخوانی `ConnectivityManager.getActiveNetwork()` از `AndroidVpnService.startTunnel()` رخ داده است.
+- مجوز عادی `ACCESS_NETWORK_STATE` به Manifest اضافه شد. این مجوز runtime prompt ندارد.
+- Build/Test اصلاح هنوز نیازمند اجرای کاربر است؛ پس از آن باید Connect، Pause/Resume، Stop و Ping روی گوشی دوباره بررسی شوند.
