@@ -21,7 +21,8 @@ class LibXrayRuntimeBridgeTest {
         )
 
         assertEquals(XrayRuntimeStartResult.Started, result)
-        assertEquals(42L, protectedFd.takeIf { false } ?: -1L) // callback is retained by the invoker
+        assertEquals(42L, protectedFd)
+        assertTrue(invoker.socketProtector?.invoke(42L) == true)
         assertTrue(invoker.controllersRegistered)
         assertTrue(invoker.dnsConfigured)
         assertTrue(invoker.flowAdmissionEnabled)
@@ -73,12 +74,14 @@ class LibXrayRuntimeBridgeTest {
         val requests = mutableListOf<JSONObject>()
         var running = initiallyRunning
         var controllersRegistered = false
+        var socketProtector: ((Long) -> Boolean)? = null
         var dnsConfigured = false
         var dnsReset = false
         var flowAdmissionEnabled = false
 
         override fun registerSocketControllers(protectFd: (Long) -> Boolean) {
             controllersRegistered = true
+            socketProtector = protectFd
         }
 
         override fun setTunFlowAdmission(
