@@ -64,11 +64,13 @@ open class NativeValidationService : Service() {
         true
     })
 
-    /** Override only in the debug test fixture; production remains fail-closed. */
+    /**
+     * The AAR is added only to Debug builds through the checksum-gated Gradle opt-in.
+     * Release builds do not package it and therefore fail closed (UNAVAILABLE).
+     * JNI is invoked only inside this isolated, watchdog-protected process.
+     */
     protected open fun validateForRequest(config: String): NativeValidationResult =
-        LibXrayValidationBridge {
-            throw UnsatisfiedLinkError("Native runtime not installed")
-        }.validate(config)
+        LibXrayValidationBridge(ReflectiveLibXrayInvoker()).validate(config)
 
     private fun sendResult(reply: Messenger, result: NativeValidationResult) {
         try {
