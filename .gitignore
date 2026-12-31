@@ -6,3 +6,6 @@
 .DS_Store
 *.jks
 *.keystore
+
+# Locally staged native artifact; never commit binary or unverified replacement.
+app/libs/*.aar
