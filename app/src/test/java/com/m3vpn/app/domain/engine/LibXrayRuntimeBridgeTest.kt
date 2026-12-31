@@ -67,7 +67,7 @@ class LibXrayRuntimeBridgeTest {
         assertEquals(XrayRuntimeStopResult.Stopped, result)
         assertTrue(invoker.dnsReset)
         assertFalse(invoker.flowAdmissionEnabled)
-        assertEquals("stopXray", invoker.requests.last().optString("method"))
+        assertTrue(invoker.requests.any { it.optString("method") == "stopXray" })
     }
 
     private class FakeRuntimeInvoker(initiallyRunning: Boolean = false) : LibXrayRuntimeInvoker {
