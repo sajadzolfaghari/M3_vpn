@@ -266,3 +266,6 @@ Ping diagnostics: edit38 log confirms TUN-to-proxy traffic observed, not success
 
 
 edit39: کاربر build/unit/install موفق و Ping Failed را گزارش کرد. DNS و سه نمونه 2/1/1ms موفق بودند اما شرط 5ms همه را رد کرد. edit40 فقط مقایسه تشخیصی socket محافظت‌شده و معمولی اضافه می‌کند؛ هنوز build/device تست نشده و عدد پایین به‌تنهایی معیار خطا نیست.
+
+
+edit40: کاربر Build/Unit/Install موفق و تست دستگاه گزارش کرد. protect روی Socket تازه false؛ اتصال bind شده بدون protect برابر 1ms و سه نمونه 1ms، شبکه پایدار. این عدد برای رتبه‌بندی معتبر نشده؛ علت احتمالی ایجاد نشدن fd پیش از protect در edit41 بررسی می‌شود. مقایسه bind قبل از protect و Network.socketFactory؛ UI و سیاست بدون تغییر. جزئیات در نقشه راه.
