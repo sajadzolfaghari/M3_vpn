@@ -1,8 +1,11 @@
 package com.m3vpn.app.presentation.navigation
 
+import android.Manifest
 import android.app.Activity
+import android.content.pm.PackageManager
 import android.content.res.Configuration
 import android.net.VpnService
+import android.os.Build
 import android.text.TextUtils
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -53,6 +56,9 @@ import com.m3vpn.app.domain.model.AppError
 import com.m3vpn.app.domain.model.Server
 import com.m3vpn.app.domain.engine.XrayConnectionConfigurationFactory
 import com.m3vpn.app.domain.engine.XrayConnectionConfigurationResult
+import com.m3vpn.app.domain.engine.XrayProfileParseResult
+import com.m3vpn.app.domain.engine.XrayProfileParser
+import com.m3vpn.app.domain.parser.ServerConfigParser
 import com.m3vpn.app.engine.vpn.AndroidVpnServiceCommands
 import com.m3vpn.app.presentation.home.HomeScreen
 import com.m3vpn.app.presentation.home.HomeViewModel
@@ -124,6 +130,28 @@ fun M3VpnApp(container: AppContainer) {
         }
     }
 
+    fun startAfterNotificationPermission(connection: Pair<String, String>) {
+        val permissionIntent = VpnService.prepare(context)
+        if (permissionIntent == null) {
+            runCatching {
+                AndroidVpnServiceCommands.start(context, connection.first, connection.second)
+            }.onFailure {
+                AndroidVpnServiceCommands.reportError(context, connection.first, AppError.EngineFailure)
+            }
+        } else {
+            pendingConnection = connection
+            vpnPermissionLauncher.launch(permissionIntent)
+        }
+    }
+
+    val notificationPermissionLauncher = rememberLauncherForActivityResult(
+        ActivityResultContracts.RequestPermission()
+    ) {
+        val pending = pendingConnection
+        pendingConnection = null
+        if (pending != null) startAfterNotificationPermission(pending)
+    }
+
     CompositionLocalProvider(
         LocalConfiguration provides localizedConfiguration,
         LocalContext provides localizedContext,
@@ -182,7 +210,10 @@ fun M3VpnApp(container: AppContainer) {
                 ) {
                     composable(AppDestination.HOME.route) {
                         val homeViewModel: HomeViewModel = viewModel(
-                            factory = HomeViewModel.factory(container.observeConnectionState())
+                            factory = HomeViewModel.factory(
+                                container.observeConnectionState(),
+                                container.observePing()
+                            )
                         )
                         val state by homeViewModel.uiState.collectAsStateWithLifecycle()
                         val serverSummaries by container.serverRepository.observeServerSummaries()
@@ -210,20 +241,15 @@ fun M3VpnApp(container: AppContainer) {
                                 }
                                 when (val result = XrayConnectionConfigurationFactory.create(server)) {
                                     is XrayConnectionConfigurationResult.Success -> {
-                                        val permissionIntent = VpnService.prepare(context)
-                                        if (permissionIntent == null) {
-                                            runCatching {
-                                                AndroidVpnServiceCommands.start(
-                                                    context, server.id, result.configuration.json
-                                                )
-                                            }.onFailure {
-                                                AndroidVpnServiceCommands.reportError(
-                                                    context, server.id, AppError.EngineFailure
-                                                )
-                                            }
+                                        val connection = server.id to result.configuration.json
+                                        if (Build.VERSION.SDK_INT >= 33 &&
+                                            context.checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) !=
+                                            PackageManager.PERMISSION_GRANTED
+                                        ) {
+                                            pendingConnection = connection
+                                            notificationPermissionLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
                                         } else {
-                                            pendingConnection = server.id to result.configuration.json
-                                            vpnPermissionLauncher.launch(permissionIntent)
+                                            startAfterNotificationPermission(connection)
                                         }
                                     }
                                     XrayConnectionConfigurationResult.InvalidConfig ->
@@ -237,11 +263,44 @@ fun M3VpnApp(container: AppContainer) {
                                 }
                             }
                         }
+                        fun requestServerPing() {
+                            val connectedServerId =
+                                (state.connection as? com.m3vpn.app.domain.model.ConnectionState.Connected)?.serverId
+                                    ?: return
+                            scope.launch {
+                                val server = runCatching {
+                                    withContext(Dispatchers.IO) {
+                                        container.serverRepository.getServer(connectedServerId)
+                                    }
+                                }.getOrNull()
+                                if (server == null) {
+                                    AndroidVpnServiceCommands.reportPingFailure(context, connectedServerId)
+                                    return@launch
+                                }
+                                val profile = runCatching {
+                                    val parsed = ServerConfigParser.parse(server.config)
+                                    XrayProfileParser.parse(parsed)
+                                }.getOrNull()
+                                if (profile is XrayProfileParseResult.Success) {
+                                    runCatching {
+                                        AndroidVpnServiceCommands.ping(
+                                            context, connectedServerId,
+                                            profile.profile.address, profile.profile.port
+                                        )
+                                    }.onFailure {
+                                        AndroidVpnServiceCommands.reportPingFailure(context, connectedServerId)
+                                    }
+                                } else {
+                                    AndroidVpnServiceCommands.reportPingFailure(context, connectedServerId)
+                                }
+                            }
+                        }
                         HomeScreen(
                             state = state,
                             selectedServerName = displayedServer?.name,
                             onConnect = ::requestVpnConnection,
                             onDisconnect = { AndroidVpnServiceCommands.stop(context) },
+                            onPing = ::requestServerPing,
                             onBrowseServers = {
                                 navigateToTopLevel(AppDestination.SERVERS)
                             }
