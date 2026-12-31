@@ -29,7 +29,8 @@
     <string name="home_connection_disconnecting_description">The VPN connection is being closed.</string>
     <string name="home_connection_error_description">Connection failed. Detailed error handling will be added in a later stage.</string>
     <string name="home_connect_button">Connect</string>
-    <string name="home_connect_unavailable_hint">Real VPN connection will be enabled after the VPN engine is implemented.</string>
+    <string name="home_disconnect_button">Disconnect</string>
+    <string name="home_connect_unavailable_hint">Choose a server from the Servers section before connecting.</string>
     <string name="home_selected_server_title">Selected server</string>
     <string name="home_no_server_selected">No server selected yet</string>
     <string name="home_server_selection_description">Open the Servers section to browse and select an available server.</string>
