@@ -101,6 +101,28 @@ fun M3VpnApp(container: AppContainer) {
         LayoutDirection.Ltr
     }
     val scope = rememberCoroutineScope()
+    var pendingConnection by remember { mutableStateOf<Pair<String, String>?>(null) }
+    val vpnPermissionLauncher = rememberLauncherForActivityResult(
+        ActivityResultContracts.StartActivityForResult()
+    ) { result ->
+        val pending = pendingConnection
+        pendingConnection = null
+        if (pending != null) {
+            if (result.resultCode == Activity.RESULT_OK) {
+                runCatching {
+                    AndroidVpnServiceCommands.start(context, pending.first, pending.second)
+                }.onFailure {
+                    AndroidVpnServiceCommands.reportError(
+                        context, pending.first, AppError.EngineFailure
+                    )
+                }
+            } else {
+                AndroidVpnServiceCommands.reportError(
+                    context, pending.first, AppError.PermissionDenied
+                )
+            }
+        }
+    }
 
     CompositionLocalProvider(
         LocalConfiguration provides localizedConfiguration,
@@ -172,28 +194,6 @@ fun M3VpnApp(container: AppContainer) {
                             else -> selectedServerId
                         }
                         val displayedServer = serverSummaries.firstOrNull { it.id == displayedServerId }
-                        var pendingConnection by remember { mutableStateOf<Pair<String, String>?>(null) }
-                        val vpnPermissionLauncher = rememberLauncherForActivityResult(
-                            ActivityResultContracts.StartActivityForResult()
-                        ) { result ->
-                            val pending = pendingConnection
-                            pendingConnection = null
-                            if (pending != null) {
-                                if (result.resultCode == Activity.RESULT_OK) {
-                                    runCatching {
-                                        AndroidVpnServiceCommands.start(context, pending.first, pending.second)
-                                    }.onFailure {
-                                        AndroidVpnServiceCommands.reportError(
-                                            context, pending.first, AppError.EngineFailure
-                                        )
-                                    }
-                                } else {
-                                    AndroidVpnServiceCommands.reportError(
-                                        context, pending.first, AppError.PermissionDenied
-                                    )
-                                }
-                            }
-                        }
                         fun requestVpnConnection() {
                             val serverId = selectedServerId ?: return
                             scope.launch {
