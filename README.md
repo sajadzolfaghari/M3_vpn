@@ -231,3 +231,8 @@ Logcat دستگاه نشان داد دسترسی `ConnectivityManager.getActiveN
 ### اعلام شبکه فیزیکی به Android — کد اولیه
 
 در کد شاخه `نسخه1.0`، شبکه فیزیکی که پیش از TUN ثبت می‌شود اکنون از طریق `VpnService.Builder.setUnderlyingNetworks(...)` هنگام ساخت رابط به Android اعلام می‌شود. این تغییر هنوز Build/Test و تست دستگاهی نشده است و به‌تنهایی مدیریت تغییر شبکه در میانه session را پیاده‌سازی نمی‌کند. جزئیات در [نقشه راه](docs/13-implementation-roadmap.md) ثبت شده‌اند.
+
+
+### پذیرش edit35 روی گوشی — 2026-12-31
+
+کاربر Build و Unit Test را با `BUILD SUCCESSFUL` (۵۰ task)، نصب APK و هر سه آزمون اتصال VPN، عبور اینترنت و TCP Ping را موفق گزارش کرد. این نسخه شامل اعلام شبکه زیرین با `Builder.setUnderlyingNetworks(...)` است. تغییر شبکه حین اتصال، DNS، IPv4/IPv6 واقعی و آزمون‌های نشت همچنان باز هستند؛ جزئیات در [نقشه راه](docs/13-implementation-roadmap.md) آمده است.
