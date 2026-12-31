@@ -113,4 +113,8 @@
     <string name="subscription_paste">Paste</string>
     <string name="subscription_import_counts">Total: %1$d | Valid: %2$d | Duplicates: %3$d | Rejected: %4$d</string>
     <string name="subscription_server_count">Stored configs: %1$d</string>
+    <string name="vpn_notification_channel">VPN connection status</string>
+    <string name="vpn_notification_title">M3 VPN</string>
+    <string name="vpn_notification_starting">Starting secure tunnel…</string>
+    <string name="vpn_notification_connected">VPN tunnel is active</string>
 </resources>
