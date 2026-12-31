@@ -30,6 +30,7 @@ fun HomeScreen(
     selectedServerName: String?,
     onConnect: () -> Unit,
     onDisconnect: () -> Unit,
+    onResume: () -> Unit,
     onPing: () -> Unit,
     onBrowseServers: () -> Unit
 ) {
@@ -38,6 +39,7 @@ fun HomeScreen(
         ConnectionState.Preparing -> stringResource(R.string.connection_preparing)
         is ConnectionState.Connecting -> stringResource(R.string.connection_connecting)
         is ConnectionState.Connected -> stringResource(R.string.connection_connected)
+        is ConnectionState.Paused -> stringResource(R.string.connection_paused)
         ConnectionState.Disconnecting -> stringResource(R.string.connection_disconnecting)
         is ConnectionState.Error -> stringResource(R.string.connection_error)
     }
@@ -51,10 +53,12 @@ fun HomeScreen(
         ConnectionState.Preparing, is ConnectionState.Connecting ->
             stringResource(R.string.home_connection_in_progress_description)
         is ConnectionState.Connected -> stringResource(R.string.home_connection_connected_description)
+        is ConnectionState.Paused -> stringResource(R.string.home_connection_paused_description)
         ConnectionState.Disconnecting -> stringResource(R.string.home_connection_disconnecting_description)
         is ConnectionState.Error -> stringResource(R.string.home_connection_error_description)
     }
     val connected = state.connection is ConnectionState.Connected
+    val paused = state.connection is ConnectionState.Paused
     val busy = state.connection == ConnectionState.Preparing ||
         state.connection == ConnectionState.Disconnecting ||
         state.connection is ConnectionState.Connecting
@@ -95,10 +99,18 @@ fun HomeScreen(
                 )
                 M3PrimaryButton(
                     text = stringResource(
-                        if (connected) R.string.home_disconnect_button else R.string.home_connect_button
+                        when {
+                            connected -> R.string.home_disconnect_button
+                            paused -> R.string.home_resume_button
+                            else -> R.string.home_connect_button
+                        }
                     ),
-                    onClick = if (connected) onDisconnect else onConnect,
-                    enabled = connected || (!busy && selectedServerName != null),
+                    onClick = when {
+                        connected -> onDisconnect
+                        paused -> onResume
+                        else -> onConnect
+                    },
+                    enabled = connected || paused || (!busy && selectedServerName != null),
                     modifier = Modifier.fillMaxWidth()
                 )
                 if (connected) {
