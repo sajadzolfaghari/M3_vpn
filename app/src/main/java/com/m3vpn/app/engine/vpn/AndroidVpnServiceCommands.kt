@@ -26,6 +26,16 @@ object AndroidVpnServiceCommands {
         context.startForegroundService(intent)
     }
 
+    fun pause(context: Context) {
+        context.startService(Intent(context, AndroidVpnService::class.java).setAction(AndroidVpnService.ACTION_PAUSE))
+    }
+
+    fun resume(context: Context) {
+        context.startForegroundService(
+            Intent(context, AndroidVpnService::class.java).setAction(AndroidVpnService.ACTION_RESUME)
+        )
+    }
+
     fun stop(context: Context) {
         val intent = Intent(context, AndroidVpnService::class.java)
             .setAction(AndroidVpnService.ACTION_STOP)
