@@ -62,7 +62,7 @@ class AndroidVpnService : VpnService() {
     private var paused = false
 
     @Volatile
-    private var underlyingNetwork: Network? = null
+    @Volatile private var underlyingNetwork: Network? = null
 
     private var networkCallback: ConnectivityManager.NetworkCallback? = null
 
@@ -314,22 +314,23 @@ class AndroidVpnService : VpnService() {
                     val endpoint = runCatching {
                         probeNetwork?.getAllByName(host)?.firstOrNull()
                     }.getOrNull() ?: InetAddress.getAllByName(host).first()
-                    Socket().use { socket ->
-                        // Bind directly to the physical network captured before TUN creation.
-                        // This is more deterministic than protect(fd) on some Android builds.
-                        val physicalNetwork = probeNetwork
-                        if (physicalNetwork != null) {
-                            physicalNetwork.bindSocket(socket)
-                        } else {
-                            check(protect(socket)) { "socket_protection_failed_no_underlying_network" }
-                        }
-                        val startedAt = SystemClock.elapsedRealtime()
-                        socket.connect(InetSocketAddress(endpoint, port), PING_TIMEOUT_MS)
-                        val elapsed = SystemClock.elapsedRealtime() - startedAt
-                        check(underlyingNetwork == probeNetwork) { "ping_network_changed" }
-                        check(TcpProbePolicy.isTrusted(TcpProbeSample(elapsed, underlyingNetwork == probeNetwork, socket.isConnected && socket.remoteSocketAddress == InetSocketAddress(endpoint, port)))) { "ping_implausibly_low" }
-                        elapsed
+                    val samples = (0 until 3).mapNotNull {
+                        runCatching {
+                            Socket().use { socket ->
+                                if (probeNetwork != null) probeNetwork.bindSocket(socket)
+                                else check(protect(socket)) { "socket_protection_failed_no_underlying_network" }
+                                val target = InetSocketAddress(endpoint, port)
+                                val startedAt = SystemClock.elapsedRealtime()
+                                socket.connect(target, PING_TIMEOUT_MS)
+                                val elapsed = SystemClock.elapsedRealtime() - startedAt
+                                val sample = TcpProbeSample(elapsed, underlyingNetwork == probeNetwork, socket.isConnected && socket.remoteSocketAddress == target)
+                                check(TcpProbePolicy.isTrusted(sample)) { "ping_sample_rejected" }
+                                elapsed
+                            }
+                        }.getOrNull()
                     }
+                    check(samples.size >= 2) { "insufficient_ping_samples" }
+                    TcpProbePolicy.median(samples)
                 }.onFailure { error ->
                     Log.w(TAG, "TCP ping probe failed: $host:$port", error)
                 }.getOrNull()
