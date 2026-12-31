@@ -18,7 +18,7 @@ class IsolatedNativeValidationClientTest {
     }
 
     @Test fun invalidConfigNeverBecomesValidAcrossProcess() = runBlocking {
-        assertEquals(NativeValidationResult.UNAVAILABLE, client.validate("{}"))
+        assertEquals(NativeValidationResult.INVALID, client.validate("{}"))
     }
 
     @Test fun minimalConfigIsAcceptedByRealNativeCoreWhenArtifactIsOptedIn() = runBlocking {
