@@ -15,6 +15,12 @@ internal object TcpProbePolicy {
             sample.networkUnchanged &&
             sample.elapsedMs >= MIN_TRUSTED_MS
 
+    fun aggregate(samples: List<TcpProbeSample>, minimumSamples: Int = 2): Long? {
+        require(minimumSamples > 0)
+        val valid = samples.filter(::isTrusted).map { it.elapsedMs }
+        return if (valid.size >= minimumSamples) median(valid) else null
+    }
+
     fun median(samples: List<Long>): Long? {
         if (samples.isEmpty()) return null
         val sorted = samples.sorted()
