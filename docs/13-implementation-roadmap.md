@@ -769,7 +769,9 @@ Get-Item (Join-Path $inner 'AndroidManifest.xml'),(Join-Path $inner 'classes.jar
 - [x] callback اولیه `TunFlowAdmission` همه flowها را مجاز می‌کند؛ هنوز per-app policy اعمال نمی‌شود. `ProcessFinder` در این زیرمرحله ثبت نمی‌شود.
 - [x] در Start ناموفق، cleanup تلاش می‌کند Core را متوقف کند، DNS را reset کند و callback مربوط به TUN flow را پاک کند. محتوای کانفیگ و متن خطای native log نمی‌شود.
 - [x] چهار تست واحد برای تزریق FD و حفظ env موجود، رد JSON خراب، جلوگیری از Start دوباره و ترتیب Stop/DNS reset اضافه شدند.
-- [ ] اجرای `testDebugUnitTest`، `clean assembleDebug` و `assembleDebug -Pm3vpn.enableLibXrayArtifact=true` توسط کاربر باقی است؛ زیرمرحله تا دریافت خروجی پذیرفته نمی‌شود.
+- [x] کاربر در edit20 اجرای `clean testDebugUnitTest assembleDebug` را گزارش کرد: `BUILD SUCCESSFUL in 16s`؛ 50 actionable tasks (49 اجرا، 1 up-to-date). بنابراین تست‌های واحد adapter و بیلد عادی با کد جدید پذیرفته شدند.
+- [x] کاربر فایل `app/libs/libxray.aar` را از edit19 به edit20 کپی کرد؛ اندازه 54,636,585 بایت و SHA-256 برابر `B398AAFBD8949A159F6EE9DD48FBEA205E4D832B56E83A3EEEA5C099A9B82470` بود.
+- [x] کاربر اجرای `assembleDebug -Pm3vpn.enableLibXrayArtifact=true` را گزارش کرد: `BUILD SUCCESSFUL in 5s`؛ 39 actionable tasks (16 اجرا، 23 up-to-date). بسته‌بندی AAR واقعی در build Debug پذیرفته شد؛ این دستور اجرای Start/Stop native را ثابت نمی‌کند.
 - [ ] این adapter هنوز به Android `VpnService` وصل نشده است؛ هیچ TUN واقعی یا ترافیکی راه‌اندازی نمی‌کند.
 
 **گام بعدی پس از پذیرش ۱۴.۱۶ الف — ۱۴.۱۶ ب: Android VpnService و TUN:**
@@ -779,5 +781,5 @@ Get-Item (Join-Path $inner 'AndroidManifest.xml'),(Join-Path $inner 'classes.jar
 - [ ] تست دستگاهی مجزا برای permission، Start/Stop، DNS، عبور واقعی ترافیک، قطع شبکه، بازیابی و نبود نشت ترافیک طراحی شود.
 - [ ] ممیزی مجوزها و BOM باینری همچنان پیش از انتشار عمومی باز است؛ موفقیت build داخلی مجوز انتشار عمومی ایجاد نمی‌کند.
 
-**وضعیت:** کد adapter به شاخه اضافه شده، اما هنوز Build/Test کاربر دریافت نشده است. تا آن زمان هیچ ادعایی درباره اتصال VPN یا TUN واقعی نداریم.
+**وضعیت ۱۴.۱۶ الف:** Build عادی، 50 تست واحد و build با AAR واقعی همگی طبق خروجی کاربر موفق‌اند؛ زیرمرحله از نظر معیارهای همین گام پذیرفته شد. هنوز تست runtime واقعی، Android VpnService، TUN و عبور ترافیک انجام نشده است.
 - Commitهای کد: `4350b55`، `0a4c978`، `97a4754`، `69dc1fa`، `75eae5a`، `2eecc24`، `90f6e80`، `fe28e8f`، `a74e9f6`.
