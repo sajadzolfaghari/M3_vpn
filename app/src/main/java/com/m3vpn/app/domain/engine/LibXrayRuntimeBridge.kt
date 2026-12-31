@@ -46,7 +46,7 @@ internal class LibXrayRuntimeBridge(
         protectFd: (Long) -> Boolean,
         dnsEndpoint: String? = null,
     ): XrayRuntimeStartResult {
-        if (tunFileDescriptor < 0) return XrayRuntimeStartResult.InvalidConfiguration
+        if (tunFileDescriptor < 0 || dnsEndpoint?.isBlank() == true) return XrayRuntimeStartResult.InvalidConfiguration
         val configWithTun = addTunDescriptor(configuration.json, tunFileDescriptor)
             ?: return XrayRuntimeStartResult.InvalidConfiguration
 
@@ -57,7 +57,6 @@ internal class LibXrayRuntimeBridge(
             invoker.registerSocketControllers(protectFd)
             invoker.setTunFlowAdmission { _, _, _, _, _ -> true }
             dnsEndpoint?.let { endpoint ->
-                if (endpoint.isBlank()) return XrayRuntimeStartResult.InvalidConfiguration
                 invoker.setDns(protectFd, endpoint)
             }
 
@@ -126,18 +125,23 @@ internal class LibXrayRuntimeBridge(
         runCatching { invoker.setTunFlowAdmission(null) }
     }
 
-    private fun readRunningState(): Boolean? = try {
-        val response = invokeMethod("getXrayState")
-        if (!response.optBoolean("success", false)) return null
-        response.optJSONObject("data")?.let { data ->
-            if (data.has("running") && data.opt("running") is Boolean) {
-                data.getBoolean("running")
-            } else null
+    private fun readRunningState(): Boolean? {
+        return try {
+            val response = invokeMethod("getXrayState")
+            if (!response.optBoolean("success", false)) {
+                null
+            } else {
+                response.optJSONObject("data")?.let { data ->
+                    if (data.has("running") && data.opt("running") is Boolean) {
+                        data.getBoolean("running")
+                    } else null
+                }
+            }
+        } catch (_: Exception) {
+            null
+        } catch (_: LinkageError) {
+            null
         }
-    } catch (_: Exception) {
-        null
-    } catch (_: LinkageError) {
-        null
     }
 
     private fun invokeMethod(method: String, payload: JSONObject? = null): JSONObject {
@@ -151,14 +155,19 @@ internal class LibXrayRuntimeBridge(
             .put("method", method)
             .apply { if (payload != null) put("payload", payload) }
 
-    private fun addTunDescriptor(json: String, fd: Int): String? = try {
-        val root = JSONObject(json)
-        val existingEnv = root.opt("env")
-        if (existingEnv != null && existingEnv !is JSONObject) return null
-        val env = (existingEnv as? JSONObject) ?: JSONObject()
-        env.put("xray.tun.fd", fd.toString())
-        root.put("env", env).toString()
-    } catch (_: Exception) {
-        null
+    private fun addTunDescriptor(json: String, fd: Int): String? {
+        return try {
+            val root = JSONObject(json)
+            val existingEnv = root.opt("env")
+            if (existingEnv != null && existingEnv !is JSONObject) {
+                null
+            } else {
+                val env = (existingEnv as? JSONObject) ?: JSONObject()
+                env.put("xray.tun.fd", fd.toString())
+                root.put("env", env).toString()
+            }
+        } catch (_: Exception) {
+            null
+        }
     }
 }
