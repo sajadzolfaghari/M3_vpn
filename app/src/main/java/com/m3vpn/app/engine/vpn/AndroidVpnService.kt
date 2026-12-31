@@ -329,6 +329,10 @@ class AndroidVpnService : VpnService() {
                                     check(protect(it)) { "ping_diagnostic_protect_after_bind_failed" }
                                     probeNetwork.bindSocket(it)
                                 }
+                                "network_then_protect" -> {
+                                    probeNetwork.bindSocket(it)
+                                    check(protect(it)) { "ping_diagnostic_network_then_protect_failed" }
+                                }
                                 "factory" -> Unit
                                 else -> probeNetwork.bindSocket(it)
                             }
@@ -342,9 +346,10 @@ class AndroidVpnService : VpnService() {
                         Log.w(TAG, "TCP ping diagnostic mode=$mode failed", error)
                     }.getOrNull()
                     val protectedMs = diagnosticProbe("protect_after_bind")
+                    val reverseMs = diagnosticProbe("network_then_protect")
                     val factoryMs = diagnosticProbe("factory")
                     val unprotectedMs = diagnosticProbe("network_bind")
-                    Log.i(TAG, "TCP ping diagnostic protectedAfterBindMs=$protectedMs factoryMs=$factoryMs unprotectedMs=$unprotectedMs networkUnchanged=${underlyingNetwork == probeNetwork}")
+                    Log.i(TAG, "TCP ping diagnostic protectedAfterBindMs=$protectedMs networkThenProtectMs=$reverseMs factoryMs=$factoryMs unprotectedMs=$unprotectedMs networkUnchanged=${underlyingNetwork == probeNetwork}")
                     check(underlyingNetwork == probeNetwork) { "ping_network_changed_during_diagnostic" }
                     val samples = (0 until 3).map { index ->
                         runCatching {
