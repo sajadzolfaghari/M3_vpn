@@ -1131,3 +1131,10 @@ Get-Item (Join-Path $inner 'AndroidManifest.xml'),(Join-Path $inner 'classes.jar
 - کاربر اجرای clean testDebugUnitTest assembleDebug با libXray را گزارش کرد؛ compileDebugKotlin در AndroidVpnService.kt:65 با This annotation is not repeatable شکست خورد.
 - علت بررسی‌شده در سورس: دو annotation متوالی @Volatile روی underlyingNetwork. یکی حذف شد؛ رفتار volatile حفظ شد. تغییر فقط نحوی است.
 - هشدارهای strip و Kapt علت این خطا نیستند. Build مجدد، Unit Test و آزمون Ping دستگاه هنوز اجرا/تأیید نشده‌اند؛ 14.17.3 بسته نشده است.
+
+
+### نتیجه edit38 روی دستگاه
+- کاربر گزارش کرد: clean testDebugUnitTest assembleDebug با libXray موفق (50 tasks، 49 executed)، نصب موفق، اتصال VPN برقرار، Ping ناموفق.
+- [x] رفع خطای کامپایل edit37 و اجرای build/unit test تأیید شد.
+- [!] Ping دستگاه ناموفق؛ علت هنوز مشخص نیست. درخواست لاگ M3VpnVpnService در زمان فشردن Ping برای تفکیک نبود شبکه فیزیکی، تغییر شبکه، خطای DNS، bind/connect و ناکافی بودن نمونه‌های معتبر.
+- [ ] رفتار واقعی Ping و علت 1–3ms هنوز باز؛ اتصال موفق VPN اثبات صحت مسیر Ping نیست. تا مشاهده لاگ، تغییر علت‌محور انجام نشده است.
