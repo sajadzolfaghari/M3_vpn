@@ -47,6 +47,7 @@
     <string name="servers_add_title">افزودن سرور</string>
     <string name="servers_edit_title">ویرایش سرور</string>
     <string name="servers_config_input">لینک یا کانفیگ سرور</string>
+    <string name="servers_clipboard_empty">متنی در کلیپ‌بورد وجود ندارد.</string>
     <string name="servers_config_hint">لینک vless://، vmess://، trojan:// یا ss:// را وارد کن؛ یا JSON سازگار با Xray/V2Ray دارای outbounds را جای‌گذاری کن.</string>
     <string name="servers_detected_protocol">پروتکل شناسایی‌شده: %1$s</string>
     <string name="servers_invalid_config">کانفیگ معتبر نیست یا پروتکل آن پشتیبانی نمی‌شود.</string>
