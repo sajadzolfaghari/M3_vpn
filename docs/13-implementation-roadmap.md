@@ -754,9 +754,17 @@ Get-Item (Join-Path $inner 'AndroidManifest.xml'),(Join-Path $inner 'classes.jar
 
 ### گام بعدی — مرحله ۱۴.۱۶: آماده‌سازی lifecycle واقعی Xray
 
-- [ ] بررسی APIهای رسمی موجود در libXray برای start/stop، تنظیمات TUN و مدیریت lifecycle؛ از حدس‌زدن نام متدها یا فراخوانی مستقیم API نامستند خودداری شود.
-- [ ] طراحی قرارداد engine session و مدیریت امن فایل/JSON کانفیگ بدون ثبت secrets در log.
-- [ ] حفظ اجرای native در پردازش ایزوله و watchdog؛ عملیات طولانی start نباید روی main thread اجرا شود.
-- [ ] تفکیک خطاهای config، native runtime، permission و network؛ نتیجه تستXray به‌عنوان تست اتصال استفاده نشود.
-- [ ] پس از تثبیت قرارداد، پیاده‌سازی lifecycle با تست‌های واحد و instrumentation؛ سپس اتصال به Android VpnService و TUN در مرحله ۱۵.
-- مانع باز: ممیزی مجوزها/باینری همچنان برای انتشار باز است؛ بررسی API lifecycle می‌تواند در محیط توسعه ادامه یابد اما انتشار عمومی تا تکمیل آن مجاز تلقی نشود.
+**ممیزی API رسمی نسخه pin‌شده v26.12.22 (انجام‌شده):**
+- [x] ورودی lifecycle همان `LibXray.invoke(String)` با API v3 است؛ متدهای رسمی `runXray`، `stopXray` و `getXrayState` در `invoke_model.go` و `invoke.go` تأیید شدند. درخواست Start payload شامل `xrayJson` است؛ Stop payload لازم ندارد.
+- [x] برای TUN، API قدیمی `SetTunFd` وجود ندارد؛ شماره FD باید پیش از `runXray` در `env.xray.tun.fd` داخل ریشه JSON کانفیگ قرار گیرد.
+- [x] در Android، `RegisterDialerController` و `RegisterListenerController` callback از نوع `ProtectFd(int)` می‌گیرند؛ `SetDNS(controller, server)` نیز resolver پردازش را با محافظت socket تنظیم می‌کند و بعد از توقف باید `ResetDNS` فراخوانی شود.
+- [x] نسخه pin‌شده `android_wrapper.go` همچنین `RegisterProcessFinder` و `SetTunFlowAdmission` را دارد؛ این دو برای MVP اولیه اجباری نیستند و per-app routing/flow admission به مرحله جداگانه موکول می‌شود.
+- [x] `testXray` نباید هنگام اجرای managed instance در همان process فراخوانی شود؛ پردازش اعتبارسنجی فعلی از پردازش engine جدا باقی می‌ماند. هر process فقط همین AAR و یک Go runtime را بارگذاری می‌کند.
+
+**پیاده‌سازی و پذیرش (باز):**
+- [ ] بررسی امضای دقیق interfaceهای gomobile در `classes.jar` و تطبیق آن با APIهای Go بالا؛ نام و نوع متد Java بدون javap حدس زده نشود.
+- [ ] طراحی قرارداد engine session، state machine، timeout/cancellation و مدیریت امن JSON کانفیگ بدون ثبت secrets در log.
+- [ ] طراحی پردازش اختصاصی engine با مالکیت روشن `VpnService`، TUN FD و callback محافظت socket؛ پردازش validator فعلی مستقل بماند.
+- [ ] تفکیک خطاهای config، native runtime، permission و network؛ نتیجه `testXray` به‌عنوان تست اتصال استفاده نشود.
+- [ ] پیاده‌سازی Start/Stop/State با تست واحد و instrumentation؛ سپس اتصال عملی به Android `VpnService` و TUN در مرحله ۱۵.
+- مانع باز: ممیزی مجوزها/باینری همچنان برای انتشار عمومی باز است. lifecycle می‌تواند در محیط توسعه پیاده‌سازی شود، اما انتشار عمومی تا تکمیل ممیزی مجاز تلقی نمی‌شود.
