@@ -90,3 +90,8 @@ adapter واقعی فراخوانی `LibXray.invoke(String)` به‌صورت ref
 
 
 مرحله ۱۴.۱۵ د — سیم‌کشی JNI محدود به Debug — اکنون از نظر اجرای JNI واقعی روی دستگاه پذیرفته شده است. مرحله ۱۴ همچنان باز است: بررسی lifecycle رسمی start/stop، آماده‌سازی session امن و سپس اتصال به Android VpnService/TUN در مراحل بعدی انجام می‌شود. ممیزی کامل مجوزها و inventory باینری نیز پیش از انتشار عمومی باز می‌ماند. جزئیات و شواهد در [نقشه راه](docs/13-implementation-roadmap.md) ثبت شده‌اند.
+
+
+### به‌روزرسانی lifecycle موتور — 2026-12-31
+
+امضاهای Java واقعی AAR نسخه libXray v26.12.22 با `javap` تأیید شدند؛ به‌ویژه `DialerController.protectFd(long)` و اینکه هر دو ثبت Dialer و Listener از همین interface استفاده می‌کنند. adapter اولیه `runXray/stopXray/getXrayState`، تزریق `xray.tun.fd`، callbackهای socket و مدیریت DNS به شاخه اضافه شده است. تست‌های واحد نوشته شده‌اند اما هنوز اجرای محلی کاربر را نگرفته‌اند. این کد هنوز به Android `VpnService` متصل نیست و اثبات‌کننده اتصال VPN یا عبور ترافیک نیست. جزئیات و چک‌لیست پذیرش در [نقشه راه](docs/13-implementation-roadmap.md) آمده است.
