@@ -29,7 +29,8 @@
     <string name="home_connection_disconnecting_description">در حال بستن اتصال VPN هستیم.</string>
     <string name="home_connection_error_description">اتصال برقرار نشد. جزئیات خطا در مراحل بعد اضافه می‌شود.</string>
     <string name="home_connect_button">اتصال</string>
-    <string name="home_connect_unavailable_hint">اتصال واقعی پس از پیاده‌سازی موتور VPN فعال خواهد شد.</string>
+    <string name="home_disconnect_button">قطع اتصال</string>
+    <string name="home_connect_unavailable_hint">برای اتصال، ابتدا از بخش سرورها یک سرور انتخاب کن.</string>
     <string name="home_selected_server_title">سرور انتخاب‌شده</string>
     <string name="home_no_server_selected">هنوز سروری انتخاب نشده</string>
     <string name="home_server_selection_description">برای مشاهده و انتخاب سرورهای موجود وارد بخش سرورها شوید.</string>
