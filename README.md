@@ -194,3 +194,8 @@ Build و Unit Test با AAR واقعی موفق شد (50 task) و نصب APK ر�
 ### اصلاح Crash شروع سرویس VPN — 2026-12-31
 
 Logcat دستگاه نشان داد دسترسی `ConnectivityManager.getActiveNetwork()` در پردازش سرویس به مجوز `android.permission.ACCESS_NETWORK_STATE` نیاز دارد. این مجوز به Manifest اضافه شده است. اصلاح تا اجرای مجدد Build/Test و تست اتصال روی گوشی تأیید نهایی نشده است؛ جزئیات در [نقشه راه](docs/13-implementation-roadmap.md) ثبت شده‌اند.
+
+
+### اصلاح مسیر Ping پس از تست edit33 — 2026-12-31
+
+کاربر تأیید کرد کنترل‌های Pause و Stop روی گوشی درست کار می‌کنند. Logcat نشان داد خطای Ping از `VpnService.protect(socket)` و `socket_protection_failed` است. برای probe، سوکت اکنون در صورت وجود به شبکه فیزیکی ذخیره‌شده پیش از TUN با `Network.bindSocket` متصل می‌شود و `protect` فقط fallback است. این اصلاح در شاخه نسخه ۱.۰ commit شده و منتظر Build/Unit Test و تست Ping روی دستگاه است. جزئیات در [نقشه راه](docs/13-implementation-roadmap.md) ثبت شده است.
