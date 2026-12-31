@@ -762,7 +762,7 @@ Get-Item (Join-Path $inner 'AndroidManifest.xml'),(Join-Path $inner 'classes.jar
 - [x] امضاهای callback دیگر: `findProcessByConnection(String, String, long, String, long): long` و `admit(String, String, long, String, long): boolean`.
 - [x] `testXray` و managed runtime نباید در یک process هم‌زمان اجرا شوند؛ پردازش اعتبارسنجی `:xray_validation` از پردازش runtime جدا باقی می‌ماند.
 
-**۱۴.۱۶ الف — adapter چرخه‌عمر (پیاده‌سازی شده؛ Build/Test کاربر در انتظار):**
+**۱۴.۱۶ الف — adapter چرخه‌عمر (پذیرفته‌شده در 2026-12-31):**
 - [x] `ReflectiveLibXrayRuntimeInvoker.kt` اضافه شد؛ با dynamic proxy برای interfaceهای gomobile کار می‌کند تا بیلد پیش‌فرض و Release وابستگی compile-time به AAR نداشته باشند. proxyها برای طول session نگهداری می‌شوند.
 - [x] هر دو callback ثبت socket یعنی Dialer و Listener از یک `DialerController` ساخته‌شده استفاده می‌کنند؛ callback مقدار Java `long` را دریافت می‌کند.
 - [x] `LibXrayRuntimeBridge.kt` اضافه شد؛ API v3 برای خواندن state، اجرای `runXray` و `stopXray`، افزودن FD به `env.xray.tun.fd`، ثبت socket controllerها و تنظیم/بازنشانی DNS را پوشش می‌دهد.
@@ -774,23 +774,33 @@ Get-Item (Join-Path $inner 'AndroidManifest.xml'),(Join-Path $inner 'classes.jar
 - [x] کاربر اجرای `assembleDebug -Pm3vpn.enableLibXrayArtifact=true` را گزارش کرد: `BUILD SUCCESSFUL in 5s`؛ 39 actionable tasks (16 اجرا، 23 up-to-date). بسته‌بندی AAR واقعی در build Debug پذیرفته شد؛ این دستور اجرای Start/Stop native را ثابت نمی‌کند.
 - [ ] این adapter هنوز به Android `VpnService` وصل نشده است؛ هیچ TUN واقعی یا ترافیکی راه‌اندازی نمی‌کند.
 
-**گام بعدی — ۱۴.۱۶ ب: Android VpnService و TUN (طراحی فنی پیش از سیم‌کشی):**
+**۱۴.۱۶ ب — زیرساخت Android VpnService و TUN (پیاده‌سازی اولیه؛ در انتظار Build/Test):**
 - [x] قرارداد رسمی Xray TUN بررسی شد: Android/iOS باید FD خارجی را از طریق `env.xray.tun.fd` دریافت کنند و inbound با `protocol: "tun"` لازم است؛ صرف افزودن FD به کانفیگ outbound-only تونل کامل ایجاد نمی‌کند. منبع: https://github.com/XTLS/Xray-docs-next/blob/main/docs/en/config/inbounds/tun.md
 - [x] راهنمای رسمی Android بررسی شد: سرویس باید از `VpnService` ارث ببرد، با `BIND_VPN_SERVICE` و action استاندارد در Manifest ثبت شود؛ `Builder.establish()` رابط TUN را می‌سازد و `protect(fd)` برای جلوگیری از loop سوکت‌های خروجی موتور لازم است. منابع: https://developer.android.com/develop/connectivity/vpn و https://developer.android.com/reference/android/net/VpnService
 - [x] برای Android 14+ و target SDK 35، نوع foreground service باید با الزامات API 34 هماهنگ شود؛ مستند Android، `systemExempted` را برای VPN فعالِ پیکربندی‌شده در Settings مجاز می‌داند و permission متناظر را لازم می‌کند. این مجوز نباید جایگزین تأیید واقعی VPN یا پیش‌شرط‌های سیستم تلقی شود. منبع: https://developer.android.com/develop/background-work/services/fgs/service-types
-- [ ] سرویس VPN در process اختصاصی `:xray_runtime` ساخته شود؛ مالکیت TUN FD و libXray در همان process باشد و از validator `:xray_validation` جدا بماند.
-- [ ] مجوز سیستمی VPN، foreground service/notification، ساخت Builder و TUN FD، فراخوانی امن `protect(fd)` و ارسال امن دستورات Start/Stop از UI پیاده‌سازی شوند.
-- [ ] کانفیگ Xray شامل inbound نوع `tun` و outbound موجود باشد؛ مسیرهای سیستم‌عامل Android از `VpnService.Builder.addRoute` ساخته شوند، نه با فرض اینکه `autoSystemRoutingTable` لینوکسی Android را تنظیم می‌کند.
-- [ ] IPv4 و IPv6 به‌صورت صریح پوشش داده شوند؛ تا زمانی که مسیر و DNS هر دو خانواده درست پیکربندی نشده‌اند، وضعیت Connected گزارش نشود و مسیر fail-closed حفظ شود.
-- [ ] تست دستگاهی مجزا برای permission، Start/Stop، DNS، عبور واقعی ترافیک IPv4/IPv6، قطع شبکه، بازیابی و نبود نشت ترافیک طراحی شود.
+- [x] سرویس `AndroidVpnService` با process اختصاصی `:xray_runtime` اضافه شد؛ از `:xray_validation` و UI process جدا است.
+- [x] سرویس با permission سیستمی `BIND_VPN_SERVICE` محافظت شده و action استاندارد VPN را ثبت می‌کند؛ Always-on برای MVP صریحاً غیرفعال است.
+- [x] سرویس با `VpnService.prepare()` مجوز را دوباره بررسی می‌کند؛ نبود مجوز باعث fail-closed و توقف می‌شود. UI هنوز جریان درخواست مجوز را آغاز نمی‌کند.
+- [x] Foreground notification/channel و type `systemExempted` برای Android 14+ تعریف شدند؛ TUN ابتدا establish می‌شود تا سرویس VPN فعال باشد. مجوزهای FGS در Manifest اضافه شده‌اند.
+- [x] callback رسمی `protectFd(long)` به `VpnService.protect(int)` متصل شد؛ مقادیر خارج از محدوده Int رد می‌شوند.
+- [x] `AndroidTunConfigurationBuilder` inbound نوع `tun` را به config تک-outbound اضافه می‌کند و gateway prefixها را با آدرس‌های رابط Android همسان نگه می‌دارد؛ کانفیگ دارای inbound قبلی را رد می‌کند.
+- [x] `VpnService.Builder` رابط را با IPv4/IPv6، default route دو خانواده، DNS دو خانواده و MTU 1500 ایجاد می‌کند. `autoSystemRoutingTable` به Xray داده نمی‌شود؛ Android routes را مدیریت می‌کند.
+- [x] `LibXrayRuntimeBridge` تزریق FD به `env.xray.tun.fd` را در process runtime انجام می‌دهد؛ TUN descriptor تا پایان session باز نگه داشته می‌شود.
+- [x] مشخصات اولیه dual-stack تعریف شد: IPv4 `10.64.0.1/30`، IPv6 `fd64:6d33:7670::1/126`، routeهای default و DNSهای Cloudflare برای هر دو خانواده. هنوز روی شبکه واقعی تأیید نشده‌اند.
+- [x] محدودیت اندازه config برابر 128 KiB، single worker و watchdog شروع 20 ثانیه/توقف 10 ثانیه اضافه شدند؛ timeout پردازش اختصاصی runtime را خاتمه می‌دهد تا FD/Go runtime رها شوند.
+- [ ] Build و تست واحد `AndroidTunConfigurationBuilderTest` در edit جدید توسط کاربر اجرا شود.
+- [ ] جریان UI برای نمایش درخواست permission، ساخت config از سرور انتخاب‌شده و dispatch Start/Stop هنوز سیم‌کشی نشده است؛ اتصال دکمه Home عمداً غیرفعال می‌ماند.
 - [ ] ممیزی مجوزها و BOM باینری همچنان پیش از انتشار عمومی باز است؛ موفقیت build داخلی مجوز انتشار عمومی ایجاد نمی‌کند.
 
-
-- [ ] سرویس VPN در process اختصاصی runtime ساخته شود؛ مالکیت TUN FD و libXray در همان process باشد و از validator جدا بماند.
-- [ ] مجوز سیستمی VPN، foreground service/notification، ساخت Builder و TUN FD، فراخوانی protect(fd) و ارسال امن دستورات Start/Stop از UI پیاده‌سازی شوند.
-- [ ] Xray JSON دارای TUN inbound و routing/DNS معتبر ساخته شود؛ صرف تزریق FD به کانفیگ outbound-only برای VPN کافی نیست.
-- [ ] تست دستگاهی مجزا برای permission، Start/Stop، DNS، عبور واقعی ترافیک، قطع شبکه، بازیابی و نبود نشت ترافیک طراحی شود.
-- [ ] ممیزی مجوزها و BOM باینری همچنان پیش از انتشار عمومی باز است؛ موفقیت build داخلی مجوز انتشار عمومی ایجاد نمی‌کند.
 
 **وضعیت ۱۴.۱۶ الف:** Build عادی، 50 تست واحد و build با AAR واقعی همگی طبق خروجی کاربر موفق‌اند؛ زیرمرحله از نظر معیارهای همین گام پذیرفته شد. هنوز تست runtime واقعی، Android VpnService، TUN و عبور ترافیک انجام نشده است.
 - Commitهای کد: `4350b55`، `0a4c978`، `97a4754`، `69dc1fa`، `75eae5a`، `2eecc24`، `90f6e80`، `fe28e8f`، `a74e9f6`.
+
+
+#### ثبت کد اولیه ۱۴.۱۶ ب — 2026-12-31
+- [x] فایل‌های `AndroidVpnService.kt`, `AndroidVpnServiceCommands.kt`, `AndroidTunConfigurationBuilder.kt` و تست‌های واحد پیکربندی TUN به شاخه اضافه شدند.
+- [x] Manifest برای VPN service، process اختصاصی، permissionهای foreground service و اعلان‌ها به‌روز شد؛ رشته‌های اعلان فارسی و انگلیسی افزوده شدند.
+- [x] کد از نظر ساختاری برای Android 8+ نوشته شده؛ در API 34+ از `FOREGROUND_SERVICE_TYPE_SYSTEM_EXEMPTED` استفاده می‌کند. eligibility واقعی این نوع و کارکرد اعلان باید روی دستگاه Android 16 کاربر آزمایش شود.
+- [ ] Build عادی، تست واحد و build با AAR واقعی روی edit جدید در انتظار گزارش کاربر است.
+- [ ] هیچ اتصال واقعی، تست JNI runXray، permission dialog، TUN یا عبور ترافیک در این ثبت اثبات نشده است. UI عمداً هنوز به سرویس وصل نشده است.
+- [ ] ممیزی مجوزها/BOM باینری همچنان پیش‌شرط انتشار عمومی است.
