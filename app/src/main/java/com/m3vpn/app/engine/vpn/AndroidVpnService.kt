@@ -41,11 +41,15 @@ class AndroidVpnService : VpnService() {
     @Volatile
     private var nativeRuntimeTouched = false
 
+    @Volatile
+    private var latestStartId = 0
+
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
+        latestStartId = startId
         when (intent?.action) {
             ACTION_START -> startTunnel(intent.getStringExtra(EXTRA_CONFIGURATION), startId)
             ACTION_STOP -> stopTunnel(startId)
-            else -> stopSelfResult(startId)
+            else -> stopSelfResult(latestStartId)
         }
         return START_NOT_STICKY
     }
