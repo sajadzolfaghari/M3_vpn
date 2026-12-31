@@ -21,6 +21,25 @@ class IsolatedNativeValidationClientTest {
         assertEquals(NativeValidationResult.INVALID, client.validate("{}"))
     }
 
+    @Test fun nativeInvokeDiagnosticReportsValidationError() = runBlocking {
+        if (!BuildConfig.LIBXRAY_ARTIFACT_ENABLED) return@runBlocking
+        val config = """{"outbounds":[{"protocol":"vless","tag":"proxy","settings":{"vnext":[{"address":"example.com","port":443,"users":[{"id":"00000000-0000-4000-8000-000000000000","encryption":"none"}]}]}}]}"""
+        val request = org.json.JSONObject()
+            .put("apiVersion", 3)
+            .put("method", "testXray")
+            .put("payload", org.json.JSONObject().put("xrayJson", config))
+            .toString()
+        val binding = Class.forName("libXray.LibXray")
+        val response = binding.getMethod("invoke", String::class.java)
+            .invoke(null, request) as String
+        val envelope = org.json.JSONObject(response)
+        assertEquals(
+            "Native testXray error: ${envelope.optString("error")}; response: $response",
+            true,
+            envelope.optBoolean("success")
+        )
+    }
+
     @Test fun minimalConfigIsAcceptedByRealNativeCoreWhenArtifactIsOptedIn() = runBlocking {
         if (!BuildConfig.LIBXRAY_ARTIFACT_ENABLED) return@runBlocking
         val config = """{"outbounds":[{"protocol":"vless","tag":"proxy","settings":{"vnext":[{"address":"example.com","port":443,"users":[{"id":"00000000-0000-4000-8000-000000000000","encryption":"none"}]}]}}]}"""
