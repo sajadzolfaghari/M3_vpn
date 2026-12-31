@@ -650,3 +650,14 @@ Get-Item (Join-Path $inner 'AndroidManifest.xml'),(Join-Path $inner 'classes.jar
 - [ ] بررسی مجوزها و اتصال AAR واقعی؛ JNI عمداً هنوز سیم‌کشی نشده و runtime فعال نیست.
 - محدودیت: timeout فقط انتظار کلاینت را محدود می‌کند؛ native call احتمالی را قطع نمی‌کند. تا طراحی توقف سخت و بررسی مجوزها، فعال‌سازی native ممنوع است. محدودیت IPC برای fixtureهای کوچک است، نه JSONهای بزرگ.
 - Commitهای کد: 8f7d7dd، e81c213، 6de0724، 9551e87، 2864917. مرحله ۱۴ باز است.
+
+
+### مرحله ۱۴.۱۴ — آماده‌سازی کنترل‌شده artifact محلی (در حال انجام)
+- [x] بررسی منابع رسمی: release libXray v26.12.22 commit 6088b4e؛ Go package نسخه v1.261222.0 اعلام می‌کند Xray-core روی tag v26.12.22 pin شده است. مجوزهای شاخه اصلی libXray MIT و Xray-core MPL-2.0 هستند. این بررسی اولیه جایگزین ممیزی فایل‌های دقیق release و وابستگی‌های ترانزیتی نیست. منابع: https://github.com/XTLS/libXray/releases/tag/v26.12.22 ، https://pkg.go.dev/github.com/xtls/libxray@v1.261222.0 ، https://github.com/XTLS/libXray/blob/main/LICENSE ، https://github.com/XTLS/Xray-core/blob/main/LICENSE .
+- [x] افزودن ورودی اختیاری Gradle فقط برای debug با property `m3vpn.enableLibXrayArtifact=true`. حالت پیش‌فرض false؛ release و runtime تغییر نکرده‌اند.
+- [x] کنترل SHA-256 فایل محلی app/libs/libxray.aar قبل از بسته‌بندی: B398AAFBD8949A1596FEE9DD48FBEA205E4D832B56E83A3EEEA5C099A9B82470 (مقدار ثبت‌شده از بررسی قبلی کاربر؛ در این گام مستقل بازبینی نشده). فایل AAR در Git نادیده گرفته می‌شود و هیچ باینری در مخزن قرار نگرفته است.
+- [ ] تست Gradle پیش‌فرض و تست debug با artifact محلی روی محیط کاربر؛ بسته‌بندی opt-in به معنای اجرای JNI نیست.
+- [ ] استخراج و ثبت license/notice دقیق release و وابستگی‌های transitive؛ تعیین روش ارائه سورس مطابق مجوزهای قابل اعمال قبل از انتشار.
+- [ ] طراحی توقف سخت worker و جلوگیری از اجرای موازی پس از timeout؛ اتصال JNI فقط پس از حل این موارد و تست واقعی. سرویس همچنان stub و fail-closed است.
+- محدودیت: صحت AAR در build opt-in بررسی می‌شود، نه اصالت زنجیره تأمین کامل یا تطابق آن با تمام سورس‌های منتشرشده. هیچ ادعای تأیید حقوقی یا اجرای native وجود ندارد.
+- Commitهای کد: bc69919 (Gradle)، 97a74aa (.gitignore).
