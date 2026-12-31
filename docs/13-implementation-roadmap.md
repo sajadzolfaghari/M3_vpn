@@ -645,7 +645,8 @@ Get-Item (Join-Path $inner 'AndroidManifest.xml'),(Join-Path $inner 'classes.jar
 - [x] تعریف Service خصوصی در پردازش `:xray_validation`، کلاینت Messenger، صف تک‌نخی، محدودیت 128 KiB و timeout انتظار کلاینت.
 - [x] افزودن تست‌های دستگاهی برای ورودی خالی، حجم بیش‌ازحد و پاسخ fail-closed بدون کتابخانه.
 - [x] Build و Unit Test طبق گزارش کاربر 2026-12-31 روی نسخه edit9 پس از اصلاح API داخلی Coroutines (commit 7253659): clean assembleDebug موفق (18s)، testDebugUnitTest موفق (11s). هشدارهای strip و Kapt غیرمسدود بودند.
-- [ ] Instrumentation روی دستگاه هنوز اجرا/گزارش نشده است؛ هیچ اجرای مستقلی توسط ویرایشگر انجام نشده است.
+- [x] Instrumentation طبق گزارش کاربر 2026-12-31 روی دستگاه SM-A736B (Android 16): connectedDebugAndroidTest موفق (19s)، 4 تست اجرا شدند، BUILD SUCCESSFUL. پس از رفع مجوز ADB، دستگاه با وضعیت device شناسایی شد. هیچ اجرای مستقلی توسط ویرایشگر انجام نشده است.
+- پذیرش زیرساخت IPC بدون JNI تأیید شد؛ اتصال واقعی AAR، بررسی مجوزها و تست native همچنان باز است. Timeout فقط انتظار کلاینت را محدود می‌کند و توقف سخت native هنوز طراحی نشده است.
 - [ ] بررسی مجوزها و اتصال AAR واقعی؛ JNI عمداً هنوز سیم‌کشی نشده و runtime فعال نیست.
 - محدودیت: timeout فقط انتظار کلاینت را محدود می‌کند؛ native call احتمالی را قطع نمی‌کند. تا طراحی توقف سخت و بررسی مجوزها، فعال‌سازی native ممنوع است. محدودیت IPC برای fixtureهای کوچک است، نه JSONهای بزرگ.
 - Commitهای کد: 8f7d7dd، e81c213، 6de0724، 9551e87، 2864917. مرحله ۱۴ باز است.
