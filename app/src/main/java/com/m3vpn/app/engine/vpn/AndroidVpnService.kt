@@ -353,6 +353,10 @@ class AndroidVpnService : VpnService() {
 
     private fun createTunnelInterface(): ParcelFileDescriptor? {
         return Builder()
+            // The physical network is known before TUN establishment; Builder is the API
+            // that declares it at this point (VpnService.setUnderlyingNetworks requires
+            // an already-established VPN interface).
+            .setUnderlyingNetworks(underlyingNetwork?.let { arrayOf(it) })
             .setSession(getString(R.string.app_name))
             .setMtu(AndroidVpnTunnelSpec.MTU)
             .addAddress(AndroidVpnTunnelSpec.IPV4_ADDRESS, AndroidVpnTunnelSpec.IPV4_PREFIX)
@@ -439,10 +443,9 @@ class AndroidVpnService : VpnService() {
         getSystemService(NotificationManager::class.java).createNotificationChannel(channel)
     }
 
-    /** Keep Android's VPN routing metadata aligned with the physical network used by Xray. */
+    /** Remember the physical network captured before TUN establishment for the Builder and probes. */
     private fun updateUnderlyingNetwork(network: Network?) {
         underlyingNetwork = network
-        runCatching { setUnderlyingNetworks(network?.let { arrayOf(it) }) }
     }
 
     private fun closeTunDescriptorOnly() {
