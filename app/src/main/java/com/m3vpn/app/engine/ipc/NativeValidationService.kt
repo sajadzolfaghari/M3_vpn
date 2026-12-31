@@ -9,6 +9,7 @@ import android.os.Message
 import android.os.Messenger
 import android.os.Process
 import com.m3vpn.app.domain.engine.LibXrayValidationBridge
+import com.m3vpn.app.domain.engine.ReflectiveLibXrayInvoker
 import com.m3vpn.app.domain.engine.NativeValidationResult
 import java.util.concurrent.Executors
 import java.util.concurrent.TimeUnit
