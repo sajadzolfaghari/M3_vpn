@@ -35,10 +35,12 @@ class WatchdogDeadlineTest {
         marker.delete()
         val mainPid = Process.myPid()
         val first = Binding()
+        var oldPid = 0
         try {
             val baseline = first.request("NORMAL")
             assertEquals(NativeValidationResult.VALID.name, baseline.first)
             assertNotEquals(mainPid, baseline.second)
+            oldPid = baseline.second
             first.send("BLOCK")
             val until = System.nanoTime() + TimeUnit.SECONDS.toNanos(5)
             while (!marker.exists() && System.nanoTime() < until) Thread.sleep(25)
@@ -48,6 +50,7 @@ class WatchdogDeadlineTest {
                 assertEquals(NativeValidationResult.UNAVAILABLE.name, rejected.first)
                 assertEquals(baseline.second, rejected.second)
                 assertTrue("Worker was not killed", first.dead.await(12, TimeUnit.SECONDS))
+                assertFalse("Blocked request unexpectedly replied", first.hasReply())
                 assertFalse("Main test process must remain alive", mainPid == baseline.second)
             }
         } finally {
@@ -58,7 +61,7 @@ class WatchdogDeadlineTest {
             val result = recovered.request("NORMAL")
             assertEquals(NativeValidationResult.VALID.name, result.first)
             assertNotEquals(mainPid, result.second)
-            // PID reuse is theoretically possible; successful fresh bind is the recovery proof.
+            assertNotEquals("Expected a fresh worker PID (rare OS PID reuse may require retry)", oldPid, result.second)
         }
     }
 
@@ -101,6 +104,7 @@ class WatchdogDeadlineTest {
             send(config)
             return checkNotNull(replies.poll(5, TimeUnit.SECONDS)) { "No response for $config" }
         }
+        fun hasReply(): Boolean = replies.isNotEmpty()
         override fun close() {
             try { context.unbindService(connection) } catch (_: IllegalArgumentException) { }
         }
