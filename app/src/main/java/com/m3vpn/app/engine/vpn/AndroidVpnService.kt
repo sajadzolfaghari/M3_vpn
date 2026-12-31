@@ -310,27 +310,23 @@ class AndroidVpnService : VpnService() {
                 runCatching {
                     // Resolve on the physical network captured before TUN establishment.
                     // Resolving through the VPN itself can deadlock the probe on tunnel DNS.
-                    val probeNetwork = underlyingNetwork
-                    val endpoint = runCatching {
-                        probeNetwork?.getAllByName(host)?.firstOrNull()
-                    }.getOrNull() ?: InetAddress.getAllByName(host).first()
-                    val samples = (0 until 3).mapNotNull {
+                    val probeNetwork = checkNotNull(underlyingNetwork) { "ping_no_physical_network" }
+                    val endpoint = probeNetwork.getAllByName(host).first()
+                    check(underlyingNetwork == probeNetwork) { "ping_network_changed_during_dns" }
+                    val samples = (0 until 3).map {
                         runCatching {
                             Socket().use { socket ->
-                                if (probeNetwork != null) probeNetwork.bindSocket(socket)
-                                else check(protect(socket)) { "socket_protection_failed_no_underlying_network" }
+                                probeNetwork.bindSocket(socket)
                                 val target = InetSocketAddress(endpoint, port)
-                                val startedAt = SystemClock.elapsedRealtime()
+                                val startedAt = SystemClock.elapsedRealtimeNanos()
                                 socket.connect(target, PING_TIMEOUT_MS)
-                                val elapsed = SystemClock.elapsedRealtime() - startedAt
+                                val elapsed = (SystemClock.elapsedRealtimeNanos() - startedAt) / 1_000_000L
                                 val sample = TcpProbeSample(elapsed, underlyingNetwork == probeNetwork, socket.isConnected && socket.remoteSocketAddress == target)
-                                check(TcpProbePolicy.isTrusted(sample)) { "ping_sample_rejected" }
-                                elapsed
+                                sample
                             }
-                        }.getOrNull()
+                        }.getOrNull() ?: TcpProbeSample(0, false, false)
                     }
-                    check(samples.size >= 2) { "insufficient_ping_samples" }
-                    TcpProbePolicy.median(samples)
+                    TcpProbePolicy.aggregate(samples)
                 }.onFailure { error ->
                     Log.w(TAG, "TCP ping probe failed: $host:$port", error)
                 }.getOrNull()
