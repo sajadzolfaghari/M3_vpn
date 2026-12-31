@@ -269,3 +269,6 @@ edit39: کاربر build/unit/install موفق و Ping Failed را گزارش ک
 
 
 edit40: کاربر Build/Unit/Install موفق و تست دستگاه گزارش کرد. protect روی Socket تازه false؛ اتصال bind شده بدون protect برابر 1ms و سه نمونه 1ms، شبکه پایدار. این عدد برای رتبه‌بندی معتبر نشده؛ علت احتمالی ایجاد نشدن fd پیش از protect در edit41 بررسی می‌شود. مقایسه bind قبل از protect و Network.socketFactory؛ UI و سیاست بدون تغییر. جزئیات در نقشه راه.
+
+
+edit41: کاربر build/unit/install موفق؛ protect بعد از bind 2ms، factory 1ms، bind معمولی 4ms؛ نمونه‌های اصلی 3/3/0ms و Failed طبق آستانه 5ms. edit42 commit cbd7899 فقط لاگ پورت محلی و زمان میکروثانیه برای تطبیق با Xray؛ مسیر و اعتبار Ping هنوز تأیید نشده. جزئیات در نقشه راه.
