@@ -993,5 +993,16 @@ Get-Item (Join-Path $inner 'AndroidManifest.xml'),(Join-Path $inner 'classes.jar
 - Logcat روی SM-A736B نشان داد probe به endpoint عددی `102.177.189.2:2087` می‌رسد، اما `VpnService.protect(socket)` مقدار false برمی‌گرداند و خطای `socket_protection_failed` ثبت می‌شود؛ بنابراین شکست در مرحله خارج‌کردن سوکت از VPN است، نه در resolve دامنه یا دسترسی به پورت.
 - مسیر Ping اصلاح شد: وقتی شبکه فیزیکی پیش از ایجاد TUN در دسترس است، سوکت تازه با `underlyingNetwork.bindSocket(socket)` مستقیماً به همان شبکه bind می‌شود. `protect(socket)` فقط fallback زمانی است که شبکه فیزیکی ثبت نشده باشد.
 - این تغییر فقط probe را لمس می‌کند و در مسیر Start/Stop موتور یا TUN دخالت ندارد.
-- [ ] Build و Unit Test نسخه edit34 و تست واقعی Ping روی گوشی هنوز در انتظار است. معیار پذیرش: نمایش latency تازه در Home؛ در صورت شکست، Logcat باید علت شبکه‌ای دقیق‌تری ارائه کند.
+- [x] کاربر در edit34 دستور `clean testDebugUnitTest assembleDebug "-Pm3vpn.enableLibXrayArtifact=true"` را با `BUILD SUCCESSFUL` (۵۰ task؛ ۴۹ اجرا، ۱ up-to-date) گزارش کرد؛ نصب APK نیز با `adb install -r` موفق شد.
+- [x] کاربر تأیید کرد Ping پس از bind شدن سوکت به `underlyingNetwork` روی گوشی موفق است؛ بنابراین TCP latency endpoint در Home عملاً کار می‌کند.
 - Pause/Resume/Stop در edit33 توسط کاربر روی گوشی تأیید شد؛ این پذیرش از اصلاح جدید Ping مستقل است.
+
+
+### پذیرش Ping و Build — edit34 / 2026-12-31
+
+- [x] هشدارهای strip کتابخانه‌های native و deprecation در Notification.Builder.addAction غیرمسدودکننده بودند.
+- [x] اجرای `clean testDebugUnitTest assembleDebug "-Pm3vpn.enableLibXrayArtifact=true"` موفق بود: `BUILD SUCCESSFUL` در ۱۷ ثانیه، ۵۰ task (۴۹ اجرا، ۱ up-to-date).
+- [x] نصب APK روی دستگاه با `adb install -r` موفق شد. تلاش اول به‌علت مقداردهی‌نشدن متغیرهای `$adb` و `$device` در همان PowerShell ناموفق بود؛ پس از تعریف مسیر ADB و serial، نصب با `Success` پایان یافت.
+- [x] کاربر تأیید کرد Ping نیز روی دستگاه موفق شده است. علت شکست قبلی `protect(socket) == false` بود؛ اتصال سوکت probe به شبکه فیزیکی ذخیره‌شده با `Network.bindSocket` مشکل را برطرف کرد.
+- [x] در کنار پذیرش قبلی Pause و Stop، اکنون چرخه اتصال پایه، کنترل‌های اعلان و TCP Ping روی گوشی به‌صورت عملی تأیید شده‌اند.
+- [ ] تست مستقل Resume پس از Pause، عبور IPv4/IPv6، DNS، قطع/وصل شبکه، جلوگیری از نشت و پایداری طولانی‌مدت هنوز انجام نشده‌اند. تا اجرای تست‌های اختصاصی، درباره نبود نشت یا پوشش کامل شبکه ادعایی نمی‌شود.
