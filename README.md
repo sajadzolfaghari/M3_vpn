@@ -260,3 +260,6 @@ edit37: کاربر شکست compile Kotlin به علت تکرار @Volatile را
 
 
 edit38: کاربر Build و Unit Test و نصب موفق، اتصال VPN موفق و شکست Ping را گزارش کرد. علت شکست هنوز مشخص نیست؛ لاگ دستگاه برای تفکیک DNS، شبکه و نمونه‌های نامعتبر لازم است.
+
+
+Ping diagnostics: edit38 log confirms TUN-to-proxy traffic observed, not successful end-to-end connectivity. Per-sample exceptions were suppressed in code. Commit 00178fa adds logs for physical network, DNS family, sample elapsed/trust and aggregate; no endpoint address logged in new diagnostics. Build/unit/device verification pending; no ping policy change. Next: targeted logcat test on device.
