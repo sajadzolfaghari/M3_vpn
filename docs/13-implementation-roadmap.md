@@ -708,3 +708,9 @@ Get-Item (Join-Path $inner 'AndroidManifest.xml'),(Join-Path $inner 'classes.jar
 - [ ] آماده‌سازی THIRD_PARTY_NOTICES، متن مجوزها، لینک/آرشیو سورس pinned و تغییرات احتمالی؛ کنترل مجوزهای transitive، Go runtime، generated bindings و ابزارهای build. مجوزهای test-only/build-only جدا شوند.
 - [ ] بررسی حقوقی و تأیید انتشار پیش از توزیع عمومی. برای JNI آزمایشی داخلی، مسیر runtime فعلاً غیرفعال است؛ هیچ ادعای تکمیل ممیزی یا اجازه انتشار داده نمی‌شود.
 - تصمیم: ممیزی اولیه منابع upstream انجام شده ولی گام ۱۴.۱۵ ج باز می‌ماند. JNI واقعی تا تکمیل بررسی لازم برای تصمیم داخلی یا تأیید صریح کاربر درباره دامنه ریسک فعال نمی‌شود. منابع و SHAهای GitHub connector مستقل از باینری محلی بررسی شدند.
+
+#### نتیجه تست محلی edit13 — 2026-12-31
+- [x] کاربر scripts/inspect-libxray-license-inputs.ps1 را پس از Process execution policy bypass اجرا کرد. AAR محلی SHA256 B398AAFBD8949A1596FEE9DD48FBEA205E4D832B56E83A3EEEA5C099A9B82470 مطابق hash مورد انتظار داشت. گزارش libxray-license-inputs.txt ساخته و خوانده شد.
+- [x] نتیجه اسکن بیرونی AAR: Matching entries: 0. این فقط نتیجه الگوی اسکن فعلی است؛ اثبات فقدان مجوز یا نبودن metadata در nested JAR/native نیست.
+- [ ] بررسی بازگشتی classes.jar و libs/*.jar، استخراج manifest و build metadata در صورت وجود. بررسی go version -m در فایل‌های libgojni.so در صورت وجود ابزار Go مناسب؛ تطبیق نسخه‌های واقعی با upstream و تهیه BOM/notice.
+- تصمیم: اصالت AAR محلی دوباره تأیید شد. ممیزی کامل توزیع همچنان باز است؛ نتیجه صفر نباید به‌عنوان نبود مجوز تفسیر شود. هیچ تست JNI یا build جدیدی در این گام انجام نشده است.
