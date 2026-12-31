@@ -879,3 +879,14 @@ Get-Item (Join-Path $inner 'AndroidManifest.xml'),(Join-Path $inner 'classes.jar
 - [ ] کاهش واقعی حجم باید با ساخت APK جدید و مقایسه اندازه تأیید شود؛ هنوز خروجی کاربر دریافت نشده است.
 - [ ] کاربر گزارش کرده با زدن Open برنامه بلافاصله بسته می‌شود و آیکون M3 VPN در فهرست برنامه‌ها پیدا نیست. Manifest فعلی دارای MAIN/LAUNCHER و label برابر M3 VPN است؛ علت Crash هنوز بدون Logcat قابل تعیین نیست.
 - [ ] برای تشخیص، باید نصب بودن package، launcher resolution و stack trace شامل `FATAL EXCEPTION` از دستگاه Android 16 دریافت شود. تا پیش از دریافت Logcat علت Crash حدس زده نمی‌شود.
+
+
+### تشخیص و اصلاح Crash راه‌اندازی — edit25 (2026-12-31)
+
+- [x] کاربر در edit25 دستور `clean testDebugUnitTest assembleDebug -Pm3vpn.enableLibXrayArtifact=true` را با `BUILD SUCCESSFUL` گزارش کرد؛ ۵۰ task (۴۹ اجرا، ۱ up-to-date).
+- [x] اندازه APK گزارش‌شده پس از محدودکردن ABIها: **77.06 MB**؛ در مقایسه با گزارش قبلی 149 MB کاهش قابل‌توجه دارد، اما APK هنوز حجیم است و بهینه‌سازی بیشتر به بعد موکول می‌شود.
+- [x] package در پروفایل اصلی Android (User 0) نصب بود و `adb install -r` نیز موفق شد. خطای قبلی `pm list packages` به Secure Folder / User 150 مربوط بود و دلیل Crash نبود.
+- [x] Logcat واقعی علت Crash را مشخص کرد: `IllegalStateException: No ActivityResultRegistryOwner was provided via LocalActivityResultRegistryOwner` در `M3VpnApp.kt` هنگام ساخت `rememberLauncherForActivityResult` داخل مقصد Home در NavHost.
+- [x] launcher درخواست مجوز VPN و state درخواست در انتظار از داخل مقصد Home به سطح اصلی `M3VpnApp`، بالاتر از NavHost، منتقل شدند تا lifecycle owner از Activity اصلی در دسترس باشد. Commit: `b0d91f80cb4467af3597f261c05d4ca2d0d48b3f`.
+- [ ] اصلاح Crash هنوز نیازمند Build/Unit Test و نصب/اجرای مجدد روی گوشی است. تا دریافت نتیجه تست، رفع Crash قطعی تلقی نمی‌شود.
+- [ ] بعد از بازشدن پایدار برنامه، جریان اجازه VPN و Start/Stop سرویس باید جداگانه روی دستگاه تست شود؛ عبور ترافیک هنوز تأیید نشده است.
