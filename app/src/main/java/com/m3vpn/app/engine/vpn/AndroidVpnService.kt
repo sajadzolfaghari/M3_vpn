@@ -69,19 +69,30 @@ class AndroidVpnService : VpnService() {
     override fun onCreate() {
         super.onCreate()
         val manager = getSystemService(ConnectivityManager::class.java)
+        // A default-network callback can report our own VPN after TUN starts.
+        // Observe only non-VPN Internet networks and never seed from activeNetwork.
+        fun selectPhysical(excluded: Network? = null) {
+            val selected = manager.allNetworks.firstOrNull { candidate ->
+                candidate != excluded &&
+                    manager.getNetworkCapabilities(candidate)?.let { caps ->
+                        caps.hasCapability(android.net.NetworkCapabilities.NET_CAPABILITY_INTERNET) &&
+                            caps.hasCapability(android.net.NetworkCapabilities.NET_CAPABILITY_NOT_VPN)
+                    } == true
+            }
+            applyUnderlyingNetwork(selected)
+        }
+        val request = android.net.NetworkRequest.Builder()
+            .addCapability(android.net.NetworkCapabilities.NET_CAPABILITY_INTERNET)
+            .addCapability(android.net.NetworkCapabilities.NET_CAPABILITY_NOT_VPN)
+            .build()
         val callback = object : ConnectivityManager.NetworkCallback() {
-            override fun onAvailable(network: Network) {
-                applyUnderlyingNetwork(network)
-            }
-
-            override fun onLost(network: Network) {
-                // Ignore a late loss callback for a network already replaced by a newer one.
-                if (underlyingNetwork == network) applyUnderlyingNetwork(null)
-            }
+            override fun onAvailable(network: Network) { selectPhysical() }
+            override fun onLost(network: Network) { selectPhysical(network) }
         }
         networkCallback = callback
-        runCatching { manager.registerDefaultNetworkCallback(callback) }
-            .onFailure { Log.w(TAG, "Unable to register default network callback", it) }
+        runCatching { manager.registerNetworkCallback(request, callback) }
+            .onSuccess { selectPhysical() }
+            .onFailure { Log.w(TAG, "Unable to register physical network callback", it) }
     }
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
