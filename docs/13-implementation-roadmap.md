@@ -946,3 +946,10 @@ Get-Item (Join-Path $inner 'AndroidManifest.xml'),(Join-Path $inner 'classes.jar
 - [ ] هنوز تست‌های مستقل DNS، IPv4/IPv6، قطع شبکه، بازیابی و leak test انجام نشده‌اند.
 
 **فایل‌های اصلی تغییرکرده:** `AndroidManifest.xml`, `M3VpnApp.kt`, `AndroidVpnService.kt`, `AndroidVpnServiceCommands.kt`, `VpnConnectionEvents.kt`, `BroadcastConnectionRepository.kt`, `ConnectionRepository.kt`, `AppContainer.kt`, `HomeViewModel.kt`, `HomeScreen.kt`, `PingResult.kt` و رشته‌های فارسی/انگلیسی.
+
+
+### اصلاح خطاهای کامپایل edit28 — 2026-12-31
+
+- [x] پس از دریافت خطاهای Build از کاربر، مشخص شد repository جایگزین/Placeholder رابط جدید `ConnectionRepository.ping` را پیاده‌سازی نکرده بود؛ `MutableStateFlow(PingResult())` و getter متناظر به آن افزوده شد.
+- [x] ثابت `ACTION_PING` در companion object سرویس VPN تعریف شد تا dispatch سرویس و فرمان Ping به یک action واحد متصل شوند.
+- [ ] اصلاحات سورس commit شده‌اند، اما هنوز Build، Unit Test و تست دستگاهی مجدد اجرا نشده‌اند؛ تا دریافت نتیجه کاربر، edit28 پذیرفته‌شده محسوب نمی‌شود.
