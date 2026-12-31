@@ -28,6 +28,7 @@ import kotlinx.coroutines.launch
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.platform.LocalClipboardManager
 import androidx.compose.ui.unit.dp
 import com.m3vpn.app.R
 import com.m3vpn.app.domain.model.Server
@@ -285,6 +286,8 @@ private fun ServerEditorDialog(
     var name by remember(initialServer?.id) { mutableStateOf(initialServer?.name.orEmpty()) }
     var config by remember(initialServer?.id) { mutableStateOf(initialServer?.config.orEmpty()) }
     var parseError by remember(initialServer?.id) { mutableStateOf(false) }
+    var clipboardEmpty by remember(initialServer?.id) { mutableStateOf(false) }
+    val clipboardManager = LocalClipboardManager.current
 
     val parsedConfig = remember(config) {
         if (config.isBlank()) null else runCatching { ServerConfigParser.parse(config) }.getOrNull()
@@ -302,6 +305,31 @@ private fun ServerEditorDialog(
         },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.End,
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    TextButton(onClick = {
+                        val pasted = clipboardManager.getText()?.text.orEmpty()
+                        if (pasted.isBlank()) {
+                            clipboardEmpty = true
+                        } else {
+                            config = pasted
+                            parseError = false
+                            clipboardEmpty = false
+                        }
+                    }) {
+                        Text(stringResource(R.string.subscription_paste))
+                    }
+                }
+                if (clipboardEmpty) {
+                    Text(
+                        text = stringResource(R.string.servers_clipboard_empty),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.error
+                    )
+                }
                 OutlinedTextField(
                     value = config,
                     onValueChange = {
