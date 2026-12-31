@@ -334,7 +334,9 @@ class AndroidVpnService : VpnService() {
                             }
                             val start = SystemClock.elapsedRealtimeNanos()
                             it.connect(InetSocketAddress(endpoint, port), PING_TIMEOUT_MS)
-                            (SystemClock.elapsedRealtimeNanos() - start) / 1_000_000L
+                            val elapsedNanos = SystemClock.elapsedRealtimeNanos() - start
+                            Log.i(TAG, "TCP ping diagnostic mode=$mode localPort=${it.localPort} elapsedUs=${elapsedNanos / 1_000L}")
+                            elapsedNanos / 1_000_000L
                         }
                     }.onFailure { error ->
                         Log.w(TAG, "TCP ping diagnostic mode=$mode failed", error)
@@ -351,9 +353,10 @@ class AndroidVpnService : VpnService() {
                                 val target = InetSocketAddress(endpoint, port)
                                 val startedAt = SystemClock.elapsedRealtimeNanos()
                                 socket.connect(target, PING_TIMEOUT_MS)
-                                val elapsed = (SystemClock.elapsedRealtimeNanos() - startedAt) / 1_000_000L
+                                val elapsedNanos = SystemClock.elapsedRealtimeNanos() - startedAt
+                                val elapsed = elapsedNanos / 1_000_000L
                                 val sample = TcpProbeSample(elapsed, underlyingNetwork == probeNetwork, socket.isConnected && socket.remoteSocketAddress == target)
-                                Log.i(TAG, "TCP ping sample=${index + 1} elapsedMs=$elapsed networkUnchanged=${sample.networkUnchanged} endpointVerified=${sample.endpointVerified} trusted=${TcpProbePolicy.isTrusted(sample)}")
+                                Log.i(TAG, "TCP ping sample=${index + 1} localPort=${socket.localPort} elapsedUs=${elapsedNanos / 1_000L} elapsedMs=$elapsed networkUnchanged=${sample.networkUnchanged} endpointVerified=${sample.endpointVerified} trusted=${TcpProbePolicy.isTrusted(sample)}")
                                 sample
                             }
                         }.onFailure { error ->
