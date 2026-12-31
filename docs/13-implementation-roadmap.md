@@ -1169,3 +1169,9 @@ Ping diagnostics: edit38 log confirms TUN-to-proxy traffic observed, not success
 - [x] کاربر Build/unit task/install edit42 را موفق گزارش کرد. هر شش پورت مبدأ دقیقاً با ورودی tun-in Xray تطبیق داشتند (سه روش و سه نمونه اصلی، 1.7 تا 4.4ms). همه از تونل عبور کردند؛ endpointVerified و networkUnchanged اثبات bypass نیستند. شرط 5ms همه نمونه‌های اصلی را رد کرد و UI Failed شد.
 - [~] edit43: فقط یک روش تشخیصی جدید network_then_protect اضافه شد: ابتدا Network.bindSocket سپس VpnService.protect و بعد connect. مقایسه ترتیب معکوس با protect_after_bind؛ پورت مبدأ برای تطبیق. سیاست 5ms، مسیر نمونه‌های اصلی و UI عمداً تغییر نکرده‌اند تا bypass بدون شاهد پذیرفته نشود.
 - [ ] Build/unit/device edit43 و تطبیق پورت جدید با tun-in؛ نبود لاگ به تنهایی اثبات کامل bypass نیست، اما تطبیق مثبت اثبات ورود به TUN است. در صورت تأیید مسیر مستقیم، نمونه‌های اصلی و سیاست latency بازبینی شوند. HTTPS/Gemini همچنان باز. فرضیه تغییر edit36 نیازمند مقایسه کد تاریخی است.
+
+
+### 14.17.3 — edit43 دستگاه / edit44
+- [x] کاربر clean build/unit task/install موفق edit43 را گزارش کرد. هفت پورت (39129، 58878، 58880، 58886، 58894، 58906، 58920) با tun-in تطبیق داشتند؛ حتی network_then_protect وارد تونل شد. سه نمونه 1ms به علت آستانه 5ms رد شدند. ترتیب معکوس به‌تنهایی کافی نبود.
+- [~] edit44: تشخیص protect_only بدون Network.bindSocket پس از ایجاد fd اضافه شد؛ localAddress نیز برای تشخیص مبدأ تونل در لاگ موقت ثبت می‌شود. روش اصلی و سیاست بدون تغییر. هدف مقایسه سوکت محافظت‌شده با روش‌های قبلی و بررسی شبکه پیش‌فرض; عدم ورود به TUN به تنهایی اثبات شبکه مورد نظر نیست. Build/unit/device باز است.
+- [ ] در صورت شکست protect_only بررسی ساختار VpnService و callback native؛ در صورت موفقیت بررسی شبکه فیزیکی و سپس اصلاح نمونه اصلی. Ping معتبر و HTTPS/Gemini هنوز باز. آدرس‌های دستگاه در مستند عمومی ثبت نشوند.
