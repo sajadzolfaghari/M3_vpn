@@ -734,7 +734,7 @@ Get-Item (Join-Path $inner 'AndroidManifest.xml'),(Join-Path $inner 'classes.jar
 - [ ] استخراج بازگشتی `classes.jar` و metadata داخلی `libgojni.so` و تعیین نسخه‌های واقعاً انتخاب‌شده در build؛ در صورت نبود build metadata قابل اتکا، محدودیت artifact رسمی صریحاً ثبت شود.
 - [ ] تولید `THIRD_PARTY_NOTICES` فقط بر مبنای اجزای اثبات‌شده؛ وابستگی نامشخص نباید با حدس یا صرفاً از روی go.mod وارد فهرست قطعی شود.
 - [ ] بازبینی نهایی مجوزها و روش ارائه سورس پیش از انتشار عمومی. بررسی فعلی حقوقی قطعی نیست.
-- تصمیم اجرایی: برای جلوگیری از تکرار تست‌های کم‌ارزش، مرحله بعد ابتدا بررسی استاتیک کلاس‌های Java و قرارداد JNI در برابر release دقیق `v26.12.22` و آماده‌سازی adapter در حالت debug/opt-in است. فعال‌سازی مسیر production و اتصال واقعی VPN تا زمان اثبات قرارداد و تکمیل تصمیم مجوزها انجام نمی‌شود. هیچ تست جدیدی از کاربر در این گام درخواست نشده است.
+- تصمیم اجرایی: بررسی قرارداد JNI انجام شد و adapter در گام ۱۴.۱۵ د به‌صورت Debug/opt-in به سرویس watchdogدار متصل شد. گام بعد فقط یک دور build + تست واحد + تست دستگاهی هدفمند برای اثبات بارگذاری JNI و `testXray` است؛ تست‌های fixture قبلی تکرار نمی‌شوند مگر در صورت شکست. فعال‌سازی مسیر production و اتصال واقعی VPN تا تکمیل بررسی مجوزها و lifecycle انجام نمی‌شود.
 
 
 ### مرحله ۱۴.۱۵ د — سیم‌کشی JNI محدود به Debug (2026-12-31)
@@ -744,8 +744,8 @@ Get-Item (Join-Path $inner 'AndroidManifest.xml'),(Join-Path $inner 'classes.jar
 - [x] فراخوانی متد static `invoke(String)` که ورودی/خروجی JSON را به libXray منتقل می‌کند؛ ساختار درخواست API v3 و `testXray` در `LibXrayValidationCodec` ثابت می‌ماند.
 - [x] اتصال adapter به مسیر پیش‌فرض `NativeValidationService`. اجرای JNI فقط در پردازش جداگانه `:xray_validation` و زیر watchdog هشت‌ثانیه‌ای انجام می‌شود.
 - [x] محدودیت Gradle حفظ شد: AAR فقط با `-Pm3vpn.enableLibXrayArtifact=true` و فقط برای Debug اضافه می‌شود؛ checksum قبل از بسته‌بندی بررسی می‌شود. هیچ AAR یا .so به Git اضافه نشده است.
-- [ ] بیلد و تست واحد پس از تغییر adapter و یک اجرای واقعی `testXray` روی دستگاه ARM64؛ این اولین تستی است که واقعاً JNI را لمس می‌کند و از تست fixture قبلی متفاوت است.
-- [ ] بررسی نتیجه لاگ/رفتار بدون افشای کانفیگ یا خطای native؛ انتظار: پاسخ معتبر VALID یا UNAVAILABLE، عدم crash پردازش اصلی و timeout سخت در پردازش اختصاصی.
+- [ ] اجرای یکپارچه `clean assembleDebug testDebugUnitTest connectedDebugAndroidTest` با AAR opt-in؛ تست جدید `minimalConfigIsAcceptedByRealNativeCoreWhenArtifactIsOptedIn` فقط در حالت opt-in یک کانفیگ freedom حداقلی را از JNI عبور می‌دهد. این اولین تستی است که واقعاً JNI را لمس می‌کند و از fixture قبلی متفاوت است.
+- [ ] پذیرش نتیجه تست JNI: پاسخ VALID برای کانفیگ حداقلی، عدم crash پردازش اصلی و حفظ watchdog پردازش اختصاصی. در صورت شکست فقط همان علت مشخص بررسی می‌شود.
 - محدودیت مهم: `testXray` فقط ساخت و بستن Core را بررسی می‌کند؛ Start، ایجاد TUN، مجوز VPN، اتصال شبکه، DNS و پایداری تونل را آزمایش نمی‌کند. پاسخ منفی فعلاً به‌صورت UNAVAILABLE طبقه‌بندی می‌شود تا خطای پیکربندی با خطای زیرساخت اشتباه نشود.
 - وضعیت: کد adapter و wiring ثبت شده‌اند؛ هنوز هیچ ادعایی درباره موفقیت build پس از این تغییر یا اجرای JNI واقعی وجود ندارد. Release همچنان AAR را دریافت نمی‌کند و مسیر production اتصال فعال نشده است.
 - Commitهای کد: `81ae85f`، `91fdf2c`، `b0149ac`، `32c43ca`.
