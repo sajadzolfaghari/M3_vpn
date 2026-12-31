@@ -350,7 +350,7 @@ class AndroidVpnService : VpnService() {
             if (result == XrayRuntimeStopResult.Stopped || result == XrayRuntimeStopResult.AlreadyStopped) {
                 nativeRuntimeTouched = false
                 closeTunInterface()
-                updateUnderlyingNetwork(null)
+                applyUnderlyingNetwork(null)
                 paused = true
                 updateNotification(getString(R.string.vpn_notification_paused))
                 VpnConnectionEvents.publish(this, VpnConnectionEvents.STATE_PAUSED, activeServerId)
