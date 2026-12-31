@@ -148,3 +148,10 @@ adapter واقعی فراخوانی `LibXray.invoke(String)` به‌صورت ref
 
 - Native packaging is now restricted to Android ARM ABIs (`arm64-v8a`, `armeabi-v7a`); x86 variants are excluded to reduce phone APK size. New build size is pending verification.
 - A startup crash was reported on device. The manifest contains a launcher activity; root cause remains open pending Android Logcat stack trace.
+
+
+### اصلاح Crash راه‌اندازی — 2026-12-31
+
+- Logcat گوشی علت Crash را مشخص کرد: نبودن `LocalActivityResultRegistryOwner` هنگام فراخوانی `rememberLauncherForActivityResult` از داخل مقصد Home در NavHost.
+- launcher درخواست مجوز VPN به سطح اصلی `M3VpnApp` و بالاتر از NavHost منتقل شد (commit `b0d91f80cb4467af3597f261c05d4ca2d0d48b3f`). Build و تست دستگاهی این اصلاح هنوز در انتظار است.
+- APK پس از محدودسازی ABI به ARM در edit25 برابر **77.06 MB** گزارش شد؛ کاهش نسبت به 149 MB اولیه تأیید شد، اما حجم همچنان نیازمند بررسی و بهینه‌سازی بیشتر است.
