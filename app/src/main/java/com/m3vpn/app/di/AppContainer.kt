@@ -33,6 +33,7 @@ class AppContainer(context: Context) {
     val preferences = preferencesRepository.preferences
 
     fun observeConnectionState() = ObserveConnectionStateUseCase(connectionRepository)
+    fun observePing() = connectionRepository.ping
 
     suspend fun setLanguage(language: String) = preferencesRepository.setLanguage(language)
     suspend fun setSelectedProfile(profile: String) = preferencesRepository.setSelectedProfile(profile)
