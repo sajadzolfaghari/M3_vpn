@@ -697,3 +697,14 @@ Get-Item (Join-Path $inner 'AndroidManifest.xml'),(Join-Path $inner 'classes.jar
 - [x] connectedDebugAndroidTest با AAR فعال روی SM-A736B / Android 16 موفق (۳۶ ثانیه، ۵ تست، BUILD SUCCESSFUL؛ ۲۹ task اجرا از ۶۸). ADB با وضعیت device. هشدارهای Kapt و strip غیرمسدود.
 - [x] پذیرش سناریوی مصنوعی watchdog بر اساس موفقیت مجموعه ۵ تست؛ شامل مرگ Binder، رد درخواست موازی و بازیابی سرویس طبق تست افزوده‌شده. گزارش خلاصه نام تک‌تک تست‌ها را نشان نمی‌دهد؛ ویرایشگر اجرا را مستقلاً انجام نداده است.
 - [ ] ممیزی دقیق license/notice نسخه release و وابستگی‌ها، سپس JNI واقعی و تست مستقل. موفقیت fixture اثبات رفتار native واقعی نیست. مرحله ۱۴ باز است.
+
+### مرحله ۱۴.۱۵ ج — ممیزی اولیه مجوزها (2026-12-31، باز)
+- [x] فایل LICENSE دقیق tag v26.12.22 در مخزن XTLS/libXray از GitHub connector خوانده شد: MIT، copyright 2023-2025 XTLS، blob 9e37e4c267e060f030f9c6d1545ee42487c5cee0. نگهداری متن مجوز و copyright در توزیع الزامی است. https://github.com/XTLS/libXray/blob/v26.12.22/LICENSE
+- [x] فایل LICENSE دقیق tag v26.12.22 در XTLS/Xray-core خوانده شد: MPL-2.0، blob a612ad9813b006ce81d1ee438dd784da99a54007. منبع رسمی: https://www.mozilla.org/en-US/MPL/2.0/ ؛ توزیع executable مستلزم اطلاع‌رسانی نحوه دریافت source covered به روش معقول است (بند 3.2)، و notices باید حفظ شوند. این بررسی حقوقی قطعی نیست.
+- [x] go.mod دقیق libXray tag v26.12.22 خوانده شد (blob c24908dad77080e186966b5d89f628a15600d52e): Xray-core pseudo-version v1.260327.1-0.20261222153708-cb0b20ee851d؛ release Xray-core v26.12.22 commit cb0b20e طبق https://github.com/XTLS/Xray-core/releases . فایل go.mod مخزن libXray، dependencyهای مستقیم و غیرمستقیم متعددی را نشان می‌دهد؛ با BOM نهایی AAR یکسان فرض نمی‌شود.
+- [x] ابزار محلی scripts/inspect-libxray-license-inputs.ps1 برای ثبت SHA256 و فهرست فایل‌های LICENSE/COPYING/NOTICE/AUTHORS/go.mod/go.sum در AAR و source ZIP اختیاری. Commit 16a30fb. اجرای محلی هنوز انجام نشده است.
+- [ ] ثبت گزارش محلی AAR و source ZIP؛ استخراج متن notices و بررسی کلاس‌های jars و native ABI؛ تهیه inventory از dependencyهای واقعاً لینک‌شده، build metadata و go version -m در صورت دسترسی.
+- [ ] تعیین BOM دقیق artifact رسمی؛ build script upstream می‌تواند go.mod/go.sum را بازسازی کند، پس go.mod tag به‌تنهایی اثبات dependencyهای AAR نیست. اگر build manifest رسمی یا reproducible build در دسترس نبود، این محدودیت باید صریحاً ثبت شود.
+- [ ] آماده‌سازی THIRD_PARTY_NOTICES، متن مجوزها، لینک/آرشیو سورس pinned و تغییرات احتمالی؛ کنترل مجوزهای transitive، Go runtime، generated bindings و ابزارهای build. مجوزهای test-only/build-only جدا شوند.
+- [ ] بررسی حقوقی و تأیید انتشار پیش از توزیع عمومی. برای JNI آزمایشی داخلی، مسیر runtime فعلاً غیرفعال است؛ هیچ ادعای تکمیل ممیزی یا اجازه انتشار داده نمی‌شود.
+- تصمیم: ممیزی اولیه منابع upstream انجام شده ولی گام ۱۴.۱۵ ج باز می‌ماند. JNI واقعی تا تکمیل بررسی لازم برای تصمیم داخلی یا تأیید صریح کاربر درباره دامنه ریسک فعال نمی‌شود. منابع و SHAهای GitHub connector مستقل از باینری محلی بررسی شدند.
