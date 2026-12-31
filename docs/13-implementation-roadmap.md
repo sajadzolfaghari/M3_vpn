@@ -681,3 +681,12 @@ Get-Item (Join-Path $inner 'AndroidManifest.xml'),(Join-Path $inner 'classes.jar
 - [ ] ممیزی license/notice دقیق release و وابستگی‌ها، سپس اتصال RealLibXrayInvoker در گام جداگانه. هیچ JNI جدیدی در این گام فعال نشده و runtime همچنان fail-closed است.
 - محدودیت: کد watchdog و teardown پس از موفقیت بیلد و تست‌های موجود، تا زمان آزمون اختصاصی در حد پیاده‌سازی اولیه است؛ فعال‌سازی JNI، انتشار و اتصال VPN مجاز نیست. Process.killProcess فقط با فرض declaration موجود service در process اختصاصی معتبر است؛ باید در تست اختصاصی PID و بقای main process تأیید شود.
 - Commitهای کد: 8361771، 323c5b8، c70fe77.
+
+### مرحله ۱۴.۱۵ ب — تست اختصاصی watchdog (پیاده‌سازی اولیه، در انتظار اجرا)
+- [x] جداسازی seam اعتبارسنجی سرویس؛ مسیر production همچنان bridge fail-closed و بدون JNI است. PID worker در پاسخ داخلی برای تشخیص جداسازی افزوده شد.
+- [x] افزودن سرویس fixture فقط در source set debug با پردازش :xray_validation_test و binding خصوصی؛ در release وجود ندارد. ورودی BLOCK صرفاً خواب مصنوعی ۳۰ ثانیه‌ای ایجاد می‌کند، بدون شبکه یا JNI.
+- [x] افزودن WatchdogDeadlineTest: پاسخ عادی، تشخیص PID جدا، شروع قطعی fixture با marker محلی، رد درخواست موازی، مشاهده مرگ Binder پس از deadline، نبود پاسخ درخواست مسدود، bind مجدد و پاسخ موفق با PID جدید. این تست از Messenger مستقیم استفاده می‌کند تا رد درخواست موازی در خود سرویس را بسنجد؛ Mutex کلاینت در این تست دخیل نیست.
+- [ ] اجرای clean assembleDebug، testDebugUnitTest و connectedDebugAndroidTest توسط کاربر روی edit12؛ انتظار می‌رود یک تست دستگاهی جدید به چهار تست موجود افزوده شود. تعداد دقیق پس از اجرا ثبت شود.
+- [ ] در صورت موفقیت، پذیرش فقط برای fixture مصنوعی است، نه اثبات رفتار JNI واقعی یا مجوزهای release.
+- محدودیت‌ها: تست به scheduling دستگاه وابسته است؛ marker حداکثر ۵ ثانیه، مرگ worker حداکثر ۱۲ ثانیه و پاسخ عادی حداکثر ۵ ثانیه انتظار دارد. PID reuse نادر می‌تواند تست بازیابی را نیازمند تکرار کند. ویرایشگر مستقلاً build یا instrumentation اجرا نکرده است.
+- Commitهای کد: 56d7840، 9fa87a3، c85fd13، 68bffd2، 76628c4. مرحله ۱۴ همچنان باز است.
