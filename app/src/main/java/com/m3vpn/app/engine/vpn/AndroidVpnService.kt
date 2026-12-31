@@ -88,7 +88,7 @@ class AndroidVpnService : VpnService() {
                     else -> VpnConnectionEvents.STATE_IDLE
                 }
                 VpnConnectionEvents.publish(this, state, activeServerId)
-                if (!runtimeStarted && !starting.get() && !stopping.get()) stopSelfResult(startId)
+                if (!runtimeStarted && !paused && !starting.get() && !stopping.get()) stopSelfResult(startId)
             }
             else -> stopSelfResult(latestStartId)
         }
