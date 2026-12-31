@@ -1,6 +1,5 @@
 package com.m3vpn.app.domain.engine
 
-import org.json.JSONArray
 import org.json.JSONObject
 
 /**
