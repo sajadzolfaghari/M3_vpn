@@ -112,3 +112,11 @@ adapter واقعی فراخوانی `LibXray.invoke(String)` به‌صورت ref
 - UI و جریان درخواست مجوز هنوز متصل نیستند؛ دکمه اتصال عمداً غیرفعال می‌ماند. هیچ ادعایی درباره عبور واقعی ترافیک، سازگاری DNS/IPv6 یا اجرای موفق `runXray` وجود ندارد.
 - برای Android 14+، سرویس نوع `systemExempted` را اعلام می‌کند؛ eligibility و رفتار واقعی باید روی دستگاه بررسی شود.
 - تست‌های محلی Build/Unit Test و تست دستگاهی هنوز در انتظار گزارش هستند. فایل AAR همچنان محلی و gitignored است.
+
+
+### گزارش تست مرحله ۱۴.۱۶ ب — edit21 (2026-12-31)
+کاربر در پوشه edit21 گزارش کرد:
+- clean testDebugUnitTest assembleDebug: موفق؛ ۵۰ actionable task (۴۹ اجرا، ۱ up-to-date).
+- AAR رسمی محلی با SHA-256 صحیح منتقل شد؛ assembleDebug -Pm3vpn.enableLibXrayArtifact=true: موفق؛ ۳۹ task (۱۶ اجرا، ۲۳ up-to-date).
+
+این خروجی‌ها کد اولیه سرویس و TUN را از نظر بیلد/تست واحد تأیید می‌کنند، اما اجرای دستگاهی سرویس، اخذ مجوز VPN، runXray یا عبور واقعی ترافیک را اثبات نمی‌کنند. پس از این تست، اصلاح idempotency سرویس در commit 7e2f767 اضافه شد و هنوز نیازمند Build/Test مجدد است.
