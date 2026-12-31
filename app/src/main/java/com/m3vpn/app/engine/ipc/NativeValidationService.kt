@@ -15,7 +15,7 @@ import java.util.concurrent.TimeUnit
 import java.util.concurrent.atomic.AtomicBoolean
 
 /** Same UID, separate process; never accepts external bindings. */
-class NativeValidationService : Service() {
+open class NativeValidationService : Service() {
     private val worker = Executors.newSingleThreadExecutor()
     private val watchdog = Executors.newSingleThreadScheduledExecutor()
     private val busy = AtomicBoolean(false)
@@ -50,9 +50,7 @@ class NativeValidationService : Service() {
             worker.execute {
                 try {
                     // Native integration remains disabled pending the release/license audit.
-                    val result = LibXrayValidationBridge {
-                        throw UnsatisfiedLinkError("Native runtime not installed")
-                    }.validate(config)
+                    val result = validateForRequest(config)
                     finish(result)
                 } catch (_: Exception) {
                     finish(NativeValidationResult.UNAVAILABLE)
@@ -66,10 +64,17 @@ class NativeValidationService : Service() {
         true
     })
 
+    /** Override only in the debug test fixture; production remains fail-closed. */
+    protected open fun validateForRequest(config: String): NativeValidationResult =
+        LibXrayValidationBridge {
+            throw UnsatisfiedLinkError("Native runtime not installed")
+        }.validate(config)
+
     private fun sendResult(reply: Messenger, result: NativeValidationResult) {
         try {
             reply.send(Message.obtain(null, RESPONSE).apply {
                 data.putString(RESULT, result.name)
+                data.putInt(WORKER_PID, Process.myPid())
             })
         } catch (_: android.os.RemoteException) {
             // Caller disconnected; never log configuration or native errors.
@@ -90,6 +95,7 @@ class NativeValidationService : Service() {
         const val RESPONSE = 2
         const val CONFIG = "config"
         const val RESULT = "result"
+        const val WORKER_PID = "worker_pid"
         const val MAX_BYTES = 128 * 1024
         const val HARD_TIMEOUT_MS = 8_000L
     }
