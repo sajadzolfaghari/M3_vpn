@@ -953,3 +953,10 @@ Get-Item (Join-Path $inner 'AndroidManifest.xml'),(Join-Path $inner 'classes.jar
 - [x] پس از دریافت خطاهای Build از کاربر، مشخص شد repository جایگزین/Placeholder رابط جدید `ConnectionRepository.ping` را پیاده‌سازی نکرده بود؛ `MutableStateFlow(PingResult())` و getter متناظر به آن افزوده شد.
 - [x] ثابت `ACTION_PING` در companion object سرویس VPN تعریف شد تا dispatch سرویس و فرمان Ping به یک action واحد متصل شوند.
 - [ ] اصلاحات سورس commit شده‌اند، اما هنوز Build، Unit Test و تست دستگاهی مجدد اجرا نشده‌اند؛ تا دریافت نتیجه کاربر، edit28 پذیرفته‌شده محسوب نمی‌شود.
+
+
+### اصلاح تست HomeViewModel در edit29 — 2026-12-31
+
+- [x] خطای جدید Unit Test نشان داد fake repository در `HomeViewModelTest` جریان `ping` را پیاده‌سازی نکرده و سازنده ViewModel نیز آرگومان دوم را دریافت نمی‌کرد.
+- [x] تست با `MutableStateFlow(PingResult())` به‌روزرسانی شد و همان جریان به fake repository و `HomeViewModel` داده می‌شود.
+- [ ] این اصلاح تست commit شده، اما اجرای مجدد Unit Test و assemble هنوز در انتظار کاربر است.
