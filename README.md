@@ -95,3 +95,8 @@ adapter واقعی فراخوانی `LibXray.invoke(String)` به‌صورت ref
 ### به‌روزرسانی lifecycle موتور — 2026-12-31
 
 امضاهای Java واقعی AAR نسخه libXray v26.12.22 با `javap` تأیید شدند؛ به‌ویژه `DialerController.protectFd(long)` و اینکه هر دو ثبت Dialer و Listener از همین interface استفاده می‌کنند. adapter اولیه `runXray/stopXray/getXrayState`، تزریق `xray.tun.fd`، callbackهای socket و مدیریت DNS به شاخه اضافه شده است. تست‌های واحد نوشته شده‌اند اما هنوز اجرای محلی کاربر را نگرفته‌اند. این کد هنوز به Android `VpnService` متصل نیست و اثبات‌کننده اتصال VPN یا عبور ترافیک نیست. جزئیات و چک‌لیست پذیرش در [نقشه راه](docs/13-implementation-roadmap.md) آمده است.
+
+
+### پذیرش زیرمرحله ۱۴.۱۶ الف — 2026-12-31
+
+کاربر در پوشه `edit20` اجرای `clean testDebugUnitTest assembleDebug` را با `BUILD SUCCESSFUL` و ۵۰ actionable task (۴۹ اجرا، ۱ به‌روز) گزارش کرد. فایل محلی `libxray.aar` با اندازه 54,636,585 بایت و SHA-256 برابر `B398AAFBD8949A159F6EE9DD48FBEA205E4D832B56E83A3EEEA5C099A9B82470` به پوشه جدید منتقل شد؛ سپس `assembleDebug -Pm3vpn.enableLibXrayArtifact=true` نیز با موفقیت پایان یافت (۳۹ task؛ ۱۶ اجرا، ۲۳ به‌روز). بنابراین adapter چرخه‌عمر از نظر تست واحد و بسته‌بندی AAR پذیرفته است. این نتایج به‌تنهایی اجرای `runXray`، اتصال Android VpnService/TUN یا عبور واقعی ترافیک را اثبات نمی‌کنند؛ مرحله بعدی اتصال امن سرویس VPN و TUN است.
