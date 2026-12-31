@@ -7,6 +7,8 @@ import android.app.PendingIntent
 import android.content.Intent
 import android.content.pm.ServiceInfo
 import android.net.VpnService
+import android.net.ConnectivityManager
+import android.net.Network
 import android.os.Build
 import android.os.ParcelFileDescriptor
 import android.os.Process
@@ -19,6 +21,7 @@ import com.m3vpn.app.domain.engine.LibXrayRuntimeBridge
 import com.m3vpn.app.domain.engine.ReflectiveLibXrayRuntimeInvoker
 import com.m3vpn.app.domain.engine.XrayRuntimeStartResult
 import com.m3vpn.app.domain.engine.XrayRuntimeStopResult
+import java.net.InetAddress
 import java.net.InetSocketAddress
 import java.net.Socket
 import java.util.concurrent.Executors
@@ -51,6 +54,15 @@ class AndroidVpnService : VpnService() {
     @Volatile
     private var activeServerId: String? = null
 
+    @Volatile
+    private var activeConfigurationJson: String? = null
+
+    @Volatile
+    private var paused = false
+
+    @Volatile
+    private var underlyingNetwork: Network? = null
+
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
         latestStartId = startId
         when (intent?.action) {
@@ -60,6 +72,8 @@ class AndroidVpnService : VpnService() {
                 startId
             )
             ACTION_STOP -> stopTunnel(startId)
+            ACTION_PAUSE -> pauseTunnel()
+            ACTION_RESUME -> resumeTunnel(startId)
             ACTION_PING -> pingServer(
                 intent.getStringExtra(EXTRA_SERVER_ID),
                 intent.getStringExtra(EXTRA_PING_HOST),
@@ -68,6 +82,7 @@ class AndroidVpnService : VpnService() {
             ACTION_QUERY_STATE -> {
                 val state = when {
                     runtimeStarted -> VpnConnectionEvents.STATE_CONNECTED
+                    paused -> VpnConnectionEvents.STATE_PAUSED
                     starting.get() -> VpnConnectionEvents.STATE_CONNECTING
                     stopping.get() -> VpnConnectionEvents.STATE_DISCONNECTING
                     else -> VpnConnectionEvents.STATE_IDLE
@@ -104,6 +119,9 @@ class AndroidVpnService : VpnService() {
             return
         }
         activeServerId = serverId
+        activeConfigurationJson = configurationJson
+        paused = false
+        underlyingNetwork = getSystemService(ConnectivityManager::class.java).activeNetwork
         VpnConnectionEvents.publish(this, VpnConnectionEvents.STATE_CONNECTING, serverId)
 
         val baseConfiguration = EngineConfiguration(configurationJson)
@@ -243,6 +261,9 @@ class AndroidVpnService : VpnService() {
             stopForeground(STOP_FOREGROUND_REMOVE)
             if (stopSucceeded) {
                 activeServerId = null
+                activeConfigurationJson = null
+                paused = false
+                underlyingNetwork = null
                 VpnConnectionEvents.publish(this, VpnConnectionEvents.STATE_IDLE)
             } else {
                 VpnConnectionEvents.publish(
@@ -260,22 +281,62 @@ class AndroidVpnService : VpnService() {
     private fun pingServer(serverId: String?, host: String?, port: Int) {
         if (serverId.isNullOrBlank() || host.isNullOrBlank() || port !in 1..65535) return
         worker.execute {
-            val latency = if (!runtimeStarted || activeServerId != serverId) {
+            val latency = if (!runtimeStarted || paused || activeServerId != serverId) {
                 null
             } else {
                 runCatching {
+                    // Resolve on the physical network captured before TUN establishment.
+                    // Resolving through the VPN itself can deadlock the probe on tunnel DNS.
+                    val endpoint = underlyingNetwork?.getAllByName(host)?.firstOrNull()
+                        ?: InetAddress.getAllByName(host).first()
                     Socket().use { socket ->
-                        // Bypass this VPN for the probe so it measures the proxy endpoint itself,
-                        // rather than routing the probe back through the tunnel.
                         check(protect(socket)) { "socket_protection_failed" }
                         val startedAt = SystemClock.elapsedRealtime()
-                        socket.connect(InetSocketAddress(host, port), PING_TIMEOUT_MS)
+                        socket.connect(InetSocketAddress(endpoint, port), PING_TIMEOUT_MS)
                         (SystemClock.elapsedRealtime() - startedAt).coerceAtLeast(0L)
                     }
                 }.getOrNull()
             }
             VpnConnectionEvents.publishPing(this, serverId, latency)
         }
+    }
+
+    private fun pauseTunnel() {
+        if (!runtimeStarted || paused || !stopping.compareAndSet(false, true)) return
+        worker.execute {
+            val settled = AtomicBoolean(false)
+            val deadline = watchdog.schedule({
+                if (settled.compareAndSet(false, true)) {
+                    VpnConnectionEvents.publish(this, VpnConnectionEvents.STATE_ERROR, activeServerId, AppError.Timeout.name)
+                    Process.killProcess(Process.myPid())
+                }
+            }, STOP_TIMEOUT_MS, TimeUnit.MILLISECONDS)
+            val result = runCatching { runtime.stop() }.getOrElse { XrayRuntimeStopResult.Failed }
+            if (!settled.compareAndSet(false, true)) return@execute
+            deadline.cancel(false)
+            if (result == XrayRuntimeStopResult.Stopped || result == XrayRuntimeStopResult.AlreadyStopped) {
+                nativeRuntimeTouched = false
+                closeTunInterface()
+                paused = true
+                updateNotification(getString(R.string.vpn_notification_paused))
+                VpnConnectionEvents.publish(this, VpnConnectionEvents.STATE_PAUSED, activeServerId)
+            } else {
+                VpnConnectionEvents.publish(this, VpnConnectionEvents.STATE_CONNECTED, activeServerId)
+            }
+            stopping.set(false)
+        }
+    }
+
+    private fun resumeTunnel(startId: Int) {
+        if (!paused || starting.get() || stopping.get()) return
+        val config = activeConfigurationJson
+        val serverId = activeServerId
+        if (config.isNullOrBlank() || serverId.isNullOrBlank()) {
+            stopTunnel(startId)
+            return
+        }
+        paused = false
+        startTunnel(config, serverId, startId)
     }
 
     private fun createTunnelInterface(): ParcelFileDescriptor? {
@@ -317,20 +378,43 @@ class AndroidVpnService : VpnService() {
             Intent(this, MainActivity::class.java),
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
         )
-        return if (Build.VERSION.SDK_INT >= 26) {
+        val pauseOrResume = Intent(this, AndroidVpnService::class.java)
+            .setAction(if (paused) ACTION_RESUME else ACTION_PAUSE)
+        val pauseOrResumePending = PendingIntent.getService(
+            this, 2, pauseOrResume,
+            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
+        )
+        val stopPending = PendingIntent.getService(
+            this, 3,
+            Intent(this, AndroidVpnService::class.java).setAction(ACTION_STOP),
+            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
+        )
+        val builder = if (Build.VERSION.SDK_INT >= 26) {
             Notification.Builder(this, NOTIFICATION_CHANNEL)
         } else {
             @Suppress("DEPRECATION")
             Notification.Builder(this)
         }
-            .setSmallIcon(android.R.drawable.stat_sys_warning)
+            .setSmallIcon(R.drawable.ic_vpn_notification)
             .setContentTitle(getString(R.string.vpn_notification_title))
             .setContentText(content)
             .setContentIntent(openApp)
             .setCategory(Notification.CATEGORY_SERVICE)
             .setOngoing(true)
             .setOnlyAlertOnce(true)
-            .build()
+        if (runtimeStarted || paused) {
+            builder.addAction(
+                if (paused) android.R.drawable.ic_media_play else android.R.drawable.ic_media_pause,
+                getString(if (paused) R.string.vpn_notification_resume else R.string.vpn_notification_pause),
+                pauseOrResumePending
+            )
+            builder.addAction(
+                android.R.drawable.ic_menu_close_clear_cancel,
+                getString(R.string.vpn_notification_stop),
+                stopPending
+            )
+        }
+        return builder.build()
     }
 
     private fun createNotificationChannel() {
@@ -376,6 +460,8 @@ class AndroidVpnService : VpnService() {
         const val ACTION_START = "com.m3vpn.app.action.START_VPN"
         const val ACTION_STOP = "com.m3vpn.app.action.STOP_VPN"
         const val ACTION_QUERY_STATE = "com.m3vpn.app.action.QUERY_VPN_STATE"
+        const val ACTION_PAUSE = "com.m3vpn.app.action.PAUSE_VPN"
+        const val ACTION_RESUME = "com.m3vpn.app.action.RESUME_VPN"
         const val ACTION_PING = "com.m3vpn.app.action.PING_SERVER"
         const val EXTRA_SERVER_ID = "com.m3vpn.app.extra.SERVER_ID"
         const val EXTRA_CONFIGURATION = "com.m3vpn.app.extra.XRAY_CONFIGURATION"
