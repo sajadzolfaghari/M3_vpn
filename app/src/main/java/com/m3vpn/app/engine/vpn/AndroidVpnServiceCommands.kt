@@ -32,6 +32,18 @@ object AndroidVpnServiceCommands {
         context.startService(intent)
     }
 
+    fun ping(context: Context, serverId: String, host: String, port: Int) {
+        require(serverId.isNotBlank() && host.isNotBlank() && port in 1..65535) {
+            "invalid_ping_endpoint"
+        }
+        val intent = Intent(context, AndroidVpnService::class.java)
+            .setAction(AndroidVpnService.ACTION_PING)
+            .putExtra(AndroidVpnService.EXTRA_SERVER_ID, serverId)
+            .putExtra(AndroidVpnService.EXTRA_PING_HOST, host)
+            .putExtra(AndroidVpnService.EXTRA_PING_PORT, port)
+        context.startService(intent)
+    }
+
     /** Rehydrates UI state after its process is recreated without starting a tunnel. */
     fun query(context: Context) {
         val intent = Intent(context, AndroidVpnService::class.java)
