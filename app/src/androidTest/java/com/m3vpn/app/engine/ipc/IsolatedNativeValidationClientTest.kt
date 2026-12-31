@@ -2,6 +2,7 @@ package com.m3vpn.app.engine.ipc
 
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import com.m3vpn.app.BuildConfig
 import com.m3vpn.app.domain.engine.NativeValidationResult
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
@@ -16,8 +17,14 @@ class IsolatedNativeValidationClientTest {
         assertEquals(NativeValidationResult.INVALID, client.validate(" "))
     }
 
-    @Test fun unapprovedNativeRuntimeFailsClosedAcrossProcess() = runBlocking {
+    @Test fun invalidConfigNeverBecomesValidAcrossProcess() = runBlocking {
         assertEquals(NativeValidationResult.UNAVAILABLE, client.validate("{}"))
+    }
+
+    @Test fun minimalConfigIsAcceptedByRealNativeCoreWhenArtifactIsOptedIn() = runBlocking {
+        if (!BuildConfig.LIBXRAY_ARTIFACT_ENABLED) return@runBlocking
+        val config = """{"outbounds":[{"protocol":"freedom","tag":"direct"}]}"""
+        assertEquals(NativeValidationResult.VALID, client.validate(config))
     }
 
     @Test fun oversizedPayloadFailsClosed() = runBlocking {
