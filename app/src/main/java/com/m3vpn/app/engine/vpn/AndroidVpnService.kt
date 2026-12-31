@@ -153,7 +153,9 @@ class AndroidVpnService : VpnService() {
         activeServerId = serverId
         activeConfigurationJson = configurationJson
         paused = false
-        applyUnderlyingNetwork(getSystemService(ConnectivityManager::class.java).activeNetwork)
+        // Keep the physical non-VPN network selected by the registered callback.
+        // Do not overwrite it with activeNetwork: Android may expose a VPN there.
+        Log.i(TAG, "Starting tunnel; physicalNetworkAvailable=${underlyingNetwork != null}")
         VpnConnectionEvents.publish(this, VpnConnectionEvents.STATE_CONNECTING, serverId)
 
         val baseConfiguration = EngineConfiguration(configurationJson)
@@ -217,6 +219,7 @@ class AndroidVpnService : VpnService() {
             } catch (_: LinkageError) {
                 XrayRuntimeStartResult.Unavailable
             }
+            Log.i(TAG, "libXray start result=$result")
             if (settled.compareAndSet(false, true)) {
                 deadline.cancel(false)
                 if (result == XrayRuntimeStartResult.Started) {
