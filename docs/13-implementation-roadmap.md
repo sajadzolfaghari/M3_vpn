@@ -1032,7 +1032,7 @@ Get-Item (Join-Path $inner 'AndroidManifest.xml'),(Join-Path $inner 'classes.jar
 - [ ] **مسیرهای شبکه:** دسترسی IPv4، IPv6 و DNS جداگانه بررسی شوند؛ در صورت نبود IPv6 در شبکه آزمایش، آن مورد به‌عنوان «قابل آزمایش نبود» ثبت شود، نه موفق.
 - [ ] **تغییر شبکه:** در حالت اتصال، جابه‌جایی Wi-Fi/دیتای موبایل و بازیابی اتصال بررسی شود.
 
-**درخواست تست بعدی از کاربر:** فعلاً فقط چرخه Pause → Resume را آزمایش کن و بگو بعد از Resume هم وضعیت Connected می‌شود و هم اینترنت کار می‌کند یا نه. پس از آن سراغ تست‌های شبکه می‌رویم. تا قبل از این شواهد، مراحل ۱۵ و ۱۶ تکمیل‌شده علامت نمی‌خورند.
+**درخواست تست قبلی تکمیل شد:** کاربر چرخه Pause → Resume را در edit34 با موفقیت تأیید کرد؛ پذیرش شبکه و تست‌های مستقل همچنان باز هستند.
 
 
 ### پذیرش چرخه Pause → Resume — edit34 / 2026-12-31
@@ -1054,3 +1054,15 @@ Get-Item (Join-Path $inner 'AndroidManifest.xml'),(Join-Path $inner 'classes.jar
 - [x] هنگام Pause، Stop یا نابودی سرویس، reference شبکه در حافظه سرویس پاک می‌شود؛ ایجاد مجدد تونل در Resume شبکه فعال آن لحظه را دوباره می‌خواند.
 - [ ] این تغییر هنوز Build/Test و تست دستگاهی نشده است. همچنین callback برای جابه‌جایی شبکه در طول یک session و فراخوانی `resetConnections` در libXray هنوز پیاده‌سازی نشده‌اند؛ بنابراین پایداری خودکار هنگام Wi-Fi ↔ Cellular هنوز ادعا نمی‌شود.
 - فایل: `AndroidVpnService.kt`؛ commit کد: `48f2bbf`.
+
+
+### پذیرش edit35 — اعلام شبکه زیرین و اتصال پایه — 2026-12-31
+
+- [x] کاربر در پوشه `edit35` دستور `clean testDebugUnitTest assembleDebug "-Pm3vpn.enableLibXrayArtifact=true"` را با **BUILD SUCCESSFUL** در ۱۶ ثانیه گزارش کرد؛ ۵۰ task (۴۹ اجرا، ۱ up-to-date).
+- [x] هشدارهای strip برای `libandroidx.graphics.path.so`، `libdatastore_shared_counter.so` و `libgojni.so` و هشدار Kapt/Notification API غیرمسدودکننده بودند.
+- [x] نصب APK روی دستگاه `R5CTB14CZZT` موفق شد (`adb install -r`: `Success`).
+- [x] کاربر هر سه آزمون درخواستی را تأیید کرد: اتصال VPN برقرار می‌شود، اینترنت عبور می‌کند و TCP Ping موفق است.
+- [x] بنابراین استفاده از `Builder.setUnderlyingNetworks(...)` در ساخت TUN، همراه با اتصال پایه، روی دستگاه آزمایش شد.
+- [ ] این تست به‌تنهایی تغییر شبکه در حین اتصال، DNS leak، IPv6 واقعی، رفتار fail-closed یا پوشش کامل شبکه را ثابت نمی‌کند.
+- Commit کد مربوط به اعلام شبکه زیرین: `48f2bbf`.
+
