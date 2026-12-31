@@ -7,13 +7,18 @@ import android.os.IBinder
 import android.os.Looper
 import android.os.Message
 import android.os.Messenger
+import android.os.Process
 import com.m3vpn.app.domain.engine.LibXrayValidationBridge
 import com.m3vpn.app.domain.engine.NativeValidationResult
 import java.util.concurrent.Executors
+import java.util.concurrent.TimeUnit
+import java.util.concurrent.atomic.AtomicBoolean
 
 /** Same UID, separate process; never accepts external bindings. */
 class NativeValidationService : Service() {
     private val worker = Executors.newSingleThreadExecutor()
+    private val watchdog = Executors.newSingleThreadScheduledExecutor()
+    private val busy = AtomicBoolean(false)
     private val incoming = Messenger(Handler(Looper.getMainLooper()) { message ->
         if (message.what != REQUEST) return@Handler false
         val reply = message.replyTo ?: return@Handler true
@@ -24,25 +29,58 @@ class NativeValidationService : Service() {
             })
             return@Handler true
         }
-        worker.execute {
-            // No native artifact has been approved or wired yet. Fail closed.
-            val result = LibXrayValidationBridge {
-                throw UnsatisfiedLinkError("Native runtime not installed")
-            }.validate(config)
-            try {
-                reply.send(Message.obtain(null, RESPONSE).apply {
-                    data.putString(RESULT, result.name)
-                })
-            } catch (_: android.os.RemoteException) {
-                // Caller disconnected; never log configuration or native errors.
+        // Never queue a second request behind a potentially blocked native call.
+        if (!busy.compareAndSet(false, true)) {
+            sendResult(reply, NativeValidationResult.UNAVAILABLE)
+            return@Handler true
+        }
+        val settled = AtomicBoolean(false)
+        val deadline = watchdog.schedule({
+            if (settled.compareAndSet(false, true)) {
+                // This service is declared in :xray_validation. Do not kill the app process.
+                Process.killProcess(Process.myPid())
+            }
+        }, HARD_TIMEOUT_MS, TimeUnit.MILLISECONDS)
+        try {
+            worker.execute {
+                try {
+                    // Native integration remains disabled pending the release/license audit.
+                    val result = LibXrayValidationBridge {
+                        throw UnsatisfiedLinkError("Native runtime not installed")
+                    }.validate(config)
+                    if (settled.compareAndSet(false, true)) {
+                        deadline.cancel(false)
+                        busy.set(false)
+                        sendResult(reply, result)
+                    }
+                } finally {
+                    // If validation unexpectedly escapes, terminate this worker process at deadline.
+                }
+            }
+        } catch (_: java.util.concurrent.RejectedExecutionException) {
+            if (settled.compareAndSet(false, true)) {
+                deadline.cancel(false)
+                busy.set(false)
+                sendResult(reply, NativeValidationResult.UNAVAILABLE)
             }
         }
         true
     })
 
+    private fun sendResult(reply: Messenger, result: NativeValidationResult) {
+        try {
+            reply.send(Message.obtain(null, RESPONSE).apply {
+                data.putString(RESULT, result.name)
+            })
+        } catch (_: android.os.RemoteException) {
+            // Caller disconnected; never log configuration or native errors.
+        }
+    }
+
     override fun onBind(intent: Intent): IBinder = incoming.binder
     override fun onDestroy() {
-        worker.shutdown()
+        worker.shutdownNow()
+        watchdog.shutdownNow()
         super.onDestroy()
     }
 
@@ -52,5 +90,6 @@ class NativeValidationService : Service() {
         const val CONFIG = "config"
         const val RESULT = "result"
         const val MAX_BYTES = 128 * 1024
+        const val HARD_TIMEOUT_MS = 8_000L
     }
 }
