@@ -1,6 +1,8 @@
 package com.m3vpn.app.presentation.navigation
 
+import android.app.Activity
 import android.content.res.Configuration
+import android.net.VpnService
 import android.text.TextUtils
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -21,11 +23,17 @@ import androidx.compose.material3.NavigationBar
 import androidx.compose.material3.NavigationBarItem
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.produceState
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -44,6 +52,10 @@ import androidx.navigation.compose.rememberNavController
 import com.m3vpn.app.data.preferences.AppPreferences
 import com.m3vpn.app.di.AppContainer
 import com.m3vpn.app.domain.model.Server
+import com.m3vpn.app.domain.model.AppError
+import com.m3vpn.app.domain.engine.XrayConnectionConfigurationFactory
+import com.m3vpn.app.domain.engine.XrayConnectionConfigurationResult
+import com.m3vpn.app.engine.vpn.AndroidVpnServiceCommands
 import com.m3vpn.app.presentation.home.HomeScreen
 import com.m3vpn.app.presentation.home.HomeViewModel
 import com.m3vpn.app.presentation.servers.ServersScreen
@@ -98,6 +110,7 @@ fun M3VpnApp(container: AppContainer) {
         LocalLayoutDirection provides layoutDirection
     ) {
         M3VpnTheme {
+            LaunchedEffect(context) { AndroidVpnServiceCommands.query(context) }
             val navController = rememberNavController()
             val backStackEntry by navController.currentBackStackEntryAsState()
             val currentRoute = backStackEntry?.destination?.route
@@ -160,9 +173,76 @@ fun M3VpnApp(container: AppContainer) {
                                 withContext(Dispatchers.IO) { container.serverRepository.getServer(id) }
                             }
                         }
+                        val displayedServerId = when (val connection = state.connection) {
+                            is com.m3vpn.app.domain.model.ConnectionState.Connecting -> connection.serverId
+                            is com.m3vpn.app.domain.model.ConnectionState.Connected -> connection.serverId
+                            else -> loadedPreferences.selectedServerId
+                        }
+                        val displayedServer by produceState<Server?>(
+                            initialValue = null,
+                            key1 = displayedServerId
+                        ) {
+                            value = displayedServerId?.let { id ->
+                                withContext(Dispatchers.IO) { container.serverRepository.getServer(id) }
+                            }
+                        }
+                        var pendingConnection by remember { mutableStateOf<Pair<String, String>?>(null) }
+                        val vpnPermissionLauncher = rememberLauncherForActivityResult(
+                            ActivityResultContracts.StartActivityForResult()
+                        ) { result ->
+                            val pending = pendingConnection
+                            pendingConnection = null
+                            if (pending != null) {
+                                if (result.resultCode == Activity.RESULT_OK) {
+                                    runCatching {
+                                        AndroidVpnServiceCommands.start(context, pending.first, pending.second)
+                                    }.onFailure {
+                                        AndroidVpnServiceCommands.reportError(
+                                            context, pending.first, AppError.EngineFailure
+                                        )
+                                    }
+                                } else {
+                                    AndroidVpnServiceCommands.reportError(
+                                        context, pending.first, AppError.PermissionDenied
+                                    )
+                                }
+                            }
+                        }
+                        fun requestVpnConnection() {
+                            val server = selectedServer ?: return
+                            when (val result = XrayConnectionConfigurationFactory.create(server)) {
+                                is XrayConnectionConfigurationResult.Success -> {
+                                    val permissionIntent = VpnService.prepare(context)
+                                    if (permissionIntent == null) {
+                                        runCatching {
+                                            AndroidVpnServiceCommands.start(
+                                                context, server.id, result.configuration.json
+                                            )
+                                        }.onFailure {
+                                            AndroidVpnServiceCommands.reportError(
+                                                context, server.id, AppError.EngineFailure
+                                            )
+                                        }
+                                    } else {
+                                        pendingConnection = server.id to result.configuration.json
+                                        vpnPermissionLauncher.launch(permissionIntent)
+                                    }
+                                }
+                                XrayConnectionConfigurationResult.InvalidConfig ->
+                                    AndroidVpnServiceCommands.reportError(
+                                        context, server.id, AppError.InvalidInput
+                                    )
+                                XrayConnectionConfigurationResult.UnsupportedFeature ->
+                                    AndroidVpnServiceCommands.reportError(
+                                        context, server.id, AppError.UnsupportedFeature
+                                    )
+                            }
+                        }
                         HomeScreen(
                             state = state,
-                            selectedServerName = selectedServer?.name,
+                            selectedServerName = displayedServer?.name,
+                            onConnect = ::requestVpnConnection,
+                            onDisconnect = { AndroidVpnServiceCommands.stop(context) },
                             onBrowseServers = {
                                 navigateToTopLevel(AppDestination.SERVERS)
                             }
