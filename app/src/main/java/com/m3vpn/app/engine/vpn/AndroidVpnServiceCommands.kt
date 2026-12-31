@@ -36,12 +36,17 @@ object AndroidVpnServiceCommands {
         require(serverId.isNotBlank() && host.isNotBlank() && port in 1..65535) {
             "invalid_ping_endpoint"
         }
+        VpnConnectionEvents.publishPingLoading(context, serverId)
         val intent = Intent(context, AndroidVpnService::class.java)
             .setAction(AndroidVpnService.ACTION_PING)
             .putExtra(AndroidVpnService.EXTRA_SERVER_ID, serverId)
             .putExtra(AndroidVpnService.EXTRA_PING_HOST, host)
             .putExtra(AndroidVpnService.EXTRA_PING_PORT, port)
         context.startService(intent)
+    }
+
+    fun reportPingFailure(context: Context, serverId: String) {
+        VpnConnectionEvents.publishPing(context, serverId, null)
     }
 
     /** Rehydrates UI state after its process is recreated without starting a tunnel. */
