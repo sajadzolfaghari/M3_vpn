@@ -670,3 +670,14 @@ Get-Item (Join-Path $inner 'AndroidManifest.xml'),(Join-Path $inner 'classes.jar
 - [x] پذیرش بسته‌بندی debug و رگرسیون IPC با AAR حاضر؛ این نتیجه اجرای JNI یا TestXray را اثبات نمی‌کند. سرویس هنوز stub است.
 - [ ] ممیزی مجوزهای دقیق release، طراحی توقف سخت پردازش native و سپس پیاده‌سازی invoker واقعی و تست جداگانه. مرحله ۱۴ همچنان باز است.
 - نتیجه بر اساس گزارش کاربر ثبت شده؛ ویرایشگر مستقلاً build/device را اجرا نکرده است.
+
+### مرحله ۱۴.۱۵ الف — توقف سخت پردازش اعتبارسنجی (2026-12-31)
+- [x] افزودن watchdog مستقل ۸ ثانیه‌ای در سرویس خصوصی `:xray_validation`؛ در پایان مهلت فقط PID همان سرویس با Process.killProcess خاتمه می‌یابد. مهلت کلاینت موجود ۱۰ ثانیه است.
+- [x] جلوگیری از صف و اجرای هم‌زمان: هنگام مشغول بودن سرویس درخواست بعدی UNAVAILABLE دریافت می‌کند. نتیجه و watchdog با AtomicBoolean فقط یک برنده دارند؛ پس از اتمام موفق deadline لغو می‌شود.
+- [x] در teardown سرویس، اگر کار فعال باشد، همان پردازش خاتمه می‌یابد؛ interrupt به تنهایی برای JNI کافی نیست.
+- [x] مسیرهای قطع ارتباط و خطا fail-closed؛ محتوای کانفیگ و خطای native ثبت نمی‌شود. محدودیت اندازه قبلی بدون تغییر.
+- [ ] اجرای clean assembleDebug، testDebugUnitTest و connectedDebugAndroidTest روی دستگاه توسط کاربر؛ کد جدید مستقلاً build نشده است.
+- [ ] تست اختصاصی deadline با worker مصنوعی مسدود، رد درخواست موازی و بازیابی پس از مرگ پردازش؛ تست‌های موجود این مسیرها را اثبات نمی‌کنند.
+- [ ] ممیزی license/notice دقیق release و وابستگی‌ها، سپس اتصال RealLibXrayInvoker در گام جداگانه. هیچ JNI جدیدی در این گام فعال نشده و runtime همچنان fail-closed است.
+- محدودیت: کد watchdog و teardown قبل از تأیید دستگاه در حد پیاده‌سازی اولیه است؛ فعال‌سازی JNI، انتشار و اتصال VPN مجاز نیست. Process.killProcess فقط با فرض declaration موجود service در process اختصاصی معتبر است؛ باید در تست اختصاصی PID و بقای main process تأیید شود.
+- Commitهای کد: 8361771، 323c5b8، c70fe77.
