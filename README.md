@@ -176,3 +176,6 @@ Build و Unit Test با AAR واقعی موفق شد (50 task) و نصب APK ر�
 
 
 **اصلاح تکمیلی edit28:** خطاهای کامپایل Ping برطرف شدند: `PlaceholderConnectionRepository` اکنون جریان `PingResult` را پیاده‌سازی می‌کند و action مربوط به Ping در سرویس VPN تعریف شده است. اصلاحات commit شده‌اند، اما Build/Unit Test مجدد هنوز در انتظار اجرای کاربر است؛ بنابراین این snapshot هنوز پذیرفته‌شده نیست.
+
+
+اصلاح تکمیلی edit29: تست `HomeViewModelTest` با جریان جدید `PingResult` هماهنگ شد؛ fake repository اکنون `ping` را ارائه می‌کند و ViewModel با هر دو جریان state و ping ساخته می‌شود. اجرای مجدد Build/Unit Test هنوز در انتظار است.
