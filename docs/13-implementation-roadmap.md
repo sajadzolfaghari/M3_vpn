@@ -816,3 +816,12 @@ Get-Item (Join-Path $inner 'AndroidManifest.xml'),(Join-Path $inner 'classes.jar
 - Commit کد: 7e2f76726cf321006276505951841276fe449c30.
 - [ ] اصلاح ایمنی جدید هنوز روی دستگاه/Build کاربر آزمایش نشده است؛ در نوبت تست بعدی باید Build و تست واحد اجرا شود.
 - [ ] UI درخواست مجوز VPN، اتصال واقعی TUN، عبور ترافیک، DNS/IPv6 و revoke هنوز نیازمند پیاده‌سازی/تست هستند.
+
+
+### گزارش تست مرحله ۱۴.۱۶ ب — edit22 (2026-12-31)
+کاربر پس از دریافت ZIP شامل اصلاح idempotency در commit 7e2f767 گزارش کرد:
+- clean testDebugUnitTest assembleDebug: BUILD SUCCESSFUL؛ ۵۰ actionable task (۴۹ اجرا، ۱ up-to-date).
+- AAR محلی با SHA-256 برابر B398AAFBD8949A159F6EE9DD48FBEA205E4D832B56E83A3EEEA5C099A9B82470 تأیید شد.
+- assembleDebug -Pm3vpn.enableLibXrayArtifact=true: BUILD SUCCESSFUL؛ ۳۹ actionable task (۱۶ اجرا، ۲۳ up-to-date).
+- هشدار SDK XML نسخه ۴ و هشدار Kapt/strip غیرمسدودکننده بودند.
+- نتیجه: اصلاح idempotency و بسته‌بندی AAR از نظر Build و Unit Test پذیرفته شدند. اجرای سرویس روی دستگاه، مجوز VPN، شروع واقعی Xray، TUN و عبور ترافیک هنوز اثبات نشده‌اند.
