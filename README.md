@@ -135,3 +135,10 @@ adapter واقعی فراخوانی `LibXray.invoke(String)` به‌صورت ref
 
 
 **اصلاح Build edit23:** خطای کامپایل `M3VpnApp.kt` ناشی از import حذف‌شده `withContext` بود؛ importهای coroutine بازیابی و نوع `Server?` صریح شد (commit `06aeabef`). این اصلاح هنوز نیازمند Build و Unit Test در snapshot جدید است.
+
+
+### وضعیت تست edit24 — 2026-12-31
+
+- `clean testDebugUnitTest assembleDebug`: **BUILD SUCCESSFUL** (۵۰ task؛ ۴۹ اجرا، ۱ up-to-date).
+- `assembleDebug -Pm3vpn.enableLibXrayArtifact=true`: **BUILD SUCCESSFUL** (۳۹ task؛ ۱۶ اجرا، ۲۳ up-to-date).
+- اصلاح کامپایل `M3VpnApp.kt` تأیید شد. گام بعدی تست دستگاهی permission و چرخه Start/Stop و اعلان است؛ هنوز اتصال واقعی و عبور ترافیک تأیید نشده‌اند.
