@@ -327,7 +327,7 @@ class AndroidVpnService : VpnService() {
                         socket.connect(InetSocketAddress(endpoint, port), PING_TIMEOUT_MS)
                         val elapsed = SystemClock.elapsedRealtime() - startedAt
                         check(underlyingNetwork == probeNetwork) { "ping_network_changed" }
-                        check(elapsed >= 5L) { "ping_implausibly_low" }
+                        check(TcpProbePolicy.isTrusted(TcpProbeSample(elapsed, underlyingNetwork == probeNetwork, socket.isConnected && socket.remoteSocketAddress == InetSocketAddress(endpoint, port)))) { "ping_implausibly_low" }
                         elapsed
                     }
                 }.onFailure { error ->
