@@ -100,3 +100,15 @@ adapter واقعی فراخوانی `LibXray.invoke(String)` به‌صورت ref
 ### پذیرش زیرمرحله ۱۴.۱۶ الف — 2026-12-31
 
 کاربر در پوشه `edit20` اجرای `clean testDebugUnitTest assembleDebug` را با `BUILD SUCCESSFUL` و ۵۰ actionable task (۴۹ اجرا، ۱ به‌روز) گزارش کرد. فایل محلی `libxray.aar` با اندازه 54,636,585 بایت و SHA-256 برابر `B398AAFBD8949A159F6EE9DD48FBEA205E4D832B56E83A3EEEA5C099A9B82470` به پوشه جدید منتقل شد؛ سپس `assembleDebug -Pm3vpn.enableLibXrayArtifact=true` نیز با موفقیت پایان یافت (۳۹ task؛ ۱۶ اجرا، ۲۳ به‌روز). بنابراین adapter چرخه‌عمر از نظر تست واحد و بسته‌بندی AAR پذیرفته است. این نتایج به‌تنهایی اجرای `runXray`، اتصال Android VpnService/TUN یا عبور واقعی ترافیک را اثبات نمی‌کنند؛ مرحله بعدی اتصال امن سرویس VPN و TUN است.
+
+
+### مرحله ۱۴.۱۶ ب — زیرساخت اولیه Android VPN/TUN (در انتظار تست محلی)
+
+کد اولیه سرویس VPN اندروید به شاخه اضافه شد:
+- `AndroidVpnService` در process اختصاصی `:xray_runtime` اجرا می‌شود و از process اعتبارسنجی native جداست.
+- رابط TUN با `VpnService.Builder` و مسیرهای پیش‌فرض IPv4/IPv6، DNS دو خانواده و MTU 1500 ساخته می‌شود.
+- Xray config دارای inbound نوع `tun` می‌شود؛ FD به‌وسیله adapter موجود در `env.xray.tun.fd` تزریق می‌شود.
+- callback محافظت سوکت native به `VpnService.protect(int)` وصل است؛ foreground notification و watchdogهای start/stop اضافه شده‌اند.
+- UI و جریان درخواست مجوز هنوز متصل نیستند؛ دکمه اتصال عمداً غیرفعال می‌ماند. هیچ ادعایی درباره عبور واقعی ترافیک، سازگاری DNS/IPv6 یا اجرای موفق `runXray` وجود ندارد.
+- برای Android 14+، سرویس نوع `systemExempted` را اعلام می‌کند؛ eligibility و رفتار واقعی باید روی دستگاه بررسی شود.
+- تست‌های محلی Build/Unit Test و تست دستگاهی هنوز در انتظار گزارش هستند. فایل AAR همچنان محلی و gitignored است.
