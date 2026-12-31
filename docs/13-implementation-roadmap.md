@@ -861,3 +861,12 @@ Get-Item (Join-Path $inner 'AndroidManifest.xml'),(Join-Path $inner 'classes.jar
 - [x] گزارش کاربر از edit23 ثبت شد: 50 تست/بیلد در snapshot قبلی edit22 موفق بود؛ در edit23 کامپایل Kotlin در `M3VpnApp.kt` به‌علت حذف import مربوط به `withContext` شکست خورد و خطاهای type inference بعدی زنجیره‌ای بودند.
 - [x] importهای `Dispatchers` و `withContext` بازگردانده شد و نوع نتیجه بارگذاری سرور به‌صورت صریح `Server?` تعیین شد؛ commit اصلاحی: `06aeabef2db0340c785966f6219d72b0b38bdf15`.
 - [ ] این اصلاح هنوز توسط کاربر Build و Unit Test نشده است؛ تا تأیید خروجی جدید، زیرمرحله ۱۴.۱۶ ج پذیرفته‌شده نیست.
+
+
+#### تأیید Build/Test زیرمرحله ۱۴.۱۶ ج — edit24 (2026-12-31)
+
+- [x] کاربر در edit24 دستور `clean testDebugUnitTest assembleDebug` را با نتیجه `BUILD SUCCESSFUL` گزارش کرد؛ ۵۰ task (۴۹ اجرا، ۱ up-to-date).
+- [x] کاربر سپس `assembleDebug -Pm3vpn.enableLibXrayArtifact=true` را با نتیجه `BUILD SUCCESSFUL` گزارش کرد؛ ۳۹ task (۱۶ اجرا، ۲۳ up-to-date). AAR محلی همان فایل SHA-256 تأییدشده قبلی است.
+- [x] اصلاح import/type در `M3VpnApp.kt` از نظر کامپایل و مجموعه تست واحد تأیید شد؛ زیرمرحله ۱۴.۱۶ ج از نظر Build/Unit Test پذیرفته شد.
+- [ ] تست دستگاهی هنوز انجام نشده است. گام بعدی نصب همین APK و بررسی مجوز VPN، شروع/توقف سرویس، اعلان foreground و نمایش صحیح state در UI است.
+- [ ] این موفقیت Build به‌تنهایی صحت اجرای native `runXray`، عبور ترافیک، DNS، IPv4/IPv6 یا نبود نشت ترافیک را اثبات نمی‌کند.
