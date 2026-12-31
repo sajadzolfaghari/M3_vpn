@@ -78,6 +78,8 @@ class NativeValidationService : Service() {
 
     override fun onBind(intent: Intent): IBinder = incoming.binder
     override fun onDestroy() {
+        // Interrupt alone cannot stop JNI. Never leave an active call behind.
+        if (busy.get()) Process.killProcess(Process.myPid())
         worker.shutdownNow()
         watchdog.shutdownNow()
         super.onDestroy()
