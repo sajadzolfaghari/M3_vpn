@@ -132,3 +132,6 @@ adapter واقعی فراخوانی `LibXray.invoke(String)` به‌صورت ref
 
 
 به‌روزرسانی تکمیلی زیرمرحله ۱۴.۱۶ ج: پیش از `runXray`، DNS native روی endpoint عددی `1.1.1.1:53` تنظیم می‌شود و socket آن از TUN محافظت می‌شود؛ پس از Stop، DNS reset می‌شود. watchdog نیز قبل از خاتمه process رویداد Timeout را به UI می‌فرستد. خلاصه سرور انتخابی از Room به‌روز می‌شود و کانفیگ واقعی هنگام Connect دوباره از مخزن خوانده می‌شود. تست‌های واحد factory و Robolectric برای رویدادهای اتصال افزوده شده‌اند؛ اجرای Build/Test این snapshot هنوز در انتظار است.
+
+
+**اصلاح Build edit23:** خطای کامپایل `M3VpnApp.kt` ناشی از import حذف‌شده `withContext` بود؛ importهای coroutine بازیابی و نوع `Server?` صریح شد (commit `06aeabef`). این اصلاح هنوز نیازمند Build و Unit Test در snapshot جدید است.
