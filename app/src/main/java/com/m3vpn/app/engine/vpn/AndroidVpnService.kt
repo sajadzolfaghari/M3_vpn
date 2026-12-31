@@ -10,6 +10,7 @@ import android.net.VpnService
 import android.os.Build
 import android.os.ParcelFileDescriptor
 import android.os.Process
+import android.os.SystemClock
 import com.m3vpn.app.MainActivity
 import com.m3vpn.app.R
 import com.m3vpn.app.domain.model.AppError
@@ -18,6 +19,8 @@ import com.m3vpn.app.domain.engine.LibXrayRuntimeBridge
 import com.m3vpn.app.domain.engine.ReflectiveLibXrayRuntimeInvoker
 import com.m3vpn.app.domain.engine.XrayRuntimeStartResult
 import com.m3vpn.app.domain.engine.XrayRuntimeStopResult
+import java.net.InetSocketAddress
+import java.net.Socket
 import java.util.concurrent.Executors
 import java.util.concurrent.TimeUnit
 import java.util.concurrent.atomic.AtomicBoolean
@@ -57,6 +60,11 @@ class AndroidVpnService : VpnService() {
                 startId
             )
             ACTION_STOP -> stopTunnel(startId)
+            ACTION_PING -> pingServer(
+                intent.getStringExtra(EXTRA_SERVER_ID),
+                intent.getStringExtra(EXTRA_PING_HOST),
+                intent.getIntExtra(EXTRA_PING_PORT, -1)
+            )
             ACTION_QUERY_STATE -> {
                 val state = when {
                     runtimeStarted -> VpnConnectionEvents.STATE_CONNECTED
@@ -249,6 +257,27 @@ class AndroidVpnService : VpnService() {
         }
     }
 
+    private fun pingServer(serverId: String?, host: String?, port: Int) {
+        if (serverId.isNullOrBlank() || host.isNullOrBlank() || port !in 1..65535) return
+        worker.execute {
+            val latency = if (!runtimeStarted || activeServerId != serverId) {
+                null
+            } else {
+                runCatching {
+                    Socket().use { socket ->
+                        // Bypass this VPN for the probe so it measures the proxy endpoint itself,
+                        // rather than routing the probe back through the tunnel.
+                        check(protect(socket)) { "socket_protection_failed" }
+                        val startedAt = SystemClock.elapsedRealtime()
+                        socket.connect(InetSocketAddress(host, port), PING_TIMEOUT_MS)
+                        (SystemClock.elapsedRealtime() - startedAt).coerceAtLeast(0L)
+                    }
+                }.getOrNull()
+            }
+            VpnConnectionEvents.publishPing(this, serverId, latency)
+        }
+    }
+
     private fun createTunnelInterface(): ParcelFileDescriptor? {
         return Builder()
             .setSession(getString(R.string.app_name))
@@ -349,6 +378,9 @@ class AndroidVpnService : VpnService() {
         const val ACTION_QUERY_STATE = "com.m3vpn.app.action.QUERY_VPN_STATE"
         const val EXTRA_SERVER_ID = "com.m3vpn.app.extra.SERVER_ID"
         const val EXTRA_CONFIGURATION = "com.m3vpn.app.extra.XRAY_CONFIGURATION"
+        const val EXTRA_PING_HOST = "com.m3vpn.app.extra.PING_HOST"
+        const val EXTRA_PING_PORT = "com.m3vpn.app.extra.PING_PORT"
+        private const val PING_TIMEOUT_MS = 3_500
         private const val NOTIFICATION_CHANNEL = "m3vpn_vpn_status"
         private const val NOTIFICATION_ID = 3101
         private const val START_TIMEOUT_MS = 20_000L
