@@ -300,6 +300,7 @@ fun M3VpnApp(container: AppContainer) {
                             selectedServerName = displayedServer?.name,
                             onConnect = ::requestVpnConnection,
                             onDisconnect = { AndroidVpnServiceCommands.stop(context) },
+                            onResume = { AndroidVpnServiceCommands.resume(context) },
                             onPing = ::requestServerPing,
                             onBrowseServers = {
                                 navigateToTopLevel(AppDestination.SERVERS)
