@@ -50,6 +50,8 @@ class BroadcastConnectionRepository(context: Context) : ConnectionRepository {
                             )
                         )
                     }
+                VpnConnectionEvents.STATE_PAUSED ->
+                    serverId?.let { mutableState.value = ConnectionState.Paused(it) }
                 VpnConnectionEvents.STATE_DISCONNECTING -> mutableState.value = ConnectionState.Disconnecting
                 VpnConnectionEvents.STATE_ERROR -> {
                     val error = intent.getStringExtra(VpnConnectionEvents.EXTRA_ERROR_CODE)
