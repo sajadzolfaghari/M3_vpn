@@ -714,3 +714,9 @@ Get-Item (Join-Path $inner 'AndroidManifest.xml'),(Join-Path $inner 'classes.jar
 - [x] نتیجه اسکن بیرونی AAR: Matching entries: 0. این فقط نتیجه الگوی اسکن فعلی است؛ اثبات فقدان مجوز یا نبودن metadata در nested JAR/native نیست.
 - [ ] بررسی بازگشتی classes.jar و libs/*.jar، استخراج manifest و build metadata در صورت وجود. بررسی go version -m در فایل‌های libgojni.so در صورت وجود ابزار Go مناسب؛ تطبیق نسخه‌های واقعی با upstream و تهیه BOM/notice.
 - تصمیم: اصالت AAR محلی دوباره تأیید شد. ممیزی کامل توزیع همچنان باز است؛ نتیجه صفر نباید به‌عنوان نبود مجوز تفسیر شود. هیچ تست JNI یا build جدیدی در این گام انجام نشده است.
+
+#### بررسی ساختار AAR edit13
+- [x] کاربر فهرست کامل entryهای AAR تأییدشده را ارائه کرد: AndroidManifest.xml (146 bytes)، proguard.txt (55)، classes.jar (37278)، jni/armeabi-v7a/libgojni.so (34493160)، jni/arm64-v8a/libgojni.so (35323968)، jni/x86/libgojni.so (34501720)، jni/x86_64/libgojni.so (37768544)، R.txt (0)، res/ (directory).
+- [x] چهار ABI اصلی بسته‌بندی شده‌اند؛ classes.jar تنها JAR در سطح بیرونی است. هیچ فایل license/notice یا metadata ساخت Go در فهرست بیرونی مشاهده نشد. این نتیجه درباره داخل classes.jar یا باینری native نیست.
+- [ ] استخراج موقت ABI arm64 و classes.jar و بررسی go version -m و META-INF. نتیجه هنوز در دسترس نیست.
+- تصمیم: hash قبلاً تأیید شده؛ بررسی ساختار به معنی تأیید مجوز transitive یا اجرای JNI نیست. ادامه با بررسی metadata باینری در صورت وجود ابزار Go.
