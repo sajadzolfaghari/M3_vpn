@@ -333,13 +333,18 @@ class AndroidVpnService : VpnService() {
                                     probeNetwork.bindSocket(it)
                                     check(protect(it)) { "ping_diagnostic_network_then_protect_failed" }
                                 }
+                                "protect_only" -> {
+                                    it.bind(InetSocketAddress(0))
+                                    check(protect(it)) { "ping_diagnostic_protect_only_failed" }
+                                    // No Network.bindSocket after protect: preserve VPN bypass mark.
+                                }
                                 "factory" -> Unit
                                 else -> probeNetwork.bindSocket(it)
                             }
                             val start = SystemClock.elapsedRealtimeNanos()
                             it.connect(InetSocketAddress(endpoint, port), PING_TIMEOUT_MS)
                             val elapsedNanos = SystemClock.elapsedRealtimeNanos() - start
-                            Log.i(TAG, "TCP ping diagnostic mode=$mode localPort=${it.localPort} elapsedUs=${elapsedNanos / 1_000L}")
+                            Log.i(TAG, "TCP ping diagnostic mode=$mode localAddress=${it.localAddress?.hostAddress} localPort=${it.localPort} elapsedUs=${elapsedNanos / 1_000L}")
                             elapsedNanos / 1_000_000L
                         }
                     }.onFailure { error ->
@@ -347,9 +352,10 @@ class AndroidVpnService : VpnService() {
                     }.getOrNull()
                     val protectedMs = diagnosticProbe("protect_after_bind")
                     val reverseMs = diagnosticProbe("network_then_protect")
+                    val protectOnlyMs = diagnosticProbe("protect_only")
                     val factoryMs = diagnosticProbe("factory")
                     val unprotectedMs = diagnosticProbe("network_bind")
-                    Log.i(TAG, "TCP ping diagnostic protectedAfterBindMs=$protectedMs networkThenProtectMs=$reverseMs factoryMs=$factoryMs unprotectedMs=$unprotectedMs networkUnchanged=${underlyingNetwork == probeNetwork}")
+                    Log.i(TAG, "TCP ping diagnostic protectedAfterBindMs=$protectedMs networkThenProtectMs=$reverseMs protectOnlyMs=$protectOnlyMs factoryMs=$factoryMs unprotectedMs=$unprotectedMs networkUnchanged=${underlyingNetwork == probeNetwork}")
                     check(underlyingNetwork == probeNetwork) { "ping_network_changed_during_diagnostic" }
                     val samples = (0 until 3).map { index ->
                         runCatching {
