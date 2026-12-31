@@ -12,6 +12,7 @@ import android.net.Network
 import android.os.Build
 import android.os.ParcelFileDescriptor
 import android.os.Process
+import android.util.Log
 import android.os.SystemClock
 import com.m3vpn.app.MainActivity
 import com.m3vpn.app.R
@@ -287,14 +288,17 @@ class AndroidVpnService : VpnService() {
                 runCatching {
                     // Resolve on the physical network captured before TUN establishment.
                     // Resolving through the VPN itself can deadlock the probe on tunnel DNS.
-                    val endpoint = underlyingNetwork?.getAllByName(host)?.firstOrNull()
-                        ?: InetAddress.getAllByName(host).first()
+                    val endpoint = runCatching {
+                        underlyingNetwork?.getAllByName(host)?.firstOrNull()
+                    }.getOrNull() ?: InetAddress.getAllByName(host).first()
                     Socket().use { socket ->
                         check(protect(socket)) { "socket_protection_failed" }
                         val startedAt = SystemClock.elapsedRealtime()
                         socket.connect(InetSocketAddress(endpoint, port), PING_TIMEOUT_MS)
                         (SystemClock.elapsedRealtime() - startedAt).coerceAtLeast(0L)
                     }
+                }.onFailure { error ->
+                    Log.w(TAG, "TCP ping probe failed: $host:$port", error)
                 }.getOrNull()
             }
             VpnConnectionEvents.publishPing(this, serverId, latency)
@@ -467,6 +471,7 @@ class AndroidVpnService : VpnService() {
         const val EXTRA_CONFIGURATION = "com.m3vpn.app.extra.XRAY_CONFIGURATION"
         const val EXTRA_PING_HOST = "com.m3vpn.app.extra.PING_HOST"
         const val EXTRA_PING_PORT = "com.m3vpn.app.extra.PING_PORT"
+        private const val TAG = "M3VpnVpnService"
         private const val PING_TIMEOUT_MS = 3_500
         private const val NOTIFICATION_CHANNEL = "m3vpn_vpn_status"
         private const val NOTIFICATION_ID = 3101
