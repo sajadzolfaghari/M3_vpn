@@ -752,41 +752,32 @@ Get-Item (Join-Path $inner 'AndroidManifest.xml'),(Join-Path $inner 'classes.jar
 - وضعیت: **اعتبارسنجی واقعی JNI در Debug تأیید شد**؛ این نتیجه به‌معنای اتصال VPN واقعی یا آماده‌بودن Release نیست. مرحله ۱۴ همچنان در حال انجام است.
 - Commitهای سیم‌کشی/اصلاح تست: `81ae85f`، `91fdf2c`، `b0149ac`، `32c43ca`، `96ad074`، `844abfa`، `ae735bc`، `058a582`، `7c55241`، `d308dbf`، `f51221f`، `ae6be46`، `38cd5ef`، `0365367`، `b224f09`.
 
-### گام بعدی — مرحله ۱۴.۱۶: آماده‌سازی lifecycle واقعی Xray
+### مرحله ۱۴.۱۶ — آماده‌سازی و پیاده‌سازی lifecycle واقعی Xray
 
-**ممیزی API رسمی نسخه pin‌شده v26.12.22 (انجام‌شده):**
-- [x] ورودی lifecycle همان `LibXray.invoke(String)` با API v3 است؛ متدهای رسمی `runXray`، `stopXray` و `getXrayState` در `invoke_model.go` و `invoke.go` تأیید شدند. درخواست Start payload شامل `xrayJson` است؛ Stop payload لازم ندارد.
+**ممیزی API رسمی نسخه pin‌شده v26.12.22 و artifact محلی (تأییدشده):**
+- [x] ورودی lifecycle همان `LibXray.invoke(String)` با API v3 است؛ متدهای `runXray`، `stopXray` و `getXrayState` تأیید شدند. درخواست Start دارای payload با فیلد `xrayJson` است؛ Stop و State به payload نیاز ندارند.
 - [x] برای TUN، API قدیمی `SetTunFd` وجود ندارد؛ شماره FD باید پیش از `runXray` در `env.xray.tun.fd` داخل ریشه JSON کانفیگ قرار گیرد.
-- [x] امضای واقعی Java از AAR با `javap` تأیید شد: `registerDialerController(DialerController)` و `registerListenerController(DialerController)` هر دو همان interface را می‌گیرند؛ متد callback برابر `protectFd(long): boolean` است (نه `int`). کلاس جداگانه‌ای به نام ListenerController در `classes.jar` وجود ندارد. `setDNS(DialerController, String)` و `resetDNS()` نیز متدهای native مستقیم‌اند.
-- [x] نسخه pin‌شده `android_wrapper.go` همچنین `RegisterProcessFinder` و `SetTunFlowAdmission` را دارد؛ این دو برای MVP اولیه اجباری نیستند و per-app routing/flow admission به مرحله جداگانه موکول می‌شود.
-- [x] `testXray` نباید هنگام اجرای managed instance در همان process فراخوانی شود؛ پردازش اعتبارسنجی فعلی از پردازش engine جدا باقی می‌ماند. هر process فقط همین AAR و یک Go runtime را بارگذاری می‌کند.
+- [x] خروجی `javap` از AAR edit19 تأیید کرد: `registerDialerController(DialerController)` و `registerListenerController(DialerController)` هر دو همان interface را می‌گیرند؛ کلاس جداگانه ListenerController وجود ندارد.
+- [x] امضای Java callback محافظت سوکت دقیقاً `protectFd(long): boolean` است؛ نه `protectFd(int)`. همچنین `setDNS(DialerController, String)`، `resetDNS()`، `setTunFlowAdmission(TunFlowAdmission)) و `registerProcessFinder(ProcessFinder, long)` متدهای native مستقیم هستند.
+- [x] امضاهای callback دیگر: `findProcessByConnection(String, String, long, String, long): long` و `admit(String, String, long, String, long): boolean`.
+- [x] `testXray` و managed runtime نباید در یک process هم‌زمان اجرا شوند؛ پردازش اعتبارسنجی `:xray_validation` از پردازش runtime جدا باقی می‌ماند.
 
-**پیاده‌سازی و پذیرش (باز):**
-- [ ] بررسی امضای دقیق interfaceهای gomobile در `classes.jar` و تطبیق آن با APIهای Go بالا؛ نام و نوع متد Java بدون javap حدس زده نشود.
-- [ ] طراحی قرارداد engine session، state machine، timeout/cancellation و مدیریت امن JSON کانفیگ بدون ثبت secrets در log.
-- [ ] طراحی پردازش اختصاصی engine با مالکیت روشن `VpnService`، TUN FD و callback محافظت socket؛ پردازش validator فعلی مستقل بماند.
-- [ ] تفکیک خطاهای config، native runtime، permission و network؛ نتیجه `testXray` به‌عنوان تست اتصال استفاده نشود.
-- [ ] پیاده‌سازی Start/Stop/State با تست واحد و instrumentation؛ سپس اتصال عملی به Android `VpnService` و TUN در مرحله ۱۵.
-- مانع باز: ممیزی مجوزها/باینری همچنان برای انتشار عمومی باز است. lifecycle می‌تواند در محیط توسعه پیاده‌سازی شود، اما انتشار عمومی تا تکمیل ممیزی مجاز تلقی نمی‌شود.
+**۱۴.۱۶ الف — adapter چرخه‌عمر (پیاده‌سازی شده؛ Build/Test کاربر در انتظار):**
+- [x] `ReflectiveLibXrayRuntimeInvoker.kt` اضافه شد؛ با dynamic proxy برای interfaceهای gomobile کار می‌کند تا بیلد پیش‌فرض و Release وابستگی compile-time به AAR نداشته باشند. proxyها برای طول session نگهداری می‌شوند.
+- [x] هر دو callback ثبت socket یعنی Dialer و Listener از یک `DialerController` ساخته‌شده استفاده می‌کنند؛ callback مقدار Java `long` را دریافت می‌کند.
+- [x] `LibXrayRuntimeBridge.kt` اضافه شد؛ API v3 برای خواندن state، اجرای `runXray` و `stopXray`، افزودن FD به `env.xray.tun.fd`، ثبت socket controllerها و تنظیم/بازنشانی DNS را پوشش می‌دهد.
+- [x] callback اولیه `TunFlowAdmission` همه flowها را مجاز می‌کند؛ هنوز per-app policy اعمال نمی‌شود. `ProcessFinder` در این زیرمرحله ثبت نمی‌شود.
+- [x] در Start ناموفق، cleanup تلاش می‌کند Core را متوقف کند، DNS را reset کند و callback مربوط به TUN flow را پاک کند. محتوای کانفیگ و متن خطای native log نمی‌شود.
+- [x] چهار تست واحد برای تزریق FD و حفظ env موجود، رد JSON خراب، جلوگیری از Start دوباره و ترتیب Stop/DNS reset اضافه شدند.
+- [ ] اجرای `testDebugUnitTest`، `clean assembleDebug` و `assembleDebug -Pm3vpn.enableLibXrayArtifact=true` توسط کاربر باقی است؛ زیرمرحله تا دریافت خروجی پذیرفته نمی‌شود.
+- [ ] این adapter هنوز به Android `VpnService` وصل نشده است؛ هیچ TUN واقعی یا ترافیکی راه‌اندازی نمی‌کند.
 
+**گام بعدی پس از پذیرش ۱۴.۱۶ الف — ۱۴.۱۶ ب: Android VpnService و TUN:**
+- [ ] سرویس VPN در process اختصاصی runtime ساخته شود؛ مالکیت TUN FD و libXray در همان process باشد و از validator جدا بماند.
+- [ ] مجوز سیستمی VPN، foreground service/notification، ساخت Builder و TUN FD، فراخوانی protect(fd) و ارسال امن دستورات Start/Stop از UI پیاده‌سازی شوند.
+- [ ] Xray JSON دارای TUN inbound و routing/DNS معتبر ساخته شود؛ صرف تزریق FD به کانفیگ outbound-only برای VPN کافی نیست.
+- [ ] تست دستگاهی مجزا برای permission، Start/Stop، DNS، عبور واقعی ترافیک، قطع شبکه، بازیابی و نبود نشت ترافیک طراحی شود.
+- [ ] ممیزی مجوزها و BOM باینری همچنان پیش از انتشار عمومی باز است؛ موفقیت build داخلی مجوز انتشار عمومی ایجاد نمی‌کند.
 
-### مرحله ۱۴.۱۶ الف — adapter چرخه‌عمر libXray (پیاده‌سازی اولیه، در انتظار Build/Test)
-
-- [x] خروجی واقعی `jar tf` و `javap` از AAR محلی در edit19 دریافت شد؛ کلاس‌ها و امضاها دقیقاً ثبت شدند:
-  - `libXray.LibXray.invoke(String)`
-  - `registerDialerController(DialerController)` و `registerListenerController(DialerController)`
-  - `DialerController.protectFd(long): boolean`
-  - `registerProcessFinder(ProcessFinder, long)`؛ callback برابر `findProcessByConnection(String, String, long, String, long): long`
-  - `setTunFlowAdmission(TunFlowAdmission))؛ callback برابر `admit(String, String, long, String, long): boolean`
-  - `setDNS(DialerController, String)) و `resetDNS()`
-- [x] اختلاف مستندات قبلی اصلاح شد: gomobile در این artifact برای FD از Java `long` استفاده کرده است؛ از این پس در مرز reflection و callback همین نوع مبناست.
-- [x] فایل `ReflectiveLibXrayRuntimeInvoker.kt` اضافه شد؛ Controllerهای Android با dynamic proxy ساخته می‌شوند تا build پیش‌فرض و Release همچنان بدون وابستگی compile-time به AAR بمانند. referenceهای proxy در طول session نگهداری می‌شوند.
-- [x] فایل `LibXrayRuntimeBridge.kt` اضافه شد؛ API v3 برای `getXrayState`، `runXray` و `stopXray)، تزریق FD در `env.xray.tun.fd)، ثبت socket controllerها، پذیرش اولیه flowها و lifecycle مربوط به DNS را پوشش می‌دهد.
-- [x] در صورت Start ناموفق، cleanup تلاش می‌کند Core را متوقف کند، DNS را reset کند و callback مربوط به TUN flow را پاک کند. متن خطای native یا کانفیگ حساس در log ثبت نمی‌شود.
-- [x] تست‌های واحد برای تزریق FD و حفظ env موجود، رد JSON خراب، جلوگیری از Start دوباره و ترتیب Stop/DNS reset اضافه شدند.
-- [ ] کاربر هنوز `testDebugUnitTest`، `clean assembleDebug` و build با AAR opt-in را برای این تغییر اجرا نکرده است؛ تا دریافت نتیجه، این زیرمرحله پذیرفته نیست.
-- [ ] این adapter هنوز به Android `VpnService` وصل نشده است؛ ایجاد TUN واقعی، گرفتن permission، مدیریت foreground notification، انتقال FD، قطع/بازیابی شبکه و عبور ترافیک در گام بعدی پیاده می‌شوند.
-- [ ] `ProcessFinder` هنوز ثبت نمی‌شود؛ per-app routing خارج از دامنه این زیرمرحله است. callback اولیه `TunFlowAdmission` فقط اجازه عبور flowها را می‌دهد و policy per-app اعمال نمی‌کند.
-- [ ] ممیزی کامل مجوزها و BOM باینری همچنان پیش از انتشار عمومی باز است.
-- وضعیت: adapter چرخه‌عمر به شاخه اضافه شد اما هنوز Build/Test کاربر را نگرفته است؛ هیچ ادعایی درباره اتصال VPN یا TUN واقعی وجود ندارد.
+**وضعیت:** کد adapter به شاخه اضافه شده، اما هنوز Build/Test کاربر دریافت نشده است. تا آن زمان هیچ ادعایی درباره اتصال VPN یا TUN واقعی نداریم.
 - Commitهای کد: `4350b55`، `0a4c978`، `97a4754`، `69dc1fa`، `75eae5a`، `2eecc24`، `90f6e80`، `fe28e8f`.
