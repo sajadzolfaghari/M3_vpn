@@ -27,6 +27,7 @@
     <string name="home_connection_idle_description">برای شروع، ابتدا یک سرور انتخاب کنید.</string>
     <string name="home_connection_in_progress_description">درخواست اتصال در حال پردازش است.</string>
     <string name="home_connection_connected_description">اتصال VPN برقرار است.</string>
+    <string name="home_connection_paused_description">تونل موقتاً متوقف شده است؛ برای ادامه، Resume را بزن.</string>
     <string name="home_connection_disconnecting_description">در حال بستن اتصال VPN هستیم.</string>
     <string name="home_connection_error_description">اتصال برقرار نشد. جزئیات خطا در مراحل بعد اضافه می‌شود.</string>
     <string name="home_connect_button">اتصال</string>
