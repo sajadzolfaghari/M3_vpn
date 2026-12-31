@@ -24,9 +24,7 @@ class NativeValidationService : Service() {
         val reply = message.replyTo ?: return@Handler true
         val config = message.data.getString(CONFIG)
         if (config == null || config.toByteArray(Charsets.UTF_8).size > MAX_BYTES) {
-            reply.send(Message.obtain(null, RESPONSE).apply {
-                data.putString(RESULT, NativeValidationResult.UNAVAILABLE.name)
-            })
+            sendResult(reply, NativeValidationResult.UNAVAILABLE)
             return@Handler true
         }
         // Never queue a second request behind a potentially blocked native call.
@@ -41,6 +39,13 @@ class NativeValidationService : Service() {
                 Process.killProcess(Process.myPid())
             }
         }, HARD_TIMEOUT_MS, TimeUnit.MILLISECONDS)
+        fun finish(result: NativeValidationResult) {
+            if (settled.compareAndSet(false, true)) {
+                deadline.cancel(false)
+                busy.set(false)
+                sendResult(reply, result)
+            }
+        }
         try {
             worker.execute {
                 try {
@@ -48,21 +53,15 @@ class NativeValidationService : Service() {
                     val result = LibXrayValidationBridge {
                         throw UnsatisfiedLinkError("Native runtime not installed")
                     }.validate(config)
-                    if (settled.compareAndSet(false, true)) {
-                        deadline.cancel(false)
-                        busy.set(false)
-                        sendResult(reply, result)
-                    }
-                } finally {
-                    // If validation unexpectedly escapes, terminate this worker process at deadline.
+                    finish(result)
+                } catch (_: Exception) {
+                    finish(NativeValidationResult.UNAVAILABLE)
+                } catch (_: LinkageError) {
+                    finish(NativeValidationResult.UNAVAILABLE)
                 }
             }
         } catch (_: java.util.concurrent.RejectedExecutionException) {
-            if (settled.compareAndSet(false, true)) {
-                deadline.cancel(false)
-                busy.set(false)
-                sendResult(reply, NativeValidationResult.UNAVAILABLE)
-            }
+            finish(NativeValidationResult.UNAVAILABLE)
         }
         true
     })
