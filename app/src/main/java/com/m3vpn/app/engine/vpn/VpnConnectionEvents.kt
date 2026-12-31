@@ -11,6 +11,7 @@ object VpnConnectionEvents {
     const val EXTRA_ERROR_CODE = "com.m3vpn.app.extra.ERROR_CODE"
     const val EXTRA_CONNECTED_AT = "com.m3vpn.app.extra.CONNECTED_AT"
     const val EXTRA_PING_RESULT = "com.m3vpn.app.extra.PING_RESULT"
+    const val EXTRA_PING_LOADING = "com.m3vpn.app.extra.PING_LOADING"
     const val EXTRA_PING_SUCCESS = "com.m3vpn.app.extra.PING_SUCCESS"
     const val EXTRA_PING_MS = "com.m3vpn.app.extra.PING_MS"
 
@@ -34,6 +35,16 @@ object VpnConnectionEvents {
         errorCode?.let { intent.putExtra(EXTRA_ERROR_CODE, it) }
         connectedAt?.let { intent.putExtra(EXTRA_CONNECTED_AT, it) }
         context.sendBroadcast(intent)
+    }
+
+    fun publishPingLoading(context: Context, serverId: String) {
+        context.sendBroadcast(
+            Intent(ACTION_STATE_CHANGED)
+                .setPackage(context.packageName)
+                .putExtra(EXTRA_PING_RESULT, true)
+                .putExtra(EXTRA_PING_LOADING, true)
+                .putExtra(EXTRA_SERVER_ID, serverId)
+        )
     }
 
     fun publishPing(context: Context, serverId: String, latencyMs: Long?) {
