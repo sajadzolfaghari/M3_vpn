@@ -331,7 +331,11 @@ class AndroidVpnService : VpnService() {
                                 socket.connect(target, PING_TIMEOUT_MS)
                                 val elapsedNanos = SystemClock.elapsedRealtimeNanos() - startedAt
                                 val elapsed = elapsedNanos / 1_000_000L
-                                val sourceVerified = socket.localAddress in physicalAddresses
+                                val actualSource = socket.localAddress
+                                val sourceVerified = actualSource in physicalAddresses
+                                val sourceText = actualSource.hostAddress?.substringBefore('%')
+                                val linkTexts = physicalAddresses.mapNotNull { it.hostAddress?.substringBefore('%') }.sorted()
+                                Log.i(TAG, "TCP ping source diagnostic actual=$sourceText physical=$linkTexts protected=true endpoint=${endpoint.hostAddress} network=$probeNetwork")
                                 val sample = TcpProbeSample(elapsed, underlyingNetwork == probeNetwork,
                                     sourceVerified && socket.isConnected && socket.remoteSocketAddress == target)
                                 Log.i(TAG, "TCP ping sample=${index + 1} elapsedMs=$elapsed sourceVerified=$sourceVerified networkUnchanged=${sample.networkUnchanged} trusted=${TcpProbePolicy.isTrusted(sample)}")
