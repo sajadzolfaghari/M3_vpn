@@ -39,7 +39,11 @@ import com.m3vpn.app.ui.components.M3SurfaceCard
 import java.util.UUID
 
 @Composable
-fun ServersScreen(repository: ServerRepository) {
+fun ServersScreen(
+    repository: ServerRepository,
+    selectedServerId: String?,
+    onSelectServer: (String?) -> Unit
+) {
     val servers by repository.observeServerSummaries().collectAsStateWithLifecycle(initialValue = emptyList())
     val scope = rememberCoroutineScope()
     var searchQuery by remember { mutableStateOf("") }
@@ -149,6 +153,8 @@ fun ServersScreen(repository: ServerRepository) {
                     ServerCard(
                         server = server,
                         isFavorite = server.favorite,
+                        isSelected = server.id == selectedServerId,
+                        onSelect = { onSelectServer(server.id) },
                         onFavorite = { scope.launch { repository.setFavorite(server.id, !server.favorite) } },
                         onEdit = {
                             editId = server.id
@@ -192,7 +198,10 @@ fun ServersScreen(repository: ServerRepository) {
                 TextButton(onClick = {
                     scope.launch {
                         runCatching { repository.deleteServer(server.id) }
-                            .onSuccess { serverPendingDelete = null }
+                            .onSuccess {
+                                if (selectedServerId == server.id) onSelectServer(null)
+                                serverPendingDelete = null
+                            }
                     }
                 }) {
                     Text(stringResource(R.string.servers_delete))
@@ -211,6 +220,8 @@ fun ServersScreen(repository: ServerRepository) {
 private fun ServerCard(
     server: Server,
     isFavorite: Boolean,
+    isSelected: Boolean,
+    onSelect: () -> Unit,
     onFavorite: () -> Unit,
     onEdit: () -> Unit,
     onDelete: () -> Unit
@@ -233,6 +244,13 @@ private fun ServerCard(
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
+                    if (isSelected) {
+                        Text(
+                            stringResource(R.string.servers_selected),
+                            style = MaterialTheme.typography.labelSmall,
+                            color = MaterialTheme.colorScheme.primary
+                        )
+                    }
                 }
                 TextButton(onClick = onFavorite) {
                     Text(if (isFavorite) "★" else "☆")
@@ -242,6 +260,11 @@ private fun ServerCard(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.End
             ) {
+                if (!isSelected) {
+                    TextButton(onClick = onSelect) {
+                        Text(stringResource(R.string.servers_select))
+                    }
+                }
                 TextButton(onClick = onEdit) {
                     Text(stringResource(R.string.servers_edit))
                 }
