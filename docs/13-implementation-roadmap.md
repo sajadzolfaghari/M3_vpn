@@ -802,6 +802,17 @@ Get-Item (Join-Path $inner 'AndroidManifest.xml'),(Join-Path $inner 'classes.jar
 - [x] فایل‌های `AndroidVpnService.kt`, `AndroidVpnServiceCommands.kt`, `AndroidTunConfigurationBuilder.kt` و تست‌های واحد پیکربندی TUN به شاخه اضافه شدند.
 - [x] Manifest برای VPN service، process اختصاصی، permissionهای foreground service و اعلان‌ها به‌روز شد؛ رشته‌های اعلان فارسی و انگلیسی افزوده شدند.
 - [x] کد از نظر ساختاری برای Android 8+ نوشته شده؛ در API 34+ از `FOREGROUND_SERVICE_TYPE_SYSTEM_EXEMPTED` استفاده می‌کند. eligibility واقعی این نوع و کارکرد اعلان باید روی دستگاه Android 16 کاربر آزمایش شود.
-- [ ] Build عادی، تست واحد و build با AAR واقعی روی edit جدید در انتظار گزارش کاربر است.
+- [x] در edit21 کاربر clean testDebugUnitTest assembleDebug را با BUILD SUCCESSFUL گزارش کرد (۵۰ actionable task؛ ۴۹ اجرا، ۱ up-to-date).
+- [x] AAR محلی با SHA-256 برابر B398AAFBD8949A159F6EE9DD48FBEA205E4D832B56E83A3EEEA5C099A9B82470 بررسی شد؛ assembleDebug -Pm3vpn.enableLibXrayArtifact=true نیز موفق شد (۳۹ task؛ ۱۶ اجرا، ۲۳ up-to-date).
+- [ ] این گزارش‌ها مربوط به snapshot پیش از اصلاح idempotency در commit 7e2f767 هستند؛ تغییر اخیر هنوز نیازمند Build/Test جدید است.
 - [ ] هیچ اتصال واقعی، تست JNI runXray، permission dialog، TUN یا عبور ترافیک در این ثبت اثبات نشده است. UI عمداً هنوز به سرویس وصل نشده است.
 - [ ] ممیزی مجوزها/BOM باینری همچنان پیش‌شرط انتشار عمومی است.
+
+
+#### اصلاح ایمنی چرخه شروع سرویس — 2026-12-31
+- [x] بازبینی کد پس از دریافت خروجی موفق edit21 انجام شد.
+- [x] درخواست START تکراری هنگام اجرای فعال اکنون بدون ساخت TUN دوم نادیده گرفته می‌شود تا FD اتصال فعال بسته نشود.
+- [x] اگر libXray برخلاف انتظار از قبل Running باشد، سرویس تلاش می‌کند آن instance را متوقف کند؛ در صورت نامطمئن بودن teardown، process اختصاصی را fail-closed خاتمه می‌دهد.
+- Commit کد: 7e2f76726cf321006276505951841276fe449c30.
+- [ ] اصلاح ایمنی جدید هنوز روی دستگاه/Build کاربر آزمایش نشده است؛ در نوبت تست بعدی باید Build و تست واحد اجرا شود.
+- [ ] UI درخواست مجوز VPN، اتصال واقعی TUN، عبور ترافیک، DNS/IPv6 و revoke هنوز نیازمند پیاده‌سازی/تست هستند.
