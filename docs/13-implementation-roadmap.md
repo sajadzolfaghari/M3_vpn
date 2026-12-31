@@ -931,3 +931,18 @@ Get-Item (Join-Path $inner 'AndroidManifest.xml'),(Join-Path $inner 'classes.jar
 2. نمایش اعلان foreground هنگام اتصال و حذف/به‌روزرسانی آن پس از قطع.
 3. Start/Stop واقعی Xray و بازگشت UI به وضعیت درست پس از قطع دستی/سیستمی.
 4. عبور کنترل‌شده ترافیک IPv4 و IPv6 و بررسی DNS؛ این مرحله هنوز ادعای نبود نشت را بدون تست‌های مستقل ثبت نمی‌کند.
+
+
+### بازخورد دستگاهی edit27 و توسعه اعلان/Ping — 2026-12-31
+
+- [x] کاربر تأیید کرد اتصال VPN و عبور اینترنت روی دستگاه کار می‌کند؛ پس از Disconnect نیز اینترنت به حالت عادی بازمی‌گردد.
+- [ ] کاربر گزارش کرد اعلان دائمی VPN در نوار اعلان نمایش داده نمی‌شود. علت محتمل در Android 13+ مجوز runtime مربوط به اعلان‌هاست؛ صرف داشتن FGS به معنی نمایش اعلان در notification drawer در صورت رد مجوز نیست. این علت هنوز روی دستگاه اثبات نشده است.
+- [x] مجوز `POST_NOTIFICATIONS` به Manifest اضافه شد و در Android 13+ هنگام نخستین تلاش برای اتصال درخواست می‌شود؛ حتی در صورت رد مجوز، تلاش اتصال VPN ادامه می‌یابد.
+- [x] برای Home، اندازه‌گیری تازه latency از طریق TCP connect به host/port سرور انتخاب‌شده طراحی و سیم‌کشی شد. سوکت probe با `VpnService.protect(Socket)` از تونل خارج می‌شود تا پینگ، endpoint واقعی سرور را اندازه بگیرد و داخل VPN loop نشود.
+- [x] نتیجه Ping فقط برای سرور session فعال در Home نمایش داده می‌شود؛ لمس دوباره، probe جدید اجرا می‌کند. حالت در حال اندازه‌گیری، موفقیت برحسب ms و خطا پوشش داده شده‌اند.
+- [ ] این تغییرات جدید هنوز Build/Unit Test نشده‌اند و روی دستگاه آزمایش نشده‌اند.
+- [ ] باید پس از نصب، مجوز اعلان را Allow کرد و نمایش اعلان را بررسی کرد. اگر قبلاً مجوز رد شده باشد یا اعلان برنامه/کانال در تنظیمات Samsung خاموش باشد، ممکن است لازم باشد از Settings > Apps > M3 VPN > Notifications فعال شود.
+- [ ] Ping از نوع TCP connect latency است، نه ICMP echo؛ مقدار آن زمان برقراری اتصال TCP به پورت proxy است و ممکن است با عدد ping ابزارهای ICMP متفاوت باشد.
+- [ ] هنوز تست‌های مستقل DNS، IPv4/IPv6، قطع شبکه، بازیابی و leak test انجام نشده‌اند.
+
+**فایل‌های اصلی تغییرکرده:** `AndroidManifest.xml`, `M3VpnApp.kt`, `AndroidVpnService.kt`, `AndroidVpnServiceCommands.kt`, `VpnConnectionEvents.kt`, `BroadcastConnectionRepository.kt`, `ConnectionRepository.kt`, `AppContainer.kt`, `HomeViewModel.kt`, `HomeScreen.kt`, `PingResult.kt` و رشته‌های فارسی/انگلیسی.
