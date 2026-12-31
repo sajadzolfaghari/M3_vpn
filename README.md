@@ -189,3 +189,8 @@ Build و Unit Test با AAR واقعی موفق شد (50 task) و نصب APK ر�
 ### اصلاح خطای Build در edit31 — 2026-12-31
 
 خطای کامپایل ناشی از نبودن ترجمه پیش‌فرض فارسی برای `home_connection_paused_description` بود؛ منبع در `values/strings.xml` اضافه شد (commit `696ce85`). Build و تست مجدد این اصلاح هنوز در انتظار گزارش کاربر است.
+
+
+### اصلاح Crash شروع سرویس VPN — 2026-12-31
+
+Logcat دستگاه نشان داد دسترسی `ConnectivityManager.getActiveNetwork()` در پردازش سرویس به مجوز `android.permission.ACCESS_NETWORK_STATE` نیاز دارد. این مجوز به Manifest اضافه شده است. اصلاح تا اجرای مجدد Build/Test و تست اتصال روی گوشی تأیید نهایی نشده است؛ جزئیات در [نقشه راه](docs/13-implementation-roadmap.md) ثبت شده‌اند.
