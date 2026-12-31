@@ -28,11 +28,13 @@ class BroadcastConnectionRepository(context: Context) : ConnectionRepository {
             if (intent?.action != VpnConnectionEvents.ACTION_STATE_CHANGED) return
             val serverId = intent.getStringExtra(VpnConnectionEvents.EXTRA_SERVER_ID)
             if (intent.getBooleanExtra(VpnConnectionEvents.EXTRA_PING_RESULT, false)) {
+                val loading = intent.getBooleanExtra(VpnConnectionEvents.EXTRA_PING_LOADING, false)
                 val success = intent.getBooleanExtra(VpnConnectionEvents.EXTRA_PING_SUCCESS, false)
                 mutablePing.value = PingResult(
                     serverId = serverId,
                     latencyMs = if (success) intent.getLongExtra(VpnConnectionEvents.EXTRA_PING_MS, -1L) else null,
-                    failed = !success
+                    loading = loading,
+                    failed = !loading && !success
                 )
             }
             when (intent.getStringExtra(VpnConnectionEvents.EXTRA_STATE)) {
