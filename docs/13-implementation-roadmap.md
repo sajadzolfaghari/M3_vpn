@@ -772,7 +772,7 @@ Get-Item (Join-Path $inner 'AndroidManifest.xml'),(Join-Path $inner 'classes.jar
 - [x] کاربر در edit20 اجرای `clean testDebugUnitTest assembleDebug` را گزارش کرد: `BUILD SUCCESSFUL in 16s`؛ 50 actionable tasks (49 اجرا، 1 up-to-date). بنابراین تست‌های واحد adapter و بیلد عادی با کد جدید پذیرفته شدند.
 - [x] کاربر فایل `app/libs/libxray.aar` را از edit19 به edit20 کپی کرد؛ اندازه 54,636,585 بایت و SHA-256 برابر `B398AAFBD8949A159F6EE9DD48FBEA205E4D832B56E83A3EEEA5C099A9B82470` بود.
 - [x] کاربر اجرای `assembleDebug -Pm3vpn.enableLibXrayArtifact=true` را گزارش کرد: `BUILD SUCCESSFUL in 5s`؛ 39 actionable tasks (16 اجرا، 23 up-to-date). بسته‌بندی AAR واقعی در build Debug پذیرفته شد؛ این دستور اجرای Start/Stop native را ثابت نمی‌کند.
-- [ ] این adapter هنوز به Android `VpnService` وصل نشده است؛ هیچ TUN واقعی یا ترافیکی راه‌اندازی نمی‌کند.
+- [x] adapter چرخه‌عمر از داخل `AndroidVpnService` فراخوانی می‌شود؛ با این حال سرویس هنوز از UI قابل شروع نیست و هیچ اتصال واقعی از سوی کاربر اجرا نشده است.
 
 **۱۴.۱۶ ب — زیرساخت Android VpnService و TUN (پیاده‌سازی اولیه؛ در انتظار Build/Test):**
 - [x] قرارداد رسمی Xray TUN بررسی شد: Android/iOS باید FD خارجی را از طریق `env.xray.tun.fd` دریافت کنند و inbound با `protocol: "tun"` لازم است؛ صرف افزودن FD به کانفیگ outbound-only تونل کامل ایجاد نمی‌کند. منبع: https://github.com/XTLS/Xray-docs-next/blob/main/docs/en/config/inbounds/tun.md
@@ -790,10 +790,11 @@ Get-Item (Join-Path $inner 'AndroidManifest.xml'),(Join-Path $inner 'classes.jar
 - [x] محدودیت اندازه config برابر 128 KiB، single worker و watchdog شروع 20 ثانیه/توقف 10 ثانیه اضافه شدند؛ timeout پردازش اختصاصی runtime را خاتمه می‌دهد تا FD/Go runtime رها شوند.
 - [ ] Build و تست واحد `AndroidTunConfigurationBuilderTest` در edit جدید توسط کاربر اجرا شود.
 - [ ] جریان UI برای نمایش درخواست permission، ساخت config از سرور انتخاب‌شده و dispatch Start/Stop هنوز سیم‌کشی نشده است؛ اتصال دکمه Home عمداً غیرفعال می‌ماند.
+- [ ] تست دستگاهی مجزا برای permission، Start/Stop، DNS، عبور واقعی ترافیک IPv4/IPv6، قطع شبکه، بازیابی و نبود نشت ترافیک پس از اتصال UI انجام شود.
 - [ ] ممیزی مجوزها و BOM باینری همچنان پیش از انتشار عمومی باز است؛ موفقیت build داخلی مجوز انتشار عمومی ایجاد نمی‌کند.
 
 
-**وضعیت ۱۴.۱۶ الف:** Build عادی، 50 تست واحد و build با AAR واقعی همگی طبق خروجی کاربر موفق‌اند؛ زیرمرحله از نظر معیارهای همین گام پذیرفته شد. هنوز تست runtime واقعی، Android VpnService، TUN و عبور ترافیک انجام نشده است.
+**وضعیت ۱۴.۱۶ الف:** Build عادی، 50 تست واحد و build با AAR واقعی طبق خروجی کاربر موفق‌اند؛ زیرمرحله پذیرفته شد. **وضعیت ۱۴.۱۶ ب:** کد اولیه سرویس و TUN در شاخه قرار دارد؛ Build/Test کاربر و آزمون دستگاهی هنوز در انتظار است. UI، مجوز تعاملی و عبور واقعی ترافیک هنوز آماده نیستند.
 - Commitهای کد: `4350b55`، `0a4c978`، `97a4754`، `69dc1fa`، `75eae5a`، `2eecc24`، `90f6e80`، `fe28e8f`، `a74e9f6`.
 
 
