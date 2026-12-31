@@ -272,3 +272,9 @@ edit40: کاربر Build/Unit/Install موفق و تست دستگاه گزارش
 
 
 edit41: کاربر build/unit/install موفق؛ protect بعد از bind 2ms، factory 1ms، bind معمولی 4ms؛ نمونه‌های اصلی 3/3/0ms و Failed طبق آستانه 5ms. edit42 commit cbd7899 فقط لاگ پورت محلی و زمان میکروثانیه برای تطبیق با Xray؛ مسیر و اعتبار Ping هنوز تأیید نشده. جزئیات در نقشه راه.
+
+
+### 14.17.3 — edit42 دستگاه و تشخیص edit43
+- [x] کاربر Build/unit task/install edit42 را موفق گزارش کرد. هر شش پورت مبدأ دقیقاً با ورودی tun-in Xray تطبیق داشتند (سه روش و سه نمونه اصلی، 1.7 تا 4.4ms). همه از تونل عبور کردند؛ endpointVerified و networkUnchanged اثبات bypass نیستند. شرط 5ms همه نمونه‌های اصلی را رد کرد و UI Failed شد.
+- [~] edit43: فقط یک روش تشخیصی جدید network_then_protect اضافه شد: ابتدا Network.bindSocket سپس VpnService.protect و بعد connect. مقایسه ترتیب معکوس با protect_after_bind؛ پورت مبدأ برای تطبیق. سیاست 5ms، مسیر نمونه‌های اصلی و UI عمداً تغییر نکرده‌اند تا bypass بدون شاهد پذیرفته نشود.
+- [ ] Build/unit/device edit43 و تطبیق پورت جدید با tun-in؛ نبود لاگ به تنهایی اثبات کامل bypass نیست، اما تطبیق مثبت اثبات ورود به TUN است. در صورت تأیید مسیر مستقیم، نمونه‌های اصلی و سیاست latency بازبینی شوند. HTTPS/Gemini همچنان باز. فرضیه تغییر edit36 نیازمند مقایسه کد تاریخی است.
