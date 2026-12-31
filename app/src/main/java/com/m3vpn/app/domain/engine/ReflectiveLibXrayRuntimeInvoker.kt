@@ -53,13 +53,16 @@ internal class ReflectiveLibXrayRuntimeInvoker : LibXrayRuntimeInvoker {
                 arrayOf(admissionType),
                 InvocationHandler { instance, method, args ->
                     when (method.name) {
-                        "admit" -> callback(
-                            args?.getOrNull(0) as? String ?: return@InvocationHandler false,
-                            args.getOrNull(1) as? String ?: return@InvocationHandler false,
-                            args.getOrNull(2) as? Long ?: return@InvocationHandler false,
-                            args.getOrNull(3) as? String ?: return@InvocationHandler false,
-                            args.getOrNull(4) as? Long ?: return@InvocationHandler false,
-                        )
+                        "admit" -> {
+                            val values = args ?: return@InvocationHandler false
+                            callback(
+                                values.getOrNull(0) as? String ?: return@InvocationHandler false,
+                                values.getOrNull(1) as? String ?: return@InvocationHandler false,
+                                values.getOrNull(2) as? Long ?: return@InvocationHandler false,
+                                values.getOrNull(3) as? String ?: return@InvocationHandler false,
+                                values.getOrNull(4) as? Long ?: return@InvocationHandler false,
+                            )
+                        }
                         "toString" -> "M3vpnTunFlowAdmission"
                         "hashCode" -> System.identityHashCode(instance)
                         "equals" -> instance === args?.getOrNull(0)
