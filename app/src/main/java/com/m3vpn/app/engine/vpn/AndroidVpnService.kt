@@ -311,9 +311,11 @@ class AndroidVpnService : VpnService() {
                     // Resolve on the physical network captured before TUN establishment.
                     // Resolving through the VPN itself can deadlock the probe on tunnel DNS.
                     val probeNetwork = checkNotNull(underlyingNetwork) { "ping_no_physical_network" }
+                    Log.i(TAG, "TCP ping physical network acquired")
                     val endpoint = probeNetwork.getAllByName(host).first()
+                    Log.i(TAG, "TCP ping DNS resolved; family=${if (endpoint is java.net.Inet6Address) "IPv6" else "IPv4"}")
                     check(underlyingNetwork == probeNetwork) { "ping_network_changed_during_dns" }
-                    val samples = (0 until 3).map {
+                    val samples = (0 until 3).map { index ->
                         runCatching {
                             Socket().use { socket ->
                                 probeNetwork.bindSocket(socket)
@@ -322,12 +324,17 @@ class AndroidVpnService : VpnService() {
                                 socket.connect(target, PING_TIMEOUT_MS)
                                 val elapsed = (SystemClock.elapsedRealtimeNanos() - startedAt) / 1_000_000L
                                 val sample = TcpProbeSample(elapsed, underlyingNetwork == probeNetwork, socket.isConnected && socket.remoteSocketAddress == target)
+                                Log.i(TAG, "TCP ping sample=${index + 1} elapsedMs=$elapsed networkUnchanged=${sample.networkUnchanged} endpointVerified=${sample.endpointVerified} trusted=${TcpProbePolicy.isTrusted(sample)}")
                                 sample
                             }
+                        }.onFailure { error ->
+                            Log.w(TAG, "TCP ping sample=${index + 1} failed", error)
                         }.getOrNull() ?: TcpProbeSample(0, false, false)
                     }
                     check(underlyingNetwork == probeNetwork) { "ping_network_changed_during_probe" }
-                    TcpProbePolicy.aggregate(samples)
+                    val result = TcpProbePolicy.aggregate(samples)
+                    Log.i(TAG, "TCP ping aggregate trusted=${samples.count(TcpProbePolicy::isTrusted)} total=${samples.size} resultMs=$result")
+                    result
                 }.onFailure { error ->
                     Log.w(TAG, "TCP ping probe failed: $host:$port", error)
                 }.getOrNull()
