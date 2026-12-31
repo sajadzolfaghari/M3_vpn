@@ -1181,3 +1181,8 @@ Ping diagnostics: edit38 log confirms TUN-to-proxy traffic observed, not success
 - [x] کاربر build/unit task/install موفق edit44؛ protect_only حدود 100ms با مبدأ فیزیکی و بدون تطبیق پورت در tun-in؛ سایر روش‌ها و نمونه‌ها با tun-in تطبیق داشتند. آدرس و مقصد در مستند عمومی حذف شدند.
 - [x] edit45: حذف مسیرهای تشخیصی و bindSocket از Ping اصلی؛ ایجاد fd، protect-only، اتصال مستقیم، بررسی مبدأ در LinkProperties شبکه انتخاب‌شده و عدم تغییر شبکه. بدون fallback به تونل. آستانه ساختگی 5ms حذف و تست واحد برای صفر/کم/منفی و حداقل دو نمونه به‌روز شد.
 - [ ] Build/unit/install/device edit45؛ sourceVerified باید true و حداقل دو نمونه معتبر باشند. شبکه فیزیکی انتخاب‌شده و شبکه پیش‌فرض در سناریوی تعویض نیازمند آزمون جداگانه‌اند؛ protect-only انتخاب صریح Network نیست. HTTPS/Gemini باز. نتایج قبل از edit36 نیازمند مقایسه تاریخی‌اند.
+
+
+### گزارش edit45 و تشخیص edit46
+- بیلد، تست واحد و نصب edit45 موفق؛ سه اتصال TCP با 97، 98 و 97 میلی‌ثانیه انجام شد اما sourceVerified=false و networkUnchanged=true؛ نتیجه UI همچنان ناموفق است.
+- edit46 لاگ آدرس واقعی socket و آدرس‌های شبکه فیزیکی انتخاب‌شده و endpoint را اضافه می‌کند. شرط اعتماد عمداً حذف نشده است. تست دستگاه و علت دقیق عدم تطابق هنوز باز است؛ تا بررسی مسیر نباید پینگ را معتبر اعلام کرد.
