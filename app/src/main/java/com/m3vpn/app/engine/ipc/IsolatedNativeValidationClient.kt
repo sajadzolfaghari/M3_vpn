@@ -9,6 +9,9 @@ import android.os.IBinder
 import android.os.Looper
 import android.os.Message
 import android.os.Messenger
+import com.m3vpn.app.domain.engine.EngineConfigPreflight
+import com.m3vpn.app.domain.engine.EngineConfiguration
+import com.m3vpn.app.domain.engine.PreflightResult
 import com.m3vpn.app.domain.engine.NativeValidationResult
 import kotlinx.coroutines.suspendCancellableCoroutine
 import kotlinx.coroutines.sync.Mutex
@@ -24,6 +27,9 @@ class IsolatedNativeValidationClient(context: Context) {
 
     suspend fun validate(config: String, timeoutMs: Long = 10_000): NativeValidationResult {
         if (config.isBlank()) return NativeValidationResult.INVALID
+        if (EngineConfigPreflight.check(EngineConfiguration(config)) != PreflightResult.RequiresNativeValidation) {
+            return NativeValidationResult.INVALID
+        }
         if (config.toByteArray(Charsets.UTF_8).size > NativeValidationService.MAX_BYTES ||
             timeoutMs <= 0) return NativeValidationResult.UNAVAILABLE
         return mutex.withLock {
