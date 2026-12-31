@@ -661,3 +661,5 @@ Get-Item (Join-Path $inner 'AndroidManifest.xml'),(Join-Path $inner 'classes.jar
 - [ ] طراحی توقف سخت worker و جلوگیری از اجرای موازی پس از timeout؛ اتصال JNI فقط پس از حل این موارد و تست واقعی. سرویس همچنان stub و fail-closed است.
 - محدودیت: صحت AAR در build opt-in بررسی می‌شود، نه اصالت زنجیره تأمین کامل یا تطابق آن با تمام سورس‌های منتشرشده. هیچ ادعای تأیید حقوقی یا اجرای native وجود ندارد.
 - Commitهای کد: bc69919 (Gradle)، 97a74aa (.gitignore).
+
+- گزارش کاربر 2026-12-31 (edit10): هش AAR محلی مطابق B398...2470؛ clean assembleDebug پیش‌فرض 13s و opt-in 14s موفق؛ testDebugUnitTest پیش‌فرض 9s و opt-in 8s موفق. libgojni.so در opt-in پردازش شد. هشدارهای strip/Kapt غیرمسدود. Instrumentation با AAR هنوز اجرا نشده؛ خطای PowerShell مربوط به متغیر adb تعریف‌نشده در نشست جدید است، نه خطای Gradle. اجرای JNI همچنان انجام نشده است.
