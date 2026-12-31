@@ -50,6 +50,7 @@ import androidx.navigation.compose.rememberNavController
 import com.m3vpn.app.data.preferences.AppPreferences
 import com.m3vpn.app.di.AppContainer
 import com.m3vpn.app.domain.model.AppError
+import com.m3vpn.app.domain.model.Server
 import com.m3vpn.app.domain.engine.XrayConnectionConfigurationFactory
 import com.m3vpn.app.domain.engine.XrayConnectionConfigurationResult
 import com.m3vpn.app.engine.vpn.AndroidVpnServiceCommands
@@ -59,7 +60,9 @@ import com.m3vpn.app.presentation.servers.ServersScreen
 import com.m3vpn.app.presentation.settings.SettingsScreen
 import com.m3vpn.app.presentation.subscription.SubscriptionScreen
 import com.m3vpn.app.ui.theme.M3VpnTheme
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import java.util.Locale
 
 @Composable
@@ -194,8 +197,8 @@ fun M3VpnApp(container: AppContainer) {
                         fun requestVpnConnection() {
                             val serverId = selectedServerId ?: return
                             scope.launch {
-                                val server = runCatching {
-                                    withContext(kotlinx.coroutines.Dispatchers.IO) {
+                                val server: Server? = runCatching {
+                                    withContext(Dispatchers.IO) {
                                         container.serverRepository.getServer(serverId)
                                     }
                                 }.getOrNull()
