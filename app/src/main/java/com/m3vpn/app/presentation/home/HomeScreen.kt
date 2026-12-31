@@ -27,6 +27,7 @@ import com.m3vpn.app.ui.theme.M3VpnColors
 @Composable
 fun HomeScreen(
     state: HomeUiState,
+    selectedServerName: String? = null,
     onBrowseServers: () -> Unit
 ) {
     val statusLabel = when (state.connection) {
@@ -108,7 +109,7 @@ fun HomeScreen(
             ) {
                 M3SectionTitle(text = stringResource(R.string.home_selected_server_title))
                 Text(
-                    text = stringResource(R.string.home_no_server_selected),
+                    text = selectedServerName ?: stringResource(R.string.home_no_server_selected),
                     style = MaterialTheme.typography.bodyLarge,
                     color = MaterialTheme.colorScheme.onSurface
                 )
