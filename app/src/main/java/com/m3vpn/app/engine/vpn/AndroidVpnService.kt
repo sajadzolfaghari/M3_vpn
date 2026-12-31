@@ -62,7 +62,7 @@ class AndroidVpnService : VpnService() {
     private var paused = false
 
     @Volatile
-    @Volatile private var underlyingNetwork: Network? = null
+    private var underlyingNetwork: Network? = null
 
     private var networkCallback: ConnectivityManager.NetworkCallback? = null
 
