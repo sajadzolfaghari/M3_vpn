@@ -1138,3 +1138,6 @@ Get-Item (Join-Path $inner 'AndroidManifest.xml'),(Join-Path $inner 'classes.jar
 - [x] رفع خطای کامپایل edit37 و اجرای build/unit test تأیید شد.
 - [!] Ping دستگاه ناموفق؛ علت هنوز مشخص نیست. درخواست لاگ M3VpnVpnService در زمان فشردن Ping برای تفکیک نبود شبکه فیزیکی، تغییر شبکه، خطای DNS، bind/connect و ناکافی بودن نمونه‌های معتبر.
 - [ ] رفتار واقعی Ping و علت 1–3ms هنوز باز؛ اتصال موفق VPN اثبات صحت مسیر Ping نیست. تا مشاهده لاگ، تغییر علت‌محور انجام نشده است.
+
+
+Ping diagnostics: edit38 log confirms TUN-to-proxy traffic observed, not successful end-to-end connectivity. Per-sample exceptions were suppressed in code. Commit 00178fa adds logs for physical network, DNS family, sample elapsed/trust and aggregate; no endpoint address logged in new diagnostics. Build/unit/device verification pending; no ping policy change. Next: targeted logcat test on device.
