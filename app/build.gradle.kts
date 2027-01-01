@@ -8,6 +8,9 @@ val enablePattngXrayArtifact = providers.gradleProperty("m3vpn.enablePattngXrayA
 val libXrayAar = layout.projectDirectory.file("libs/libxray.aar")
 val pattngXrayAar = layout.projectDirectory.file("libs/pattng-libv2ray.aar")
 val pattngXraySha256 = "3d944eea7476a6fbeeae9b4343703d6f682f2759b46f011f41ec0d15bf3d1aed"
+require(!(enableLibXrayArtifact.get() && enablePattngXrayArtifact.get())) {
+    "Enable only one Xray engine AAR at a time; the bindings contain overlapping Java classes"
+}
 if (enablePattngXrayArtifact.get()) {
     val artifact = pattngXrayAar.asFile
     require(artifact.isFile) {
