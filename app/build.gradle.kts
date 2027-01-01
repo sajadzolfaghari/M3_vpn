@@ -7,9 +7,23 @@ val enablePattngXrayArtifact = providers.gradleProperty("m3vpn.enablePattngXrayA
     .map { it.toBooleanStrict() }.orElse(false)
 val libXrayAar = layout.projectDirectory.file("libs/libxray.aar")
 val pattngXrayAar = layout.projectDirectory.file("libs/pattng-libv2ray.aar")
+val pattngXraySha256 = "3d944eea7476a6fbeeae9b4343703d6f682f2759b46f011f41ec0d15bf3d1aed"
 if (enablePattngXrayArtifact.get()) {
-    require(pattngXrayAar.asFile.isFile) {
-        "Missing app/libs/pattng-libv2ray.aar; build it with .github/workflows/pattng-engine-poc.yml"
+    val artifact = pattngXrayAar.asFile
+    require(artifact.isFile) {
+        "Missing app/libs/pattng-libv2ray.aar; download the API26 ARM artifact from the PattNG engine PoC workflow"
+    }
+    val digest = MessageDigest.getInstance("SHA-256")
+    artifact.inputStream().use { input ->
+        val buffer = ByteArray(64 * 1024)
+        while (true) {
+            val n = input.read(buffer)
+            if (n < 0) break
+            digest.update(buffer, 0, n)
+        }
+    }
+    require(digest.digest().joinToString("") { "%02x".format(it) } == pattngXraySha256) {
+        "PattNG libv2ray AAR checksum mismatch; refusing to package"
     }
 }
 val libXraySha256 = "b398aafbd8949a1596fee9dd48fbea205e4d832b56e83a3eeea5c099a9b82470"
