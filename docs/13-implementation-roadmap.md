@@ -1,3 +1,44 @@
+# مرجع وضعیت جاری و گام بعدی — 2027-01-01
+
+> این خلاصه بر همه یادداشت‌های تاریخی پایین‌تر اولویت دارد. چک‌باکس‌های قدیمی که در زمان ثبت خود باز بوده‌اند، لزوماً وضعیت جاری را نشان نمی‌دهند؛ وضعیت معتبر در همین بخش ثبت می‌شود.
+
+## وضعیت قطعی CI و artifact
+
+- [x] Android debug build + unit tests عادی: موفق، workflow run `53120324625`.
+- [x] AndroidLibXrayLite AAR برای API26: موفق، workflow run `53120324676`.
+- [x] AndroidLibXrayLite AAR برای API29: موفق، workflow run `53120324676`.
+- [x] تست یکپارچه M3vpn با AAR واقعی API26: موفق؛ فرمان CI برابر `clean assembleDebug testDebugUnitTest -Pm3vpn.enablePattngXrayArtifact=true` و job نهایی با conclusion=success.
+- [x] APK آزمایشی در artifact با نام `m3vpn-pattng-api26-debug` منتشر شد؛ artifact ID: `18394516678`، حجم ZIP: 45,174,276 bytes، انقضا: 2027-01-15.
+- [x] APK دریافت و استخراج شد: `app-debug.apk`، 89,895,304 bytes، SHA-256: `2d872a290c016a601d67d64aa7c14ec3500b3f46942621d33a2f3431f0bebc32`.
+- [x] محتوای APK شامل `libgojni.so` برای ABIهای `arm64-v8a` و `armeabi-v7a` است.
+- [x] build آزمایشی از applicationIdSuffix `.pattng`، versionNameSuffix `-pattng` و app label `M3vpn New Engine` استفاده می‌کند؛ package مورد انتظار `com.m3vpn.app.pattng` است. تأیید package نصب‌شده و coexistence با نسخه اصلی با ADB در تست دستگاهی انجام می‌شود.
+
+## گام بعدی — نیازمند کاربر
+
+1. APK آزمایشی را نصب کن؛ نسخه اصلی M3vpn را حذف نکن. فقط یک VPN می‌تواند هم‌زمان فعال باشد.
+2. همان پروفایل VLESS/WS/TLS که در PattNG کار می‌کند را در برنامه آزمایشی وارد کن؛ URI/UUID/رمز/لینک اشتراک را در گفتگو ارسال نکن.
+3. VPN را وصل کن و در Chrome ابتدا `https://www.google.com` و سپس `https://gemini.google.com` را باز کن. نتیجه هرکدام یا متن دقیق خطا را گزارش کن.
+4. برای مقایسه اول، Private DNS و تنظیم QUIC مرورگر را تغییر نده.
+
+**تست دستگاهی فعلاً فقط همین مرحله اولیه است.** بعد از دریافت نتیجه، لاگ‌های redacted و وضعیت core را بررسی می‌کنیم و سپس تست‌های DNS، IPv4/IPv6، traffic leak، Pause/Resume، handover، revoke، process death و Gemini Developer را مرحله‌ای اجرا می‌کنیم.
+
+## مواردی که هنوز نباید بسته‌شده تلقی شوند
+
+- اجرای runtime موتور PattNG روی گوشی واقعی و سازگاری API26 روی Android 8.
+- صحت کامل DNS داخلی Xray و Android resolver، IPv4/IPv6 و جلوگیری از DNS/IP leak.
+- اتصال پایدار در تغییر Wi-Fi/mobile، قطع کامل شبکه و بازیابی، Pause/Resume و fail-closed.
+- lifecycle و race conditionها: Start تکراری، Stop حین Connecting، revoke، process death و orphan TUN/notification.
+- ارزیابی Gemini Web/App و Gemini Developer (AI Studio + API) با تست‌های واقعی و مستقل.
+- ممیزی license/notice/source obligations برای wrapper LGPL-3.0 و fork MPL-2.0 و هر وابستگی دیگر قبل از انتشار.
+
+## تصمیم شاخه‌ها
+
+- شاخه جاری توسعه و PoC: `V1_NewEngine`.
+- شاخه پایدار `نسخه1.0` حفظ شده و در این مرحله دست‌نخورده است.
+- موفقیت CI فقط build و unit tests را تأیید می‌کند؛ تا قبل از موفقیت تست دستگاهی و بررسی‌های امنیتی/پروتکلی، PattNG به موتور پیش‌فرض یا شاخه پایدار ارتقا داده نمی‌شود.
+
+---
+
 # M3 VPN — نقشه راه پیاده‌سازی MVP اندروید
 
 مرجع اصلی نسخه ۱.۰ اندروید. قراردادهای طراحی: مستندات 01–12.
