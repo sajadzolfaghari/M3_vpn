@@ -3,7 +3,15 @@ import java.security.MessageDigest
 // Local, opt-in verification only. The artifact is never committed.
 val enableLibXrayArtifact = providers.gradleProperty("m3vpn.enableLibXrayArtifact")
     .map { it.toBooleanStrict() }.orElse(false)
+val enablePattngXrayArtifact = providers.gradleProperty("m3vpn.enablePattngXrayArtifact")
+    .map { it.toBooleanStrict() }.orElse(false)
 val libXrayAar = layout.projectDirectory.file("libs/libxray.aar")
+val pattngXrayAar = layout.projectDirectory.file("libs/pattng-libv2ray.aar")
+if (enablePattngXrayArtifact.get()) {
+    require(pattngXrayAar.asFile.isFile) {
+        "Missing app/libs/pattng-libv2ray.aar; build it with .github/workflows/pattng-engine-poc.yml"
+    }
+}
 val libXraySha256 = "b398aafbd8949a1596fee9dd48fbea205e4d832b56e83a3eeea5c099a9b82470"
 if (enableLibXrayArtifact.get()) {
     val artifact = libXrayAar.asFile
@@ -41,6 +49,7 @@ android {
         ndk { abiFilters += setOf("arm64-v8a", "armeabi-v7a") }
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         buildConfigField("boolean", "LIBXRAY_ARTIFACT_ENABLED", enableLibXrayArtifact.get().toString())
+        buildConfigField("boolean", "PATTNG_ENGINE_ENABLED", enablePattngXrayArtifact.get().toString())
     }
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_17
@@ -56,6 +65,7 @@ android {
 kotlin { jvmToolchain(17) }
 dependencies {
     if (enableLibXrayArtifact.get()) debugImplementation(files(libXrayAar))
+    if (enablePattngXrayArtifact.get()) debugImplementation(files(pattngXrayAar))
     implementation(platform("androidx.compose:compose-bom:2024.12.01"))
     implementation("androidx.activity:activity-compose:1.10.0")
     implementation("androidx.compose.material3:material3")
