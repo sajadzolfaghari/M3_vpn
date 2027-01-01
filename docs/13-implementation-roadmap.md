@@ -1448,3 +1448,36 @@ PattNG در `AndroidLibXrayLite/go.mod` وابستگی رسمی Xray را با f
 - [ ] ساخت AAR PoC و اجرای تست دستگاهی.
 
 **محدودیت فعلی:** صرف تغییر عدد `-androidapi 29` به 26 کافی نیست و نباید فعلاً انجام‌شده یا سازگار فرض شود. همچنین Go 1.27 و NDK 29 ابزارهای ساخت جداگانه‌اند؛ موجودبودن JDK 17 فعلی کاربر برای ساخت wrapper به‌تنهایی کافی نیست.
+
+
+## بررسی تکمیلی TUN، سوکت و DNS در PattNG — 2027-01-01
+
+### شواهد مستقیم سورس
+1. `CoreVpnService.configureVpnService()` ابتدا `VpnService.Builder` را پیکربندی و `establish()` می‌کند.
+2. `CoreVpnService.startService()` همان `ParcelFileDescriptor` را به `CoreServiceManager.startCoreLoop(mInterface)` می‌دهد.
+3. `CoreServiceManager.launchNativeCore()` مقدار `vpnInterface.fd` را به `coreController.startLoop(content, tunFd)` می‌دهد.
+4. در wrapper Go، `startCore()` مقدار FD را در `xray.tun.fd` قرار می‌دهد و سپس config را parse، `core.New` و `instance.Start` می‌کند.
+5. سرویس در حالت عادی با `Builder.addDisallowedApplication(BuildConfig.APPLICATION_ID)` خود اپ را از VPN خارج می‌کند. بنابراین socketهای خروجی process خود برنامه به‌جای عبور مجدد از TUN، از شبکه فیزیکی استفاده می‌کنند. این احتمالاً جایگزین معماری explicit socket protect در M3vpn است، اما باید با per-app و runtime واقعی آزموده شود.
+6. رابط `ServiceControl.vpnProtect(socket)` به `VpnService.protect(socket)` متصل است؛ با این حال در API عمومی Go wrapper / CoreCallbackHandler بررسی‌شده callbackی برای protect وجود ندارد. فعلاً نمی‌توان ادعا کرد core از این callback استفاده می‌کند.
+7. `setUnderlyingNetworks` مستقیماً به پیاده‌سازی VpnService واگذار شده است. PattNG همچنین NetworkMonitor دارد که پس از handover، core را reload می‌کند.
+8. DNS سیستم از طریق `Builder.addDnsServer` تنظیم می‌شود؛ DNSهای نامعتبر/ردشده فیلتر می‌شوند و در شرایط خاص fallback وجود دارد. جزئیات resolver داخلی Xray باید جداگانه از config builder و fork بررسی شود.
+9. سرویس قابلیت اختیاری Hev tun2socks هم دارد؛ اما مسیر اصلی این ممیزی، تحویل مستقیم FD به Xray است و نباید آن دو معماری را یکی فرض کرد.
+
+### اثر بر طراحی M3vpn
+- برای مهاجرت، باید یک adapter/bridge تازه بنویسیم که با API `CoreController` و قرارداد `xray.tun.fd` کار کند.
+- دو گزینه socket bypass باید مقایسه شوند: (الف) exclude کردن package خود M3vpn از VPN، مطابق PattNG؛ (ب) حفظ protect socket در صورت وجود hook واقعی و قابل اتکا در fork. exclude کردن package باید با per-app filtering، DNS و همه socketهای برنامه سازگار باشد.
+- تغییر شبکه زیرین فقط با `setUnderlyingNetworks` کافی فرض نمی‌شود؛ باید رفتار handover و reload هسته از نظر race و حفظ TUN آزموده شود.
+- DNS Builder و DNS داخلی Xray دو لایه مجزا هستند؛ هر دو باید در آزمون DNS leak/Google لحاظ شوند.
+
+### چک‌لیست وضعیت
+- [x] مسیر TUN FD از Android service تا Xray fork ردیابی شد.
+- [x] رفتار exclude کردن package خود برنامه در PattNG شناسایی شد.
+- [x] نبود callback عمومی protect در wrapper بررسی‌شده ثبت شد.
+- [x] setUnderlyingNetworks و reload پس از handover شناسایی شدند.
+- [x] DNS سیستم در Builder بررسی شد.
+- [ ] بررسی CoreConfigManager و تولید config شامل TUN inbound و DNS داخلی.
+- [ ] بررسی دقیق per-app behavior و هر مسیر socket/dialer در fork.
+- [ ] تعیین حداقل API واقعی با توجه به کد و وابستگی‌ها.
+- [ ] تصمیم نهایی درباره minSdk 26 یا تغییر آن، پس از اثبات build و آزمایش دستگاه.
+
+**نتیجه:** PattNG صرفاً یک AAR قابل جایگزینی نیست؛ الگوی اتصال TUN و جلوگیری از loop ترافیک هم بخشی از integration است. هنوز هیچ تغییر runtime یا dependency در M3vpn انجام نشده است.
