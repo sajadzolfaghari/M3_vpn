@@ -44,7 +44,6 @@ object XrayOutboundMapper {
 
         if (profile.network !in setOf("tcp", "ws")) return XrayMappingResult.UnsupportedTransport
         if (profile.network == "ws" && profile.wsPath == null) return XrayMappingResult.InvalidProfile
-        if (profile.tls && profile.serverName.isNullOrBlank()) return XrayMappingResult.InvalidProfile
 
         val settings = JSONObject()
             .put("address", profile.address)
@@ -107,7 +106,8 @@ object XrayOutboundMapper {
             return XrayMappingResult.UnsupportedFeature
         }
         if (profile.tls) {
-            val tlsSettings = JSONObject().put("serverName", profile.serverName)
+            val tlsSettings = JSONObject()
+            profile.serverName?.takeIf { it.isNotBlank() }?.let { tlsSettings.put("serverName", it) }
             profile.fingerprint?.takeIf { it.isNotBlank() }?.let {
                 tlsSettings.put("fingerprint", it)
             }
