@@ -1255,3 +1255,14 @@ Ping diagnostics: edit38 log confirms TUN-to-proxy traffic observed, not success
 - [ ] آزمون‌های مستقل Gemini Web/App، AI Studio و Gemini API همچنان جداگانه باز هستند.
 
 **محدودیت:** هیچ‌یک از پیام‌های `accepted`، موفقیت Ping یا موفقیت تغییر شبکه جایگزین اثبات HTTPS end-to-end نیستند.
+
+
+### تشخیص شکست اتصال HTTPS/Google — 2027-01-01
+- بررسی لاگ دستگاه قبلی نشان داد Xray شروع شده و Chrome اتصال TCP/443 به یک مقصد IPv6 متعلق به Google را وارد inbound با tag `tun-in` کرده است؛ TLS با `net_error -100` / `ERR_CONNECTION_CLOSED` شکست خورده است. این شواهد به‌تنهایی موفقیت یا شکست outbound را مشخص نمی‌کند.
+- بررسی سورس شاخه نشان داد Xray profile روی `warning` است؛ DNS native قبل از `runXray` تنظیم و بعد از Stop reset می‌شود. مستندات رسمی libXray v26.12.22 نیز همین ترتیب را توصیه می‌کند.
+- تغییر تشخیصی: فقط Build نوع Debug سطح log را به `debug` می‌برد؛ سایر Buildها `warning` می‌مانند. هیچ تغییر در DNS، route، TUN، آدرس‌خانواده یا سرور انجام نشده است.
+- تست واحد `usesDetailedLogsOnlyInDebugBuilds` افزوده شد.
+- Commitها: mapper `b0ea116f612cac353804ae51dbc3b6afc8bbaf8b`؛ test `bccd333ee0fd7c01edd5b152bb15f6a1ab991baf`.
+- [ ] اجرای clean Build و Unit Test با AAR محلی opt-in.
+- [ ] نصب Debug روی گوشی و گرفتن logcat از شروع VPN تا یک تلاش برای بازکردن `google.com`؛ لاگ نباید شامل URI کانفیگ یا credential باشد.
+- [ ] تحلیل خطاهای outbound/TLS و سپس تصمیم درباره اصلاح IPv6/DNS/transport بر اساس شواهد.
