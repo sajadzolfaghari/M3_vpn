@@ -1737,3 +1737,26 @@ PattNG در `AndroidLibXrayLite/go.mod` وابستگی رسمی Xray را با f
 - [ ] هنوز ثابت نشده کدام یک از این تغییرات علت موفقیت Google در PattNG است. برای نتیجه‌گیری باید patch دقیق WebSocket dialer در برابر نسخه رسمی و config مؤثر هر دو برنامه بررسی شود؛ هیچ تغییر runtime از روی حدس اعمال نشد.
 
 **نتیجه موقت:** مهم‌ترین مسیر بعدی، تحلیل عمیق WebSocket dialer و TLS handshake fork است؛ نه تغییر DNS یا خاموش‌کردن IPv6. شاخه `نسخه1.0` بدون تغییر باقی می‌ماند.
+
+
+## بررسی عمیق WebSocket/TLS و اصلاح مسیر تشخیص — 2027-01-01
+
+### Diff سورس upstream و fork
+- [x] فایل `transport/internet/websocket/dialer.go` در upstream commit `cb0b20ee851d` و fork commit `0ede5d30e0907e4c3a922daf79ebcaf1e8118040` بررسی شد.
+- [x] upstream برای اتصال پایه از `streamSettings.FinalMask.DialTCP(ctx, dest)` استفاده می‌کند؛ fork از `internet.DialTCPWithHandshake(ctx, dest, streamSettings, nil)` استفاده می‌کند.
+- [x] در TLS، fork handshake را در مسیر dial کنترل می‌کند؛ برای uTLS از `tls.UClient` و `WebsocketHandshakeContext` استفاده می‌شود، timeout با `tls.HandshakeTimeoutContext` محدود می‌شود و مسیر Happy Eyeballs می‌تواند موفقیت TLS handshake را معیار انتخاب اتصال قرار دهد.
+- [x] WebSocket HandshakeTimeout در این فایل از ۸ ثانیه در upstream به ۱۶ ثانیه در fork افزایش یافته است.
+- [x] fork در `WebsocketHandshakeContext`، ALPN خروجی WebSocket را در حالت عادی به `http/1.1` محدود می‌کند و extensionهای ناسازگار h2 را در حالت HTTP/1.1 حذف/اصلاح می‌کند.
+
+### تطبیق M3vpn
+- [x] فایل‌های `XrayProfileParser.kt` و `XrayOutboundMapper.kt` بررسی شدند. Mapper فعلی transport=websocket، security=tls، serverName، fingerprint، ws path و Host header را به config flat Xray منتقل می‌کند.
+- [x] `AndroidTunConfigurationBuilder.kt` فقط inbound نوع tun را به config اضافه می‌کند و outbound را بازنویسی نمی‌کند.
+- [ ] config واقعی تولیدشده در runtime نسخه اصلی PattNG هنوز به‌صورت امن و بدون credential استخراج/مقایسه نشده است.
+- [ ] نسخه دقیق AAR/runtime موجود در APK اصلی PattNG با AAR مورد استفاده در APK آزمایشی M3vpn تطبیق داده نشده است؛ یکسان بودن سورس wrapper به‌تنهایی یکسان بودن باینری‌های نصب‌شده را ثابت نمی‌کند.
+
+### تصمیم تشخیصی
+- این diff یک تفاوت واقعی در مسیر WebSocket/TLS fork را نشان می‌دهد، اما چون PoC M3vpn نیز از همان fork pin‌شده استفاده می‌کند، این اختلاف upstream/fork به‌تنهایی علت A/B بین دو اپ را توضیح نمی‌دهد.
+- هنوز نمی‌توان گفت ALPN، SNI، Host، path یا TUN علت قطعی‌اند. هیچ تغییر حدسی در TLS verification، DNS، IPv6 یا تنظیمات شبکه اعمال نشد.
+- مسیر بعدی: (۱) ثبت نسخه runtime و hash artifact در دو APK، (۲) ساخت گزارش ساختاری config بدون UUID/password، (۳) مقایسه تنظیمات WS/TLS مؤثر، (۴) افزودن تست رگرسیون برای اختلاف مشخص، (۵) build/test و سپس تست دستگاهی.
+
+**وضعیت:** کد runtime در این بررسی تغییر نکرده است؛ این تصمیم عمدی است تا از تغییرات حدسی و regression جلوگیری شود. شاخه `نسخه1.0` دست‌نخورده باقی می‌ماند.
