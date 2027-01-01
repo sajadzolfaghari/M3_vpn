@@ -19,6 +19,7 @@ data class XrayServerProfile(
     val network: String = "tcp",
     val tls: Boolean = false,
     val serverName: String? = null,
+    val fingerprint: String? = null,
     val wsPath: String? = null,
     val wsHost: String? = null,
 )
@@ -102,8 +103,15 @@ object XrayOutboundMapper {
         }
         val stream = JSONObject().put("method", transportMethod)
             .put("security", if (profile.tls) "tls" else "none")
+        if (profile.fingerprint?.isNotBlank() == true && !profile.tls) {
+            return XrayMappingResult.UnsupportedFeature
+        }
         if (profile.tls) {
-            stream.put("tlsSettings", JSONObject().put("serverName", profile.serverName))
+            val tlsSettings = JSONObject().put("serverName", profile.serverName)
+            profile.fingerprint?.takeIf { it.isNotBlank() }?.let {
+                tlsSettings.put("fingerprint", it)
+            }
+            stream.put("tlsSettings", tlsSettings)
         }
         if (profile.network == "ws") {
             val headers = JSONObject()
