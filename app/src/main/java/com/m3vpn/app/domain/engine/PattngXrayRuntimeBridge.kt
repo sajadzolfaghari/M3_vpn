@@ -81,15 +81,17 @@ internal class PattngXrayRuntimeBridge(
 
     fun version(): String? = runCatching { invoker.version() }.getOrNull()
 
-    private fun hasTunInbound(configurationJson: String): Boolean = try {
-        val root = JSONObject(configurationJson)
-        val outbounds = root.optJSONArray("outbounds") ?: return false
-        if (outbounds.length() == 0) return false
-        val inbounds = root.optJSONArray("inbounds") ?: return false
-        (0 until inbounds.length()).any { index ->
-            inbounds.optJSONObject(index)?.optString("protocol") == "tun"
+    private fun hasTunInbound(configurationJson: String): Boolean {
+        return try {
+            val root = JSONObject(configurationJson)
+            val outbounds = root.optJSONArray("outbounds") ?: return false
+            if (outbounds.length() == 0) return false
+            val inbounds = root.optJSONArray("inbounds") ?: return false
+            (0 until inbounds.length()).any { index ->
+                inbounds.optJSONObject(index)?.optString("protocol") == "tun"
+            }
+        } catch (_: Exception) {
+            false
         }
-    } catch (_: Exception) {
-        false
     }
 }
