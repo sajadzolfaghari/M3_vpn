@@ -1512,3 +1512,53 @@ PattNG در `AndroidLibXrayLite/go.mod` وابستگی رسمی Xray را با f
 - [ ] ارزیابی اثر exclude کردن package روی VPN permission, per-app routing و leak prevention.
 
 **وضعیت:** هنوز هیچ فایل اجرایی، minSdk، dependency یا AAR در M3vpn تغییر نکرده است. تمام تغییرات تا این مرحله مستندات ممیزی در شاخه `V1_NewEngine` بوده‌اند.
+
+
+## PoC کدنویسی اولیه PattNG Runtime Bridge — 2027-01-01
+
+### فایل‌های افزوده‌شده در شاخه V1_NewEngine
+- `app/src/main/java/com/m3vpn/app/domain/engine/PattngXrayRuntimeBridge.kt`
+- `app/src/main/java/com/m3vpn/app/domain/engine/ReflectivePattngXrayRuntimeInvoker.kt`
+- `app/src/test/java/com/m3vpn/app/domain/engine/PattngXrayRuntimeBridgeTest.kt`
+- `.github/workflows/pattng-engine-poc.yml`
+
+### رفتار bridge
+- قرارداد wrapper: `Libv2ray.initCoreEnv`, `Libv2ray.newCoreController`, `CoreController.startLoop(config, fd)`, `getIsRunning`, `stopLoop`, `Libv2ray.checkVersionX`.
+- gomobile callback با Proxy ساخته و برای طول عمر controller نگه داشته می‌شود.
+- start فقط وقتی پذیرفته می‌شود که config دارای حداقل یک outbound و یک inbound از نوع `tun` باشد.
+- فایل descriptor اصلی باید تا اتمام stop باز بماند؛ wrapper در Go یک duplicate برای خواندن/نوشتن می‌سازد.
+- هیچ API protect یا SetDNS فرض نشده است. مسیر socket bypass باید جداگانه در VpnService طراحی شود؛ در حال حاضر bridge هنوز به سرویس وصل نشده است.
+- reflection باعث می‌شود buildهای عادی بدون AAR PattNG کامپایل شوند؛ وجود و صحت API فقط با AAR واقعی و runtime verification ثابت می‌شود.
+
+### تست‌های واحد نوشته‌شده (هنوز اجرا نشده)
+- [ ] Start با FD معتبر و TUN inbound
+- [ ] رد config بدون TUN قبل از لمس native API
+- [ ] جلوگیری از start دوم وقتی core در حال اجراست
+- [ ] Stop و بررسی خاموش‌شدن core
+
+### CI ساخت AAR
+- Workflow `.github/workflows/pattng-engine-poc.yml` به شاخه اضافه شد.
+- منبع AndroidLibXrayLite روی commit ثابت `b20ccb2015c5856dd9e3c1b2c2718c84949e8179` pin شده است.
+- دو build matrix با `gomobile bind -androidapi 26` و `-androidapi 29` اجرا می‌شود؛ SDK platform 37 و NDK `29.0.14206865` نصب می‌شوند.
+- AAR به‌عنوان artifact با retention 14 روز upload می‌شود؛ هیچ فایل باینری به git اضافه نمی‌شود.
+- وضعیت workflow از connector فعلی هنوز run قابل مشاهده‌ای برنگردانده؛ بنابراین build موفق یا artifact موجود اعلام نمی‌شود.
+
+### تصمیم معماری فعلی
+- هنوز runtime اصلی M3vpn عوض نشده و AndroidVpnService همچنان از LibXrayRuntimeBridge فعلی استفاده می‌کند.
+- قبل از wiring باید package exclusion یا روش جایگزین جلوگیری از loop سوکت‌ها انتخاب و آزموده شود.
+- M3vpn باید در صورت انتخاب روش PattNG، package خودش را در VPN builder exclude کند یا fork را با hook protect سفارشی patch کنیم. این انتخاب روی ترافیک شبکه داخلی اپ و تست‌های per-app اثر دارد.
+- DNS سیستم Builder و DNS module خود Xray دو لایه جدا هستند؛ config DNS داخلی PattNG بررسی شده ولی mapping نهایی برای M3vpn هنوز پیاده نشده است.
+- minSdk فعلاً 26 باقی می‌ماند؛ اگر build API26 یا تست runtime شکست خورد، با توجه به اجازه کاربر، minSdk 29 و اثر آن بر Android 8 بازبینی خواهد شد.
+
+### گام‌های بعدی
+- [x] wrapper API و callback lifecycle بررسی شد.
+- [x] bridge reflection و fake unit tests اضافه شد.
+- [x] CI build matrix API26/API29 اضافه شد.
+- [ ] اجرای موفق workflow و دریافت artifactها.
+- [ ] اجرای unit tests محلی/CI.
+- [ ] wiring انتخابی engine در AndroidVpnService و package exclusion فقط در حالت PattNG.
+- [ ] اضافه‌کردن assets/geodata و تنظیمات DNS مناسب.
+- [ ] نصب و تست روی گوشی کاربر؛ ابتدا همان پروفایل VLESS/WS/TLS و Google HTTPS.
+- [ ] در صورت نیاز تست جداگانه روی دستگاه API26 یا emulator Android 8.
+
+**تأکید:** این مرحله فقط PoC bridge و workflow را اضافه کرده است. موتور PattNG هنوز فعال نشده، AAR هنوز به برنامه اضافه نشده و هیچ تست دستگاهی انجام نشده است.
