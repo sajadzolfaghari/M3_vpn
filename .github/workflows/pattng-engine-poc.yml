@@ -66,7 +66,7 @@ jobs:
           cp -v data/*.dat assets/
           gomobile init
           go mod download
-          gomobile bind -v -androidapi "$ANDROID_API" -trimpath -ldflags='-s -w -buildid= -checklinkname=0' ./
+          gomobile bind -v -target=android/arm,android/arm64 -androidapi "$ANDROID_API" -trimpath -ldflags='-s -w -buildid= -checklinkname=0' ./
           test -s libv2ray.aar
           sha256sum libv2ray.aar
 
