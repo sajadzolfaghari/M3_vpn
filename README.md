@@ -527,3 +527,15 @@ edit41: کاربر build/unit/install موفق؛ protect بعد از bind 2ms، 
 - [ ] هنوز ثابت نشده کدام یک از این تغییرات علت موفقیت Google در PattNG است. برای نتیجه‌گیری باید patch دقیق WebSocket dialer در برابر نسخه رسمی و config مؤثر هر دو برنامه بررسی شود؛ هیچ تغییر runtime از روی حدس اعمال نشد.
 
 **نتیجه موقت:** مهم‌ترین مسیر بعدی، تحلیل عمیق WebSocket dialer و TLS handshake fork است؛ نه تغییر DNS یا خاموش‌کردن IPv6. شاخه `نسخه1.0` بدون تغییر باقی می‌ماند.
+
+
+## بررسی عمیق WebSocket/TLS پس از تست A/B — 2027-01-01
+
+- [x] سورس WebSocket dialer در Xray upstream با commit مرجع `cb0b20ee851d` و fork PattNG با commit `0ede5d30e0907e4c3a922daf79ebcaf1e8118040` کنار هم بررسی شد.
+- [x] اختلاف قطعی: upstream از `FinalMask.DialTCP` مستقیم استفاده می‌کند؛ fork مسیر `internet.DialTCPWithHandshake` را اضافه کرده تا TCP و TLS handshake (و در صورت فعال بودن Happy Eyeballs، تکمیل TLS handshake) هماهنگ شوند. مهلت WebSocket نیز در fork از ۸ به ۱۶ ثانیه تغییر کرده و برای uTLS، timeout اختصاصی handshake اعمال می‌شود.
+- [x] fork در مسیر fingerprint از `tls.UClient` و `WebsocketHandshakeContext` استفاده می‌کند و ALPN مخصوص WebSocket را به `http/1.1` محدود/نرمال می‌کند؛ این مسیر در سورس fork موجود است.
+- [x] بررسی M3vpn نشان داد Mapper فعلی، VLESS/WS/TLS، fingerprint، SNI، Host و path را در ساختار flat config تولید می‌کند؛ اما snapshot مستقل و قابل‌مقایسه از config تولیدشده در برنامه اصلی PattNG هنوز نداریم.
+- [ ] علت ریشه‌ای اختلاف رفتار Google هنوز اثبات نشده است. تغییر dialer fork به‌تنهایی علت قطعی محسوب نمی‌شود؛ باید نسخه دقیق runtime داخل APK اصلی PattNG و config مؤثر هر دو برنامه نیز مقایسه شود.
+- [x] هیچ تغییر حدسی در ALPN، DNS، IPv6، TLS verification یا TUN اعمال نشد؛ مستندات و مسیر بررسی به‌روزرسانی شدند.
+
+**گام بعدی:** مقایسه امن config مؤثر دو برنامه (بدون UUID/password) و نسخه واقعی runtime؛ سپس فقط اختلاف اثبات‌شده با regression test اصلاح می‌شود. شاخه `نسخه1.0` دست‌نخورده است.
