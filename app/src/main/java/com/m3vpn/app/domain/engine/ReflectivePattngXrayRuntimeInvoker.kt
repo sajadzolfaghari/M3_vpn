@@ -37,7 +37,7 @@ internal class ReflectivePattngXrayRuntimeInvoker : PattngXrayRuntimeInvoker {
             arrayOf(callbackType),
             InvocationHandler { instance, method, args ->
                 when (method.name) {
-                    "startup", "shutdown", "onEmitStatus" -> 0
+                    "startup", "shutdown", "onEmitStatus" -> 0L
                     "toString" -> "M3vpnPattngCoreCallback"
                     "hashCode" -> System.identityHashCode(instance)
                     "equals" -> instance === args?.getOrNull(0)
