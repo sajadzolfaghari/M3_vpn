@@ -1562,3 +1562,38 @@ PattNG در `AndroidLibXrayLite/go.mod` وابستگی رسمی Xray را با f
 - [ ] در صورت نیاز تست جداگانه روی دستگاه API26 یا emulator Android 8.
 
 **تأکید:** این مرحله فقط PoC bridge و workflow را اضافه کرده است. موتور PattNG هنوز فعال نشده، AAR هنوز به برنامه اضافه نشده و هیچ تست دستگاهی انجام نشده است.
+
+
+## نتیجه Build واقعی و wiring آزمایشی PattNG — 2027-01-01
+
+### Build و API
+- [x] GitHub Actions برای wrapper با Go 1.27، gomobile، Android SDK 37 و NDK 29 اجرا شد.
+- [x] `gomobile bind -androidapi 26` موفق شد.
+- [x] `gomobile bind -androidapi 29` موفق شد.
+- [x] artifact API26 بررسی شد و `AndroidManifest.xml` داخل AAR مقدار `minSdkVersion=26` دارد.
+- [x] bytecode واقعی با `javap` بررسی شد؛ نام و signature متدهای reflection با سورس تطبیق داده شدند.
+- [x] کشف مهم: gomobile interface callbackها را به متدهای Java با return type برابر `long` تولید می‌کند؛ handler اصلاح شد تا برای startup/shutdown/onEmitStatus مقدار `0L` برگرداند.
+- SHA-256 AAR API26 اولیه (چهار ABI): `9a159582b788f3d9a276b75319b0d2e8f9c5f8785b0eb9b82ff684937fdc34cc`.
+- AAR شامل چهار ABI و سه فایل geodata حجیم بود. workflow اصلاح شد تا فقط `android/arm` و `android/arm64` بسازد. نتیجه این build سبک‌شده هنوز منتظر است؛ hash بالا مربوط به artifact اولیه چهار ABI است و برای نسخه نهایی pin نشود.
+
+### اتصال به AndroidVpnService
+- [x] Gradle property اختیاری `m3vpn.enablePattngXrayArtifact` اضافه شد؛ مقدار پیش‌فرض false است.
+- [x] AAR مورد انتظار در `app/libs/pattng-libv2ray.aar` است و فقط با فعال‌شدن property باید حاضر باشد.
+- [x] AndroidVpnService برای حالت PattNG از bridge جدید استفاده می‌کند؛ حالت پیش‌فرض همچنان LibXray رسمی است.
+- [x] در حالت PattNG، `Builder.addDisallowedApplication(packageName)` اجرا می‌شود تا سوکت‌های تمام processهای همین اپ از VPN عبور نکنند و به TUN loop نخورند. این تصمیم عمداً فقط در حالت opt-in فعال است.
+- [x] مسیرهای Start/Stop/Pause از helper مشترک برای انتخاب موتور استفاده می‌کنند.
+- [ ] اجرای build/unit tests پس از wiring و اصلاح callback.
+- [ ] بررسی رفتار network callbacks و underlying network در حالت PattNG.
+- [ ] اجرای تست runtime و بررسی DNS، Google و HTTPS.
+
+### CI
+- Android CI قدیمی در run `53118704112` با setup-android@v3 شکست خورد چون action تلاش می‌کرد package حذف‌شده `tools` را نصب کند.
+- setup به `android-actions/setup-android@v4` و نصب صریح platform/build-tools 35 اصلاح شد.
+- runهای جدید Android CI و AAR ARM-only در حال اجرا هستند؛ نتیجه تا پایان runها تأیید نشده است.
+
+### سازگاری
+- minSdk پروژه هنوز 26 باقی مانده است. Build AAR با API26 و manifest آن، مانع اولیه API29 را برطرف می‌کند.
+- این نتیجه به معنی تضمین اجرای موفق روی Android 8 نیست؛ باید TUN FD، JNI، foreground service، socket bypass و TLS در دستگاه واقعی API26 یا emulator بررسی شوند.
+- افزایش minSdk به 29 فعلاً لازم نشده و تا تست runtime به تعویق افتاده است.
+
+**محدودیت:** موتور PattNG هنوز روی گوشی اجرا نشده است. تغییرات wiring در حالت پیش‌فرض خاموش‌اند و موتور فعلی همچنان مسیر پیش‌فرض است.
