@@ -476,3 +476,21 @@ edit41: کاربر build/unit/install موفق؛ protect بعد از bind 2ms، 
 - برای buildهای دارای `m3vpn.enablePattngXrayArtifact=true`، شناسه بسته به `com.m3vpn.app.pattng` تغییر می‌کند، version suffix برابر `-pattng` است و نام نمایشی `M3vpn New Engine` خواهد بود.
 - این جداسازی باعث می‌شود APK آزمایشی کنار نسخه فعلی M3vpn نصب شود و نیازی به حذف نسخه پایدار یا پاک‌شدن داده‌های آن نباشد. فقط می‌توان هم‌زمان یک VPN فعال داشت.
 - CI run `53119987510`: buildهای AAR برای API26 و API29 موفق‌اند؛ job نهایی ساخت APK با package جداگانه هنوز در حال اجراست. تا آماده‌شدن artifact، از کاربر تست گوشی درخواست نشده است.
+
+
+## وضعیت قطعی شاخه V1_NewEngine — 2027-01-01 (آخرین به‌روزرسانی)
+
+> این بخش مرجع وضعیت جاری است. یادداشت‌ها و چک‌لیست‌های قدیمی‌تر پایین‌تر، تاریخچه مراحل قبلی‌اند؛ اگر وضعیت یک مورد با این بخش تفاوت دارد، این گزارش جدیدتر ملاک است.
+
+- [x] ساخت Android debug build و اجرای unit tests در CI عادی: موفق، run `53120324625`.
+- [x] ساخت AndroidLibXrayLite برای min API 26 و 29: هر دو موفق، run `53120324676`.
+- [x] ادغام AAR واقعی PattNG با M3vpn، اجرای `clean assembleDebug testDebugUnitTest -Pm3vpn.enablePattngXrayArtifact=true` و upload APK: موفق؛ job نهایی `Verify M3vpn with PattNG API26 AAR` با نتیجه success.
+- [x] Artifact نصب آزمایشی آماده است: `m3vpn-pattng-api26-debug`، شناسه artifact برابر `18394516678`، حجم ZIP برابر 45,174,276 بایت، اعتبار تا 2027-01-15.
+- [x] APK از artifact دریافت و استخراج شد: `app-debug.apk`، حجم 89,895,304 بایت، SHA-256 برابر `2d872a290c016a601d67d64aa7c14ec3500b3f46942621d33a2f3431f0bebc32`.
+- [x] APK شامل کتابخانه native موتور Go برای هر دو ABI مورد پشتیبانی برنامه است: `arm64-v8a` و `armeabi-v7a`.
+- [x] تنظیم build آزمایشی جداسازی نصب را فعال می‌کند: applicationId با suffix برابر `.pattng`، version suffix برابر `-pattng` و label برابر `M3vpn New Engine`. انتظار می‌رود بسته آزمایشی `com.m3vpn.app.pattng` باشد؛ نصب روی دستگاه و coexistence هنوز باید با ADB تأیید شود.
+- [ ] تست دستگاهی هنوز انجام نشده است: نصب جانبی، اجازه VPN، اتصال با همان پروفایل VLESS/WS/TLS و بازشدن Google و Gemini.
+- [ ] پس از تست اولیه، بررسی DNS، IPv4/IPv6، leak/fail-closed، Pause/Resume، handover Wi-Fi/mobile، revoke/process death و Gemini Developer لازم است.
+- [ ] بررسی نهایی مجوزها و تعهدات LGPL/MPL و notices/source قبل از هرگونه انتشار عمومی باز است.
+
+**وضعیت تصمیم:** PattNG همچنان موتور آزمایشی و opt-in در شاخه `V1_NewEngine` است. این CI موفقیت build و unit tests را ثابت می‌کند، نه کارکرد runtime روی گوشی. شاخه پایدار `نسخه1.0` تغییر نکرده و نباید تا عبور از تست‌های runtime و پذیرش نهایی با آن ادغام شود.
