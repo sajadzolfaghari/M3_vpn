@@ -1597,3 +1597,33 @@ PattNG در `AndroidLibXrayLite/go.mod` وابستگی رسمی Xray را با f
 - افزایش minSdk به 29 فعلاً لازم نشده و تا تست runtime به تعویق افتاده است.
 
 **محدودیت:** موتور PattNG هنوز روی گوشی اجرا نشده است. تغییرات wiring در حالت پیش‌فرض خاموش‌اند و موتور فعلی همچنان مسیر پیش‌فرض است.
+
+
+## تثبیت AAR و handover در PattNG PoC — 2027-01-01
+
+### Artifact قطعی API26
+- [x] gomobile target به `android/arm,android/arm64` محدود شد؛ AAR فقط `armeabi-v7a` و `arm64-v8a` دارد.
+- [x] AAR manifest: `minSdkVersion=26`.
+- [x] SHA-256 AAR: `3d944eea7476a6fbeeae9b4343703d6f682f2759b46f011f41ec0d15bf3d1aed`.
+- [x] ZIP artifact size: 34,461,603 bytes (AAR uncompressed roughly 63 MB).
+- [x] Geodata source pinned:
+  - geoip.dat + geosite.dat: release `FDeghy/Iran-v2ray-rules` tag `202612311415`.
+  - geoip-only-cn-private.dat: `Loyalsoldier/geoip` commit `5f9d62ce7792bc54d7ce7597baed6194d9519b3a`.
+  - SHA-256 checks added for all three assets.
+- [x] gomobile CLI pinned to `golang.org/x/mobile@v0.0.0-20261117202452-47699113848a`.
+- [x] Gradle validates PattNG AAR checksum before packaging.
+- [ ] Final CI rerun with pinned sources and checksum to confirm artifact remains reproducible.
+
+### Handover behavior
+- [x] AndroidVpnService detects changes in the selected physical network.
+- [x] Only in PattNG mode, a non-null physical network change schedules a core reload while preserving the original TUN descriptor.
+- [x] Reload is serialized on the existing worker, blocked during start/stop/pause, and guarded by a watchdog.
+- [x] Failed stop/restart or timeout terminates the dedicated runtime process to avoid leaving a live TUN without a functioning core.
+- [ ] Runtime handover must still be verified on a real device (Wi-Fi to mobile and reverse).
+
+### CI integration
+- [x] A separate CI job downloads the API26 AAR artifact, checks its SHA through Gradle, then runs `clean assembleDebug testDebugUnitTest` with `-Pm3vpn.enablePattngXrayArtifact=true`.
+- [x] On success, CI uploads `m3vpn-pattng-api26-debug` APK artifact for device testing.
+- [ ] Wait for current CI integration job and record exact build/test result.
+
+**Reminder:** No device test has been performed. The PattNG engine remains opt-in; default runtime is unchanged until user acceptance.
