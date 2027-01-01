@@ -1688,3 +1688,18 @@ PattNG در `AndroidLibXrayLite/go.mod` وابستگی رسمی Xray را با f
 - [ ] job نهایی همان run برای build/test و upload APK جانبی هنوز در حال اجراست.
 - [ ] پس از artifact موفق، فقط آن زمان تست دستگاهی از کاربر درخواست می‌شود؛ هیچ نیازی به حذف نسخه فعلی نیست.
 
+
+
+## نتیجه اولین تست دستگاهی PattNG و تشخیص خطای WebSocket — 2027-01-01
+
+- [x] APK آزمایشی با package برابر `com.m3vpn.app.pattng` بدون حذف نسخه پایدار نصب شد؛ `pm path` مسیر APK را تأیید کرد.
+- [x] مشخصات نصب‌شده: `versionCode=1`, `versionName=0.1.0-pattng`, `minSdk=26`, `targetSdk=35`.
+- [x] فهرست packageها در Android user 0 هر دو `com.m3vpn.app.pattng` و `com.m3vpn.app` را نشان داد؛ نسخه پایدار همچنان نصب است. Secure Folder با user 150 علت خطای قبلی `pm list packages` بود و ارتباطی به نصب ندارد.
+- [x] کاربر تأیید کرد VPN در M3vpn New Engine به حالت Connected می‌رود؛ Telegram و Zoomit کار می‌کنند، اما Google در Chrome با `ERR_CONNECTION_CLOSED` باز نمی‌شود. همان پروفایل در برنامه اصلی PattNG، Google را باز می‌کند.
+- [x] لاگ موتور جدید نشان می‌دهد جریان‌های IPv4 و IPv6 و DNS وارد inbound نوع TUN و outbound نوع VLESS می‌شوند؛ بنابراین ساخت TUN و dispatch اولیه فعال است.
+- [x] خطای اصلی در outbound: `failed to decode response header` / `failed to read response version` همراه با `websocket close 1006 (unexpected EOF)` و در ادامه `close 1011 (upstream failed)`. Chrome نیز TLS handshake را با `net_error -100` متوقف می‌کند.
+- [ ] علت نهایی هنوز اثبات نشده است. فرضیه فعلی: اختلاف در config/runtime outbound WebSocket/TLS یا رفتار upstream برای درخواست‌های تولیدشده توسط M3vpn؛ صرفاً از این لاگ نمی‌توان آن را به DNS، IPv6 یا سرور نسبت داد.
+- [ ] پیش از هر تغییر runtime، config تولیدشده و رفتار TLS/WS در برابر PattNG باید به‌صورت امن و بدون ثبت UUID/password مقایسه شود. به‌ویژه پارامترهای WS/TLS، SNI، Host، path، ALPN و هرگونه normalization پیش از اجرای Core بررسی شوند.
+- [ ] پس از اصلاح، build و unit tests در CI، سپس نصب APK جدید و تست مجدد Google/Gemini روی همان دستگاه لازم است.
+
+**تصمیم:** موتور PattNG در M3vpn هنوز پذیرفته نشده و نباید به شاخه پایدار `نسخه1.0` منتقل شود. این تست نشان می‌دهد runtime شروع می‌شود و بخشی از ترافیک عبور می‌کند، اما سازگاری Google/Gemini هنوز شکست خورده است. هیچ تغییری در شاخه پایدار انجام نشود.
