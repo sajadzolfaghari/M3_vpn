@@ -47,6 +47,26 @@ class XrayOutboundMapperTest {
         }
     }
 
+    @Test fun mapsTlsFingerprintIntoTlsSettings() {
+        val result = XrayOutboundMapper.map(
+            profile(XrayProtocol.VLESS).copy(fingerprint = "chrome")
+        )
+        assertTrue(result is XrayMappingResult.Success)
+        val json = JSONObject((result as XrayMappingResult.Success).configuration.json)
+        val tls = json.getJSONArray("outbounds").getJSONObject(0)
+            .getJSONObject("streamSettings").getJSONObject("tlsSettings")
+        assertEquals("chrome", tls.getString("fingerprint"))
+    }
+
+    @Test fun rejectsFingerprintWithoutTlsRatherThanIgnoringIt() {
+        assertEquals(
+            XrayMappingResult.UnsupportedFeature,
+            XrayOutboundMapper.map(
+                profile(XrayProtocol.VLESS).copy(tls = false, serverName = null, fingerprint = "chrome")
+            )
+        )
+    }
+
     @Test fun usesDetailedLogsOnlyInDebugBuilds() {
         val result = XrayOutboundMapper.map(profile(XrayProtocol.VLESS))
         assertTrue(result is XrayMappingResult.Success)
