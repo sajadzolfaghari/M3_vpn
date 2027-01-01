@@ -539,3 +539,16 @@ edit41: کاربر build/unit/install موفق؛ protect بعد از bind 2ms، 
 - [x] هیچ تغییر حدسی در ALPN، DNS، IPv6، TLS verification یا TUN اعمال نشد؛ مستندات و مسیر بررسی به‌روزرسانی شدند.
 
 **گام بعدی:** مقایسه امن config مؤثر دو برنامه (بدون UUID/password) و نسخه واقعی runtime؛ سپس فقط اختلاف اثبات‌شده با regression test اصلاح می‌شود. شاخه `نسخه1.0` دست‌نخورده است.
+
+
+## اصلاح SNI پیش‌فرض WebSocket مطابق PattNG — 2027-01-01
+
+- [x] سورس مرجع PattNG در `CoreOutboundBuilder.populateTransportSettings` و `populateTlsSettings` بررسی شد: در WebSocket مقدار Host به‌عنوان SNI پیشنهادی به TLS builder داده می‌شود؛ در نبود آن، آدرس سرور دامنه‌ای fallback می‌شود.
+- [x] `XrayProfileParser` برای URI، VMess و JSON اکنون SNI را با ترتیب «SNI صریح → Host دامنه‌ای در WebSocket → آدرس دامنه‌ای سرور» تعیین می‌کند.
+- [x] تشخیص دامنه از IP جدا شده است؛ اگر مقصد IP باشد و SNI صریح/دامنه‌ای وجود نداشته باشد، SNI ساختگی تولید نمی‌شود.
+- [x] `XrayOutboundMapper` دیگر SNI را برای تمام TLS profileها اجباری نمی‌کند و در صورت نبود مقدار، کلید serverName را حذف می‌کند؛ fingerprint همچنان حفظ می‌شود.
+- [x] پنج تست رگرسیون اضافه شد: fallback از Host، fallback از آدرس دامنه‌ای، عدم ساخت SNI از IP، fallback برای flat JSON و پذیرش TLS بدون SNI مصنوعی.
+- [ ] Build و Unit Test پس از این اصلاح هنوز اجرا/تأیید نشده‌اند.
+- [ ] تست دستگاهی Google و سپس Gemini Web، AI Studio و Gemini API پس از موفقیت CI لازم است.
+
+تغییرات فقط روی `V1_NewEngine` اعمال شده‌اند؛ شاخه پایدار `نسخه1.0` تغییر نکرده است.
