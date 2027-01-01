@@ -336,3 +336,19 @@ edit41: کاربر build/unit/install موفق؛ protect بعد از bind 2ms، 
 - هدف این snapshot فقط جمع‌آوری شواهد outbound/TLS است؛ تغییر DNS، IPv4/IPv6، مسیرها یا رفتار اتصال انجام نشده است.
 - Commit کد: `b0ea116f612cac353804ae51dbc3b6afc8bbaf8b`؛ تست: `bccd333ee0fd7c01edd5b152bb15f6a1ab991baf`.
 - وضعیت: در انتظار اجرای clean Build، Unit Test و نصب نسخه Debug روی گوشی؛ هنوز نتیجه‌ای از لاگ تشخیصی جدید نداریم.
+
+
+### بررسی لاگ Debug اتصال Google و شکست outbound WebSocket — 2027-01-01
+
+- لاگ Debug جدید (google-debug-diagnostic.txt) تأیید می‌کند سرویس VPN شبکه فیزیکی را در شروع در دسترس دیده، TUN را ساخته و libXray با نتیجه Started اجرا شده است.
+- جریان‌های متعدد TCP/UDP از TUN وارد Xray شده‌اند و برای VLESS outbound به endpoint مشترک WebSocket هدایت شده‌اند. بنابراین مشکل صرفاً در تحویل بسته به TUN نیست.
+- خطای تکرارشونده و تعیین‌کننده: failed to decode response header، failed to read response version و websocket: close 1011 (internal server error): upstream failed. Chrome هم‌زمان net_error -100 / ERR_CONNECTION_CLOSED گزارش کرده است.
+- این خطا در چند جریان و مقصد تکرار شده؛ شواهد به مشکل در مسیر VLESS-over-WebSocket یا upstream سمت سرویس واسط/سرور اشاره می‌کنند، نه یک مشکل اختصاصی Google. با این حال لاگ به‌تنهایی ثابت نمی‌کند خطا حتماً سمت سرور است؛ path/Host/SNI و اعتبار کانفیگ واقعی هنوز باید با مرجع مقایسه شوند.
+- بازبینی mapper و parser شاخه نشان می‌دهد مسیر WS، path و Host header و TLS serverName از profile به streamSettings نگاشت می‌شوند. اما چون مقادیر محرمانه/جزئیات کانفیگ در لاگ امن ثبت نشده‌اند، درستی مقادیر واقعی این سرور قابل تأیید نیست.
+- هیچ تغییر در کد شبکه، DNS، IPv6 یا mapping انجام نشد؛ فقط تشخیص و مستندسازی انجام شد.
+- [x] دریافت و بررسی لاگ Debug جدید.
+- [x] تأیید شروع libXray و ورود جریان‌ها به outbound VLESS.
+- [x] شناسایی خطای صریح WebSocket 1011/upstream failed.
+- [ ] مقایسه همان کانفیگ و همان endpoint در یک کلاینت مرجع معتبر؛ بدون انتشار UUID/password یا کل URI.
+- [ ] بررسی تطابق WS path، Host، TLS/SNI و وضعیت upstream سرور با مقادیر کانفیگ.
+- [ ] پس از رفع/تأیید مسیر خروجی، تکرار HTTPS واقعی و سپس آزمون‌های مستقل Gemini Web/App، AI Studio و Gemini API.
