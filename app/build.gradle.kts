@@ -74,6 +74,7 @@ android {
                 // Keep the experimental engine installable beside the stable M3vpn app.
                 applicationIdSuffix = ".pattng"
                 versionNameSuffix = "-pattng"
+                resValue("string", "app_name", "M3vpn New Engine")
             }
         }
     }
