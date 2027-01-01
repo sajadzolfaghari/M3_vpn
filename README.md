@@ -443,3 +443,14 @@ edit41: کاربر build/unit/install موفق؛ protect بعد از bind 2ms، 
 - تست‌های واحد fake برای شروع، رد config فاقد TUN، جلوگیری از start تکراری و stop اضافه شد؛ این تست‌ها هنوز در این محیط اجرا نشده‌اند.
 - Workflow مستقل GitHub Actions در `.github/workflows/pattng-engine-poc.yml` اضافه شد تا سورس wrapper را در commit ثابت `b20ccb2015c5856dd9e3c1b2c2718c84949e8179` بگیرد و AAR را با حداقل APIهای 26 و 29 بسازد و artifact موقت ۱۴ روزه منتشر کند. workflow هیچ secret یا permission نوشتن repo نمی‌خواهد.
 - Build رسمی wrapper نیازمند Go 1.27، gomobile، Android SDK 37 و NDK 29 است. build API 26 فقط یک آزمایش سازگاری است؛ خروجی موفق به‌تنهایی تضمین runtime روی Android 8 نیست.
+
+
+### نتیجه Build واقعی AAR و اتصال انتخابی موتور — 2027-01-01
+- GitHub Actions run `53118704115` برای AndroidLibXrayLite روی commit ثابت wrapper اجرا شد. هر دو مرحله gomobile build برای API 26 و API 29 به موفقیت رسیدند؛ artifactهای جداگانه تولید شدند.
+- AAR ساخته‌شده با API 26 بررسی شد: manifest داخل AAR مقدار `minSdkVersion=26` دارد؛ بنابراین خود AAR از نظر metadata با حداقل Android 8 سازگار است. این هنوز runtime behavior روی دستگاه API26 را ثابت نمی‌کند.
+- SHA-256 AAR اولیه API26 (نسخه شامل چهار ABI): `9a159582b788f3d9a276b75319b0d2e8f9c5f8785b0eb9b82ff684937fdc34cc`.
+- بررسی bytecode با `javap` امضای واقعی API را تأیید کرد: `Libv2ray.initCoreEnv(String,String)`, `newCoreController(CoreCallbackHandler)`, `CoreController.startLoop(String,int)`, `stopLoop()`, `getIsRunning()`. callbackها در Java مقدار `long` برمی‌گردانند؛ adapter اصلاح شد تا `0L` برگرداند.
+- AAR اولیه شامل native library چهار ABI و geodata حجیم است؛ workflow اکنون برای ساخت نسخه سبک‌تر فقط ABIهای ARM را هدف می‌گیرد تا با abiFilters برنامه هماهنگ باشد.
+- AndroidVpnService اکنون انتخاب engine را با property آزمایشی `-Pm3vpn.enablePattngXrayArtifact=true` پشتیبانی می‌کند. در این حالت از bridge PattNG استفاده و package خود M3vpn از VPN مستثنا می‌شود تا socketهای core به TUN loop نخورند. حالت پیش‌فرض همچنان موتور فعلی است.
+- AAR در `app/libs/pattng-libv2ray.aar` باید به‌صورت محلی قرار گیرد و در git commit نمی‌شود. Gradle فقط در صورت فعال‌کردن property، وجود فایل را الزام می‌کند.
+- اولین اجرای Android CI با setup-android@v3 به‌علت حذف پکیج قدیمی `tools` شکست خورد؛ workflow به setup-android@v4 مهاجرت داده شد و اجرای جدید در حال بررسی است.
