@@ -384,3 +384,17 @@ edit41: کاربر build/unit/install موفق؛ protect بعد از bind 2ms، 
 - [x] تأیید سورس: fingerprint در URI parse و بدون محدودکردن به chrome به TLS mapper منتقل می‌شود.
 - [ ] افزودن تست پارامتری برای مقادیر fingerprint شناخته‌شده و تست مقدار ویژه unsafe مطابق رفتار واقعی موتور.
 - [ ] تست دستگاه همان کانفیگ پس از نصب APK edit51؛ HTTPS/Google و خطای WebSocket 1011 هنوز تأیید رفع نشده‌اند.
+
+
+### ارزیابی استفاده از موتور PattNG — 2027-01-01
+
+**پیشنهاد فنی:** موتور PattNG/Xray fork گزینه جدی برای PoC است، اما جایگزینی کامل برنامه PattNG توصیه نمی‌شود. معماری، UI، مدیریت اشتراک، رتبه‌بندی Gemini و AndroidVpnService فعلی M3vpn حفظ شوند؛ فقط runtime/engine به‌صورت قابل تعویض آزمایش شود.
+
+**شواهد مخزن عمومی بررسی‌شده:**
+- PattNG در شاخه `my-releases` به commit `47acb2a6e04cb168e00762921e80a666fd5391d4` اشاره می‌کند؛ submodule موتور اندرویدی `AndroidLibXrayLite` در commit `b20ccb2015c5856dd9e3c1b2c2718c84949e8179` قرار دارد.
+- go.mod این wrapper، `github.com/xtls/xray-core` را با fork `github.com/patterniha/xray-core` در commit `0ede5d30e0907e4c3a922daf79ebcaf1e8118040` جایگزین می‌کند.
+- fork در commit ادغام 30 دسامبر 2026 تغییرات upstream شامل تقلید HTTP/2 fingerprintهای Firefox/Safari، رفع برخی درخواست‌ها/اتصالات معلق، تغییرات TLS/transport و موارد دیگر را ادغام کرده است. این تفاوت‌ها PoC را توجیه می‌کند، اما علت قطعی خطای 1011 در M3vpn هنوز ثابت نشده است.
+- README wrapper دستور `gomobile bind -androidapi 29` دارد و PattNG app نیز `minSdk = 29` است؛ درحالی‌که الزام M3vpn Android 8 / API 26 است. استفاده مستقیم از AAR آماده ممکن است حداقل نسخه اندروید را بالا ببرد و شرط محصول را نقض کند. باید امکان build مجدد wrapper با androidapi پایین‌تر و تست واقعی API 26 بررسی شود؛ تا آن زمان این یک مانع باز است.
+- PattNG خود GPL-3.0 است؛ AndroidLibXrayLite fork دارای LGPL-3.0 و Xray-core fork دارای MPL-2.0 است. استفاده از کد اپ PattNG یا فقط wrapper/core از نظر تعهدات انتشار و NOTICE باید جداگانه بررسی شود؛ این ارزیابی جای مشاوره حقوقی نیست.
+
+**تصمیم فعلی:** هیچ مهاجرتی روی شاخه پایدار و هیچ جایگزینی AAR انجام نشود. ابتدا PoC جداگانه با adapter فعلی `LibXrayRuntimeBridge` ساخته شود، ABI و APIهای gomobile، حداقل API اندروید، مجوزها و تست‌های VLESS/WS/TLS و چهار پروتکل بررسی شوند. معیار موفقیت اولیه: همان کانفیگ مرجع روی دستگاه، Google HTTPS و سایت‌های معمولی بدون خطای WebSocket 1011؛ سپس تست پایداری، pause/resume، handover، revoke و Android 8.
