@@ -45,6 +45,7 @@ class AndroidVpnService : VpnService() {
     private val pattngRuntime = PattngXrayRuntimeBridge(ReflectivePattngXrayRuntimeInvoker())
     private val starting = AtomicBoolean(false)
     private val stopping = AtomicBoolean(false)
+    private val handoverReloading = AtomicBoolean(false)
 
     @Volatile
     private var tunInterface: ParcelFileDescriptor? = null
@@ -545,11 +546,107 @@ class AndroidVpnService : VpnService() {
      * An empty array means no upstream exists; null would mean "use the system default".
      */
     private fun applyUnderlyingNetwork(network: Network?) {
+        val changed = underlyingNetwork != network
         underlyingNetwork = network
         if (runtimeStarted && tunInterface != null) {
             val networks = network?.let { arrayOf(it) } ?: emptyArray()
             val applied = runCatching { setUnderlyingNetworks(networks) }.getOrDefault(false)
             if (!applied) Log.w(TAG, "Android rejected underlying network update")
+            if (BuildConfig.PATTNG_ENGINE_ENABLED && changed && network != null) {
+                reloadPattngRuntimeAfterHandover()
+            }
+        }
+    }
+
+    /**
+     * PattNG's process-excluded sockets use Android's default physical network.
+     * Recreate the core after a Wi-Fi/mobile handover so stale outbound sockets
+     * are not kept alive on the previous network. The Android TUN descriptor
+     * itself remains open throughout the reload.
+     */
+    private fun reloadPattngRuntimeAfterHandover() {
+        if (!handoverReloading.compareAndSet(false, true)) return
+        worker.execute {
+            val descriptor = tunInterface
+            val configuration = activeConfigurationJson
+            if (
+                descriptor == null || configuration.isNullOrBlank() ||
+                !runtimeStarted || starting.get() || stopping.get() || paused
+            ) {
+                handoverReloading.set(false)
+                return@execute
+            }
+
+            val settled = AtomicBoolean(false)
+            val deadline = watchdog.schedule({
+                if (settled.compareAndSet(false, true)) {
+                    Log.e(TAG, "PattNG runtime handover reload timed out")
+                    Process.killProcess(Process.myPid())
+                }
+            }, START_TIMEOUT_MS + STOP_TIMEOUT_MS, TimeUnit.MILLISECONDS)
+
+            try {
+                VpnConnectionEvents.publish(this, VpnConnectionEvents.STATE_CONNECTING, activeServerId)
+                val stopResult = stopRuntime()
+                if (
+                    stopResult != XrayRuntimeStopResult.Stopped &&
+                    stopResult != XrayRuntimeStopResult.AlreadyStopped
+                ) {
+                    if (settled.compareAndSet(false, true)) {
+                        deadline.cancel(false)
+                        VpnConnectionEvents.publish(
+                            this, VpnConnectionEvents.STATE_ERROR, activeServerId, AppError.EngineFailure.name
+                        )
+                        Process.killProcess(Process.myPid())
+                    }
+                    return@execute
+                }
+
+                runtimeStarted = false
+                if (stopping.get() || paused || tunInterface !== descriptor) {
+                    if (settled.compareAndSet(false, true)) deadline.cancel(false)
+                    return@execute
+                }
+
+                val startResult = startRuntime(EngineConfiguration(configuration), descriptor.fd)
+                if (!settled.compareAndSet(false, true)) return@execute
+                deadline.cancel(false)
+
+                if (startResult == XrayRuntimeStartResult.Started) {
+                    runtimeStarted = true
+                    updateNotification(getString(R.string.vpn_notification_connected))
+                    VpnConnectionEvents.publish(this, VpnConnectionEvents.STATE_CONNECTED, activeServerId)
+                } else {
+                    val error = when (startResult) {
+                        XrayRuntimeStartResult.InvalidConfiguration -> AppError.InvalidInput
+                        XrayRuntimeStartResult.Unavailable -> AppError.EngineUnavailable
+                        else -> AppError.EngineFailure
+                    }
+                    VpnConnectionEvents.publish(this, VpnConnectionEvents.STATE_ERROR, activeServerId, error.name)
+                    Process.killProcess(Process.myPid())
+                }
+            } catch (error: Exception) {
+                if (settled.compareAndSet(false, true)) {
+                    deadline.cancel(false)
+                    Log.e(TAG, "PattNG runtime handover reload failed", error)
+                    VpnConnectionEvents.publish(
+                        this, VpnConnectionEvents.STATE_ERROR, activeServerId, AppError.EngineFailure.name
+                    )
+                    Process.killProcess(Process.myPid())
+                }
+            } catch (error: LinkageError) {
+                if (settled.compareAndSet(false, true)) {
+                    deadline.cancel(false)
+                    Log.e(TAG, "PattNG runtime handover linkage failed", error)
+                    VpnConnectionEvents.publish(
+                        this, VpnConnectionEvents.STATE_ERROR, activeServerId, AppError.EngineUnavailable.name
+                    )
+                    Process.killProcess(Process.myPid())
+                }
+            } finally {
+                deadline.cancel(false)
+                handoverReloading.set(false)
+            }
         }
     }
 
