@@ -1783,3 +1783,9 @@ PattNG در `AndroidLibXrayLite/go.mod` وابستگی رسمی Xray را با f
 - [ ] تست‌های Gemini Web، Google AI Studio و Gemini API باید جداگانه ثبت شوند.
 
 **وضعیت:** اصلاح کد و تست‌های رگرسیون commit شده‌اند، اما هنوز build/test یا تست گوشی موفق اعلام نمی‌شود. همه تغییرات در `V1_NewEngine` هستند و `نسخه1.0` دست‌نخورده است.
+
+
+### وضعیت CI اصلاح SNI — 2027-01-01
+- [x] در run `53124948474`، ساخت AAR برای min API 26 و min API 29 موفق شد.
+- [ ] job یکپارچه‌سازی M3vpn با AAR API26 در همان run، در حال اجرای `clean assembleDebug testDebugUnitTest -Pm3vpn.enablePattngXrayArtifact=true` است.
+- [ ] Android CI عادی در run `53124948728` نیز در حال اجرای build و unit tests است.
