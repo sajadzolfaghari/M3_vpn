@@ -166,7 +166,10 @@ class AndroidVpnService : VpnService() {
         VpnConnectionEvents.publish(this, VpnConnectionEvents.STATE_CONNECTING, serverId)
 
         val baseConfiguration = EngineConfiguration(configurationJson)
-        val tunConfiguration = AndroidTunConfigurationBuilder.addAndroidTunInbound(baseConfiguration)
+        val tunConfiguration = AndroidTunConfigurationBuilder.addAndroidTunInbound(
+            baseConfiguration,
+            enableIpv6 = !BuildConfig.PATTNG_ENGINE_ENABLED,
+        )
         if (tunConfiguration == null) {
             VpnConnectionEvents.publish(this, VpnConnectionEvents.STATE_ERROR, serverId, AppError.InvalidInput.name)
             starting.set(false)
@@ -458,11 +461,20 @@ class AndroidVpnService : VpnService() {
             .setSession(getString(R.string.app_name))
             .setMtu(AndroidVpnTunnelSpec.MTU)
             .addAddress(AndroidVpnTunnelSpec.IPV4_ADDRESS, AndroidVpnTunnelSpec.IPV4_PREFIX)
-            .addAddress(AndroidVpnTunnelSpec.IPV6_ADDRESS, AndroidVpnTunnelSpec.IPV6_PREFIX)
+            // Keep the IPv6 default route inside the VPN even when the experimental
+            // PattNG build has no IPv6 TUN address. This intentionally blackholes
+            // IPv6 rather than allowing it to escape over the physical network.
+            .apply {
+                if (!BuildConfig.PATTNG_ENGINE_ENABLED) {
+                    addAddress(AndroidVpnTunnelSpec.IPV6_ADDRESS, AndroidVpnTunnelSpec.IPV6_PREFIX)
+                }
+            }
             .addRoute(AndroidVpnTunnelSpec.IPV4_ROUTE, AndroidVpnTunnelSpec.IPV4_ROUTE_PREFIX)
             .addRoute(AndroidVpnTunnelSpec.IPV6_ROUTE, AndroidVpnTunnelSpec.IPV6_ROUTE_PREFIX)
             .addDnsServer(AndroidVpnTunnelSpec.IPV4_DNS)
-            .addDnsServer(AndroidVpnTunnelSpec.IPV6_DNS)
+            .apply {
+                if (!BuildConfig.PATTNG_ENGINE_ENABLED) addDnsServer(AndroidVpnTunnelSpec.IPV6_DNS)
+            }
             .establish()
     }
 
