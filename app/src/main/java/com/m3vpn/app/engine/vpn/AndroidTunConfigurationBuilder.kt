@@ -9,7 +9,10 @@ import org.json.JSONObject
  * Android creates the interface and routes; Xray receives its FD via libXray env.
  */
 internal object AndroidTunConfigurationBuilder {
-    fun addAndroidTunInbound(configuration: EngineConfiguration): EngineConfiguration? {
+    fun addAndroidTunInbound(
+        configuration: EngineConfiguration,
+        enableIpv6: Boolean = true,
+    ): EngineConfiguration? {
         return try {
             val root = JSONObject(configuration.json)
             val outbounds = root.optJSONArray("outbounds") ?: return null
@@ -22,9 +25,9 @@ internal object AndroidTunConfigurationBuilder {
             val settings = JSONObject()
                 .put("name", AndroidVpnTunnelSpec.INTERFACE_NAME)
                 .put("mtu", AndroidVpnTunnelSpec.MTU)
-                .put("gateway", JSONArray()
-                    .put(AndroidVpnTunnelSpec.IPV4_ADDRESS_CIDR)
-                    .put(AndroidVpnTunnelSpec.IPV6_ADDRESS_CIDR))
+                .put("gateway", JSONArray().put(AndroidVpnTunnelSpec.IPV4_ADDRESS_CIDR).apply {
+                    if (enableIpv6) put(AndroidVpnTunnelSpec.IPV6_ADDRESS_CIDR)
+                })
 
             val inbound = JSONObject()
                 .put("tag", AndroidVpnTunnelSpec.INBOUND_TAG)
