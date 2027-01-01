@@ -458,7 +458,7 @@ edit41: کاربر build/unit/install موفق؛ protect بعد از bind 2ms، 
 
 ### تثبیت build و بازیابی شبکه برای موتور PattNG — 2027-01-01
 - AAR نهایی PoC با دو ABI مورد پشتیبانی برنامه (`armeabi-v7a`, `arm64-v8a`) ساخته شد؛ ABIهای x86 حذف شدند.
-- فایل AAR API26 با manifest حداقل API 26 و SHA-256 ثابت `3d944eea7476a6fbeeae9b4343703d6f682f2759b46f011f41ec0d15bf3d1aed` تأیید شد. ZIP artifact برابر 34,461,603 بایت است؛ AAR داخل آن تقریباً 63MB است.
+- فایل AAR API26 با manifest حداقل API 26 و SHA-256 ثابت `3d944eea7476a6fbeeae9b4343703d6f682f2759b46f011f41ec0d15bf3d1aed` تأیید شد. ZIP artifact و فایل AAR هر دو حدود 34.5MB هستند؛ محتوای بازشده AAR حدود 100.5MB است.
 - برای reproducibility، نسخه geodata دیگر از URLهای `latest` دانلود نمی‌شود: geoip/geosite از release tag `202612311415` و فایل geoip-only از commit `5f9d62ce7792bc54d7ce7597baed6194d9519b3a` گرفته می‌شوند؛ SHA-256 هر سه فایل در workflow بررسی می‌شود.
 - نسخه gomobile نیز به module version ثابت `v0.0.0-20261117202452-47699113848a` pin شد.
 - Gradle اکنون SHA-256 AAR PattNG را قبل از package شدن بررسی می‌کند؛ AAR اشتباه یا تغییرکرده رد می‌شود.
