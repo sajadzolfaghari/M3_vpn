@@ -407,3 +407,12 @@ edit41: کاربر build/unit/install موفق؛ protect بعد از bind 2ms، 
 - تمام تغییرات، buildها، تست‌ها و PoC موتور PattNG/Xray fork از این پس فقط روی `V1_NewEngine` انجام می‌شوند.
 - ارتقای `V1_NewEngine` به شاخه اصلی فقط پس از تکمیل آزمون‌های پذیرش، بررسی مجوزها و تأیید صریح کاربر انجام خواهد شد. در صورت شکست PoC، بازگشت به `نسخه1.0` بدون نیاز به rollback کد ممکن است.
 - این شاخه در زمان ایجاد فقط کپی نقطه شروع بوده و هنوز هیچ موتور یا AAR جدیدی در آن جایگزین نشده است.
+
+
+### ممیزی اولیه API موتور PattNG — 2027-01-01
+- سورس دقیق AndroidLibXrayLite در commit `b20ccb2015c5856dd9e3c1b2c2718c84949e8179` بررسی شد.
+- Wrapper از Go 1.27 استفاده می‌کند و workflow رسمی آن با Android SDK 37 / NDK 29 و `gomobile bind -androidapi 29` ساخته می‌شود.
+- API عمومی lifecycle آن `CoreController.StartLoop(configContent, tunFd)` و `StopLoop()` است؛ callback از نوع `CoreCallbackHandler` شامل Startup/Shutdown/OnEmitStatus است. همچنین `RegisterProcessFinder` و `GetIsRunning` وجود دارند.
+- این API با AAR رسمی فعلی M3vpn یکسان نیست: قرارداد فعلی M3vpn متکی بر `LibXray`، `DialerController.protectFd`، `SetDNS` و run/stop API رسمی است. بنابراین adapter فعلی قابل استفاده مستقیم نیست و باید bridge جدید نوشته شود.
+- در فایل‌های wrapper بررسی‌شده API عمومی معادل `protectFd` یا `SetDNS` مشاهده نشد. پیش از طراحی bridge باید مشخص شود PattNG خود socket protection، DNS و دسترسی شبکه فیزیکی را در کدام لایه و با چه قرارداد Android انجام می‌دهد.
+- نتیجه: امکان ساخت با API 26 هنوز اثبات نشده؛ API wrapper هم ناسازگاری سطحی دارد. هیچ AAR یا کد اجرایی جایگزین نشده است.
