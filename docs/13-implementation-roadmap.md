@@ -1355,3 +1355,32 @@ PattNG در `AndroidLibXrayLite/go.mod` وابستگی رسمی Xray را با f
 - [x] تأیید مسیر parse و mapping رشته fingerprint بدون hardcode.
 - [ ] تست پارامتری chrome/firefox/safari/edge/randomized و unsafe با انتظار مطابق موتور.
 - [ ] نصب و تست دستگاه edit51 برای HTTPS/Google و ثبت لاگ امن جدید.
+
+
+### تصمیم معماری: PoC موتور PattNG به‌جای مهاجرت کامل — 2027-01-01
+
+پیشنهاد بررسی‌شده: استفاده از Xray fork که PattNG در AndroidLibXrayLite مصرف می‌کند. تصمیم: **PoC محدود برای جایگزینی engine/runtime، نه کپی یا مهاجرت کل اپ PattNG.** UI، subscription manager، Gemini ranking و VPN lifecycle در M3vpn حفظ شوند و adapter فعلی تا حد ممکن ثابت بماند.
+
+**یافته‌های upstream در تاریخ بررسی:**
+- PattNG `my-releases` commit: `47acb2a6e04cb168e00762921e80a666fd5391d4`.
+- Submodule AndroidLibXrayLite: `b20ccb2015c5856dd9e3c1b2c2718c84949e8179`.
+- Wrapper، Xray را از fork `patterniha/Xray-core` commit `0ede5d30e0907e4c3a922daf79ebcaf1e8118040` می‌گیرد.
+- ادغام fork در 30 دسامبر 2026 شامل تغییرات upstream در HTTP/2 fingerprint Firefox/Safari، رفع stalled requests/open connections، تغییرات gRPC، TLS/transport و دیگر اصلاحات است. این تفاوت‌ها دلیل خوبی برای آزمون هستند، نه اثبات ریشه مشکل Google/1011.
+- مانع سازگاری: README wrapper با `gomobile bind -androidapi 29` build می‌کند و app PattNG دارای `minSdk=29` است. M3vpn باید Android 8 / API 26 را حفظ کند. تا زمانی که wrapper با API پایین‌تر build و روی API 26 آزمایش نشده، جایگزینی مستقیم مجاز نیست.
+- مجوزهای repo: PattNG = GPL-3.0؛ AndroidLibXrayLite = LGPL-3.0؛ Xray-core fork = MPL-2.0. استفاده از سورس اپ و استفاده محدود از wrapper/core باید جداگانه ارزیابی و notices/source obligations رعایت شوند.
+
+**طرح PoC:**
+1. شاخه آزمایشی مستقل؛ عدم تغییر شاخه پایدار `نسخه1.0` تا پذیرش.
+2. بررسی دقیق APIهای gomobile و JNI و سازگاری با `LibXrayRuntimeBridge`؛ حفظ VpnService و TUN خود M3vpn.
+3. ساخت wrapper از commit ثابت و بررسی امکان `androidapi 26`؛ اگر ممکن نبود، رد گزینه برای MVP Android 8 یا بررسی راه‌حل مجاز دیگر.
+4. آزمون همان VLESS/WS/TLS، سپس VMess/Trojan/Shadowsocks، DNS، IPv4/IPv6، pause/resume، handover، revoke و مصرف منابع.
+5. فقط پس از موفقیت آزمون دستگاه و بررسی مجوزها، تصمیم مهاجرت engine گرفته شود.
+
+- [x] بررسی commitهای PattNG، AndroidLibXrayLite و Xray fork.
+- [x] شناسایی ناسازگاری احتمالی androidapi 29 با الزام API 26.
+- [x] ثبت تصمیم عدم مهاجرت کامل و حفظ معماری M3vpn.
+- [ ] بررسی API/ABI wrapper و build مجدد با androidapi 26.
+- [ ] ساخت PoC مجزا و اجرای تست دستگاه/Google.
+- [ ] بررسی نهایی تعهدات مجوز و NOTICE پیش از توزیع.
+
+**وضعیت:** تصمیم معماری ثبت شد؛ هیچ کد یا AAR موتور تغییر نکرده است. مرحله ۱۴ باز می‌ماند.
