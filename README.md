@@ -552,3 +552,9 @@ edit41: کاربر build/unit/install موفق؛ protect بعد از bind 2ms، 
 - [ ] تست دستگاهی Google و سپس Gemini Web، AI Studio و Gemini API پس از موفقیت CI لازم است.
 
 تغییرات فقط روی `V1_NewEngine` اعمال شده‌اند؛ شاخه پایدار `نسخه1.0` تغییر نکرده است.
+
+
+### وضعیت CI اصلاح SNI — 2027-01-01
+- [x] در run `53124948474`، ساخت AAR برای min API 26 و min API 29 موفق شد.
+- [ ] job یکپارچه‌سازی M3vpn با AAR API26 در همان run، در حال اجرای `clean assembleDebug testDebugUnitTest -Pm3vpn.enablePattngXrayArtifact=true` است.
+- [ ] Android CI عادی در run `53124948728` نیز در حال اجرای build و unit tests است.
