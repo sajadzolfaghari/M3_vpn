@@ -371,3 +371,16 @@ edit41: کاربر build/unit/install موفق؛ protect بعد از bind 2ms، 
 ### اصلاح VLESS TLS fingerprint — 2027-01-01
 
 بررسی URI واقعی مرجع PattNG نشان داد کانفیگ VLESS/WS/TLS از fp=chrome استفاده می‌کند؛ M3vpn پیش از این پارامتر را parse یا به Xray منتقل نمی‌کرد. پشتیبانی اختیاری fingerprint به DTO، parser URI/JSON و TLS mapper اضافه شد و تست‌های واحد برای chrome و path/Host نوشته شدند. URI و UUID محرمانه در مخزن ثبت نشده‌اند؛ به‌دلیل ارسال UUID در گفتگو، تعویض آن در پنل سرویس‌دهنده توصیه شده است. Build/Unit Test و تست دستگاه این اصلاح هنوز در انتظار اجرای کاربرند؛ رفع کامل HTTPS/Google هنوز تأیید نشده است. جزئیات در نقشه راه ثبت شده‌اند.
+
+
+### تأیید Build و دامنه پشتیبانی TLS fingerprint — 2027-01-01
+
+- کاربر اجرای `clean testDebugUnitTest assembleDebug -Pm3vpn.enableLibXrayArtifact=true` را در edit51 با نتیجه `BUILD SUCCESSFUL` گزارش کرد؛ بنابراین Build و اجرای task تست واحد موفق گزارش شده‌اند. هشدارهای deprecated و strip نشدن چند کتابخانه native مانع Build نبودند.
+- بازبینی سورس شاخه نشان داد `fingerprint` در DTO از نوع String اختیاری است؛ Parser URI مقدار `fp` را می‌خواند و Mapper همان مقدار را بدون hardcode کردن chrome در `tlsSettings.fingerprint` می‌نویسد. در نتیجه طراحی فعلی به Chrome محدود نیست.
+- پوشش تست فعلی فقط مقدار chrome را به‌طور صریح اثبات می‌کند. پشتیبانی عملی تمام مقادیر fingerprint از جمله firefox/safari/edge/randomized/unsafe هنوز باید با قرارداد نسخه libXray/Xray و تست‌های جداگانه تأیید شود؛ هیچ ادعای تأییدنشده‌ای درباره سازگاری همه مقادیر ثبت نمی‌شود.
+- تصمیم طراحی: fingerprint باید per-profile و بدون fallback/تبدیل خاموش حفظ شود. مقادیر ویژه مانند unsafe نباید به chrome تبدیل شوند. اگر مقدار یا ترکیب TLS توسط موتور پذیرفته نشود، باید نتیجه قابل تشخیص تولید شود.
+- URI مرجع بررسی‌شده دارای fp=chrome بود و پارامترهای alpn/cs در آن دیده نشدند؛ بنابراین برای عیب‌یابی همان سرور، بررسی عملی Chrome و مسیر WS/TLS اولویت دارد. پشتیبانی ALPN و cipher suites یک دامنه توسعه جداگانه است.
+- [x] Build و Unit task در edit51 طبق گزارش کاربر موفق.
+- [x] تأیید سورس: fingerprint در URI parse و بدون محدودکردن به chrome به TLS mapper منتقل می‌شود.
+- [ ] افزودن تست پارامتری برای مقادیر fingerprint شناخته‌شده و تست مقدار ویژه unsafe مطابق رفتار واقعی موتور.
+- [ ] تست دستگاه همان کانفیگ پس از نصب APK edit51؛ HTTPS/Google و خطای WebSocket 1011 هنوز تأیید رفع نشده‌اند.
