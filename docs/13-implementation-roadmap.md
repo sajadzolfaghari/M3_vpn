@@ -1728,3 +1728,12 @@ PattNG در `AndroidLibXrayLite/go.mod` وابستگی رسمی Xray را با f
 
 **تصمیم:** موتور آزمایشی هنوز پذیرفته نیست و شاخه پایدار `نسخه1.0` دست‌نخورده می‌ماند.
 
+### بررسی diff واقعی Xray fork پس از تست موفق PattNG — 2027-01-01
+
+- [x] `AndroidLibXrayLite/go.mod` در commit pin‌شده بررسی شد: وابستگی Xray روی `patterniha/xray-core` commit `0ede5d30e0907e4c3a922daf79ebcaf1e8118040` است؛ نسخه upstream مرجع `cb0b20ee851d` بود.
+- [x] مقایسه Git نشان داد fork نسبت به همان upstream، ۲۶۷ commit جلوتر است و تغییرات متعدد در مسیرهای TLS، WebSocket، dialer، HTTP/2 fingerprint، DNS، routing و finalmask دارد؛ بنابراین صرفاً یک نسخه‌بندی متفاوت یا patch شماره نسخه نیست.
+- [x] در `transport/internet/websocket/dialer.go` تغییر اجرایی مشخص دیده شد: fork مسیر TLS/WS را با `NetDialTLSContext` و `internet.DialTCPWithHandshake` کنترل می‌کند؛ برای fingerprint از `tls.UClient` و `WebsocketHandshakeContext` استفاده می‌کند، timeout handshake را از TLS config می‌گیرد و مسیر Happy Eyeballs را نیز در نظر می‌گیرد. مسیر بدون fingerprint نیز TLS handshake و hostname verification را صریح انجام می‌دهد.
+- [x] در فایل‌های TLS و dialer نیز تغییرات دیگری وجود دارد؛ پس اختلاف واقعی engine فقط در mapper Kotlin خلاصه نمی‌شود.
+- [ ] هنوز ثابت نشده کدام یک از این تغییرات علت موفقیت Google در PattNG است. برای نتیجه‌گیری باید patch دقیق WebSocket dialer در برابر نسخه رسمی و config مؤثر هر دو برنامه بررسی شود؛ هیچ تغییر runtime از روی حدس اعمال نشد.
+
+**نتیجه موقت:** مهم‌ترین مسیر بعدی، تحلیل عمیق WebSocket dialer و TLS handshake fork است؛ نه تغییر DNS یا خاموش‌کردن IPv6. شاخه `نسخه1.0` بدون تغییر باقی می‌ماند.
