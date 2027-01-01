@@ -1703,3 +1703,28 @@ PattNG در `AndroidLibXrayLite/go.mod` وابستگی رسمی Xray را با f
 - [ ] پس از اصلاح، build و unit tests در CI، سپس نصب APK جدید و تست مجدد Google/Gemini روی همان دستگاه لازم است.
 
 **تصمیم:** موتور PattNG در M3vpn هنوز پذیرفته نشده و نباید به شاخه پایدار `نسخه1.0` منتقل شود. این تست نشان می‌دهد runtime شروع می‌شود و بخشی از ترافیک عبور می‌کند، اما سازگاری Google/Gemini هنوز شکست خورده است. هیچ تغییری در شاخه پایدار انجام نشود.
+
+## تأیید موفقیت Google در PattNG و تثبیت اختلاف runtime — 2027-01-01
+
+### نتیجه تست A/B با همان پروفایل
+- [x] کاربر صریحاً تأیید کرد Google در برنامه اصلی PattNG با همان پروفایل باز شده است؛ این نتیجه دیگر صرفاً از روی dispatch لاگ استنباط نمی‌شود.
+- [x] لاگ ارسالی PattNG نشان می‌دهد Xray `26.12.25` شروع شده و درخواست‌های DNS و TCP روی IPv4 و IPv6 از TUN دریافت شده‌اند. چند مقصد Google روی IPv4/IPv6 به outbound با tag مسیر `proxy` dispatch شده‌اند.
+- [x] در بازه لاگ PattNG، خطاهای `failed to decode response header`, `failed to read response version`, `websocket close 1006` و `close 1011` که در M3vpn ثبت شده بودند مشاهده نمی‌شوند.
+- [x] هشدار WebSocket transport deprecation در PattNG، پیام اطلاع‌رسانی مهاجرت به XHTTP است و به‌تنهایی خطای runtime یا علت شکست نیست.
+
+### برداشت فنی
+- موفقیت واقعی Google در PattNG با همان پروفایل، احتمال خرابی خود سرور یا نامعتبر بودن credential را به‌شدت کاهش می‌دهد.
+- شروع Xray و dispatch در هر دو برنامه نشان می‌دهد تمرکز تشخیص باید روی تفاوت config نهایی، TLS ClientHello/utls، WebSocket handshake و تغییرات fork باشد؛ هنوز نمی‌توان یکی از این موارد را علت قطعی اعلام کرد.
+- نبود خطای WebSocket در قطعه لاگ به‌تنهایی کافی نبود؛ تأیید صریح کاربر مبنی بر بازشدن Google، معیار موفقیت تست A/B است.
+- هیچ تغییر حدسی در ALPN، DNS، IPv6، TUN یا TLS verification اعمال نمی‌شود. هر تغییر باید با اختلاف سورس/کانفیگ مشخص و تست واحد توجیه شود.
+
+### کارهای بعدی
+- [x] دریافت تأیید کاربر مبنی بر بازشدن Google در PattNG.
+- [x] تطبیق شواهد لاگ موفق PattNG با لاگ ناموفق M3vpn.
+- [ ] بررسی diff سورس fork PattNG نسبت به Xray upstream در مسیرهای TLS/utls و WebSocket dialer.
+- [ ] بررسی دقیق profile/config builder در PattNG و مقایسه فیلدهای مؤثر، بدون ثبت credential یا URI کامل.
+- [ ] اعمال فقط اختلاف اثبات‌شده در PoC و افزودن regression tests.
+- [ ] اجرای Build/Unit Test و تکرار A/B روی همان گوشی؛ سپس آزمون مستقل Gemini Web، AI Studio و Gemini API.
+
+**تصمیم:** موتور آزمایشی هنوز پذیرفته نیست و شاخه پایدار `نسخه1.0` دست‌نخورده می‌ماند.
+
