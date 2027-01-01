@@ -454,3 +454,13 @@ edit41: کاربر build/unit/install موفق؛ protect بعد از bind 2ms، 
 - AndroidVpnService اکنون انتخاب engine را با property آزمایشی `-Pm3vpn.enablePattngXrayArtifact=true` پشتیبانی می‌کند. در این حالت از bridge PattNG استفاده و package خود M3vpn از VPN مستثنا می‌شود تا socketهای core به TUN loop نخورند. حالت پیش‌فرض همچنان موتور فعلی است.
 - AAR در `app/libs/pattng-libv2ray.aar` باید به‌صورت محلی قرار گیرد و در git commit نمی‌شود. Gradle فقط در صورت فعال‌کردن property، وجود فایل را الزام می‌کند.
 - اولین اجرای Android CI با setup-android@v3 به‌علت حذف پکیج قدیمی `tools` شکست خورد؛ workflow به setup-android@v4 مهاجرت داده شد و اجرای جدید در حال بررسی است.
+
+
+### تثبیت build و بازیابی شبکه برای موتور PattNG — 2027-01-01
+- AAR نهایی PoC با دو ABI مورد پشتیبانی برنامه (`armeabi-v7a`, `arm64-v8a`) ساخته شد؛ ABIهای x86 حذف شدند.
+- فایل AAR API26 با manifest حداقل API 26 و SHA-256 ثابت `3d944eea7476a6fbeeae9b4343703d6f682f2759b46f011f41ec0d15bf3d1aed` تأیید شد. ZIP artifact برابر 34,461,603 بایت است؛ AAR داخل آن تقریباً 63MB است.
+- برای reproducibility، نسخه geodata دیگر از URLهای `latest` دانلود نمی‌شود: geoip/geosite از release tag `202612311415` و فایل geoip-only از commit `5f9d62ce7792bc54d7ce7597baed6194d9519b3a` گرفته می‌شوند؛ SHA-256 هر سه فایل در workflow بررسی می‌شود.
+- نسخه gomobile نیز به module version ثابت `v0.0.0-20261117202452-47699113848a` pin شد.
+- Gradle اکنون SHA-256 AAR PattNG را قبل از package شدن بررسی می‌کند؛ AAR اشتباه یا تغییرکرده رد می‌شود.
+- در حالت PattNG، هنگام تغییر شبکه فیزیکی (Wi-Fi/mobile) core با همان TUN FD و config به‌صورت کنترل‌شده stop/start می‌شود؛ اگر reload از timeout عبور کند یا شکست بخورد، process fail-closed خاتمه می‌یابد. این مسیر فقط در حالت opt-in فعال است.
+- CI جدید یک job یکپارچه‌سازی دارد که AAR API26 را به M3vpn می‌دهد، build و unit tests را اجرا می‌کند و در صورت موفقیت APK آزمایشی را artifact می‌کند.
