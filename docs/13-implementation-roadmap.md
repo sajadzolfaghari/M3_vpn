@@ -1800,3 +1800,24 @@ PattNG در `AndroidLibXrayLite/go.mod` وابستگی رسمی Xray را با f
 - [ ] تست واقعی روی گوشی هنوز انجام نشده؛ Google و سپس Gemini Web، AI Studio و Gemini API باید با همین APK و همان پروفایل بررسی شوند.
 
 Artifact منقضی‌شونده GitHub: `m3vpn-pattng-api26-debug`، ID `18395801787`، اعتبار تا 2027-01-15. APK دریافت‌شده در محیط کاری: `/mnt/data/m3vpn-pattng-api26-debug/app-debug.apk`.
+
+
+## تشخیص IPv6 و آزمایش IPv4-only — 2027-01-01
+
+### شواهد تست دستگاه
+- [x] با VPN آزمایشی و همان پروفایل: `https://ipv4.google.com` باز شد.
+- [x] با همان شرایط: `https://ipv6.google.com` باز نشد.
+- [x] لاگ قبلی M3vpn تلاش اتصال به مقصدهای IPv6 گوگل روی پورت 443 و خطاهای WebSocket upstream را نشان داده بود.
+- [ ] این شواهد به‌تنهایی ثابت نمی‌کند IPv6 در تمام اپراتورها مسدود است؛ فقط دسترس‌پذیر نبودن مسیر IPv6 در شبکه/شرایط تست فعلی را نشان می‌دهد.
+- [x] گزارش Cloudflare از مه 2026 و گزارش RIPE Labs درباره افت شدید قابلیت IPv6 در ایران به‌عنوان زمینه بیرونی بررسی شدند؛ وضعیت لحظه‌ای اپراتور کاربر از این گزارش‌ها قابل استنتاج قطعی نیست.
+
+### آزمایش کد کنترل‌شده روی V1_NewEngine
+- [x] `AndroidTunConfigurationBuilder.addAndroidTunInbound` پارامتر `enableIpv6` گرفته و در حالت IPv4-only فقط gateway آدرس IPv4 را به Xray می‌دهد.
+- [x] فقط build آزمایشی PattNG (`BuildConfig.PATTNG_ENGINE_ENABLED`) با IPv4-only ساخته می‌شود؛ مسیر عادی dual-stack باقی می‌ماند.
+- [x] در VPN Builder آزمایشی، آدرس IPv6 و DNS IPv6 اضافه نمی‌شوند؛ اما route پیش‌فرض IPv6 (`::/0`) عمداً داخل VPN حفظ می‌شود تا ترافیک IPv6 به شبکه فیزیکی نشت نکند.
+- [x] یک تست واحد اضافه شد که حذف gateway IPv6 در حالت IPv4-only را بررسی می‌کند.
+- [ ] هنوز CI/build و تست گوشی برای این تغییر اجرا/تأیید نشده‌اند.
+- [ ] بعد از ساخت APK جدید، باید ابتدا اتصال VPN و سپس `ipv4.google.com` و `google.com` تست شود؛ در صورت موفقیت، Gemini Web، AI Studio و Gemini API جداگانه بررسی شوند.
+- [ ] اگر VPN با route IPv6 بدون آدرس IPv6 در Builder برقرار نشد یا لاگ نشان داد IPv6 از TUN خارج می‌شود، این روش رد و با طراحی blackhole صریح‌تر جایگزین می‌شود.
+
+**محدوده تغییر:** فقط شاخه `V1_NewEngine`. شاخه پایدار `نسخه1.0` دست‌نخورده است. این آزمایش هنوز راه‌حل نهایی تلقی نمی‌شود.
