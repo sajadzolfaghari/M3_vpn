@@ -1,5 +1,6 @@
 package com.m3vpn.app.domain.engine
 
+import com.m3vpn.app.BuildConfig
 import org.json.JSONObject
 import org.junit.Assert.*
 import org.junit.Test
@@ -44,6 +45,14 @@ class XrayOutboundMapperTest {
             assertEquals("example.test", stream
                 .getJSONObject("tlsSettings").getString("serverName"))
         }
+    }
+
+    @Test fun usesDetailedLogsOnlyInDebugBuilds() {
+        val result = XrayOutboundMapper.map(profile(XrayProtocol.VLESS))
+        assertTrue(result is XrayMappingResult.Success)
+        val json = JSONObject((result as XrayMappingResult.Success).configuration.json)
+        val expected = if (BuildConfig.DEBUG) "debug" else "warning"
+        assertEquals(expected, json.getJSONObject("log").getString("loglevel"))
     }
 
     @Test fun rejectsInvalidEndpointAndMissingCredentials() {
