@@ -1,5 +1,6 @@
 package com.m3vpn.app.domain.engine
 
+import com.m3vpn.app.BuildConfig
 import org.json.JSONObject
 
 enum class XrayProtocol { VLESS, VMESS, TROJAN, SHADOWSOCKS }
@@ -112,7 +113,7 @@ object XrayOutboundMapper {
         outbound.put("streamSettings", stream)
 
         val root = JSONObject()
-            .put("log", JSONObject().put("loglevel", "warning"))
+            .put("log", JSONObject().put("loglevel", if (BuildConfig.DEBUG) "debug" else "warning"))
             .put("outbounds", org.json.JSONArray().put(outbound))
         return XrayMappingResult.Success(EngineConfiguration(root.toString()))
     }
