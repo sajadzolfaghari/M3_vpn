@@ -17,6 +17,25 @@ class XrayProfileParserTest {
         assertTrue(mapped is XrayMappingResult.Success)
     }
 
+    @Test fun parsesVlessTlsWebSocketChromeFingerprint() {
+        val parsed = ServerConfigParser.parse(
+            "vless://00000000-0000-4000-8000-000000000001@example.test:8443?path=%2Fstream%2Fedge%3Fed%3D2048&security=tls&encryption=none&host=cdn.example.test&fp=chrome&type=ws&sni=cdn.example.test#edge"
+        )
+        val result = XrayProfileParser.parse(parsed)
+        assertTrue(result is XrayProfileParseResult.Success)
+        val profile = (result as XrayProfileParseResult.Success).profile
+        assertEquals("chrome", profile.fingerprint)
+        assertEquals("/stream/edge?ed=2048", profile.wsPath)
+        assertEquals("cdn.example.test", profile.wsHost)
+
+        val mapped = XrayOutboundMapper.map(profile)
+        assertTrue(mapped is XrayMappingResult.Success)
+        val tls = org.json.JSONObject((mapped as XrayMappingResult.Success).configuration.json)
+            .getJSONArray("outbounds").getJSONObject(0)
+            .getJSONObject("streamSettings").getJSONObject("tlsSettings")
+        assertEquals("chrome", tls.getString("fingerprint"))
+    }
+
     @Test fun parsesTrojanPasswordAndShadowsocksMethod() {
         val trojan = ServerConfigParser.parse("trojan://secret@example.test:443?sni=example.test")
         val trojanResult = XrayProfileParser.parse(trojan)
