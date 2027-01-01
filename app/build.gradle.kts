@@ -68,6 +68,15 @@ android {
         buildConfigField("boolean", "LIBXRAY_ARTIFACT_ENABLED", enableLibXrayArtifact.get().toString())
         buildConfigField("boolean", "PATTNG_ENGINE_ENABLED", enablePattngXrayArtifact.get().toString())
     }
+    buildTypes {
+        getByName("debug") {
+            if (enablePattngXrayArtifact.get()) {
+                // Keep the experimental engine installable beside the stable M3vpn app.
+                applicationIdSuffix = ".pattng"
+                versionNameSuffix = "-pattng"
+            }
+        }
+    }
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_17
         targetCompatibility = JavaVersion.VERSION_17
