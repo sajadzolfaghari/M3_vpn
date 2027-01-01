@@ -1282,3 +1282,37 @@ Ping diagnostics: edit38 log confirms TUN-to-proxy traffic observed, not success
 - [ ] مقایسه همان کانفیگ و همان endpoint در یک کلاینت مرجع معتبر؛ بدون انتشار UUID/password یا کل URI.
 - [ ] بررسی تطابق WS path، Host، TLS/SNI و وضعیت upstream سرور با مقادیر کانفیگ.
 - [ ] پس از رفع/تأیید مسیر خروجی، تکرار HTTPS واقعی و سپس آزمون‌های مستقل Gemini Web/App، AI Studio و Gemini API.
+
+## بررسی تطبیقی PattNG و شکاف تنظیمات VLESS/WS/TLS — 2027-01-01
+
+### شواهد مستقیم از سورس
+
+- شاخه بررسی‌شده: `patterniha/PattNG`، شاخه `my-releases`؛ ساختار برنامه در `V2rayNG`.
+- parser اشتراک PattNG در `fmt/FmtBase.kt` کلیدهای `fp`، `cs`، `alpn`، `fm`، `dialMode`، `cp` و `esr` را استخراج می‌کند. `ProfileItem.kt` برای fingerprint، cipherSuites، ALPN و finalMask فیلد مستقل دارد.
+- `CoreOutboundBuilder.kt` برای VLESS، TLS/WS و سایر پروتکل‌ها تنظیمات transport را می‌سازد؛ `populateTlsSettings`، fingerprint، ALPN، cipherSuites، SNI و تنظیمات TLS را به هسته می‌دهد؛ `finalMask` را روی streamSettings قرار می‌دهد؛ `dialMode` را در socket options اعمال می‌کند.
+- `TlsSettingsCheck.kt` تصریح می‌کند WebSocket/HTTPUpgrade باید ALPN برابر `http/1.1` یا بدون ALPN داشته باشند؛ ALPN ناسازگار ورودی را به `http/1.1` اصلاح می‌کند. همچنین cipher suites سفارشی فقط همراه fingerprint برابر `unsafe` معتبر است.
+- M3vpn در `XrayProfileParser.parseUri` فقط `type/network/security/flow/sni/path/host` و شناسه‌های پروتکل را می‌خواند. `fp/cs/alpn/fm/dialMode/cp/esr` استخراج نمی‌شوند. `XrayServerProfile` و `XrayOutboundMapper` نیز فقط serverName و تنظیمات پایه WS/TLS را صادر می‌کنند. JSON دارای fingerprint یا ALPN غیرخالی نیز فعلاً UnsupportedFeature می‌شود؛ cipherSuites/finalMask/dialMode به مدل نگاشت نمی‌شوند.
+- نتیجه قطعی: بین parser/mapper فعلی M3vpn و PattNG شکاف پشتیبانی تنظیمات وجود دارد. نتیجه احتمالی: اگر لینک سرور مورد آزمایش یکی از این گزینه‌ها را داشته باشد، M3vpn آن گزینه را حذف می‌کند و profile یکسانی با PattNG اجرا نمی‌شود. علت دقیق شکست فعلی هنوز تا بررسی نام پارامترهای لینک مشخص نشده است.
+
+### تفاوت موتور
+
+PattNG در `AndroidLibXrayLite/go.mod` وابستگی رسمی Xray را با fork `github.com/patterniha/xray-core` جایگزین می‌کند؛ commit بررسی‌شده `0ede5d30e090` در 2026-12-30 ثبت شده است. M3vpn از AAR رسمی libXray v26.12.22 استفاده می‌کند. هر دو روی پایه upstream مورخ 2026-12-22 قرار دارند، اما PattNG fork دارای تغییرات بیشتر در TLS، WebSocket، dial mode و finalmask است. تعویض هسته بدون مقایسه دقیق و تست سازگاری مجاز نیست.
+
+### تطبیق با شواهد دستگاه
+
+- Xray start موفق و TUN فعال ثبت شده است.
+- چند جریان TCP/UDP از TUN به VLESS outbound با WebSocket وارد شده‌اند.
+- WebSocket با close code 1011 و پیام `upstream failed` بسته شده و Chrome خطای `ERR_CONNECTION_CLOSED` ثبت کرده است.
+- همان سرور در PattNG از نظر کاربر به‌درستی Google را باز می‌کند.
+- بنابراین اولویت بررسی از DNS/TUN/IPv6 به اختلاف تنظیمات profile، TLS ClientHello، WebSocket و قابلیت‌های fork منتقل می‌شود؛ هیچ‌یک از علت‌های سطح پایین هنوز کاملاً رد نشده‌اند.
+
+### وضعیت و اقدام بعدی
+
+- [x] سورس PattNG و parser/profile builder آن بررسی شد.
+- [x] parser/mapper فعلی M3vpn و شکاف گزینه‌ها مشخص شد.
+- [x] تفاوت dependency موتور ثبت شد.
+- [ ] بررسی شود آیا URI همین سرور دارای کلیدهای `fp`، `cs`، `alpn`، `fm`، `dialMode`، `cp` یا `esr` است؛ فقط نام کلیدها و در صورت نیاز مقدار غیرمحرمانه fp/alpn گزارش شود. URI کامل، UUID، رمز و مقادیر محرمانه درخواست نشود.
+- [ ] فقط گزینه‌هایی که در کانفیگ واقعی وجود دارند به مدل/mapper اضافه و برایشان تست واحد نوشته شود.
+- [ ] پس از Build/Unit Test، تست دستگاهی با همان سرور انجام شود؛ سپس در صورت باقی‌ماندن خطا، تفاوت fork/core و WebSocket handshake جداگانه بررسی شود.
+
+**تصمیم:** در این مرحله هیچ کد اجرایی، AAR، DNS، مسیر TUN یا تنظیم امنیتی تغییر نکرده است. علت نهایی هنوز تأیید نشده و وضعیت Stage 14 همچنان در حال انجام است.
