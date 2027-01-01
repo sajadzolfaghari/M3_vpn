@@ -35,6 +35,23 @@ class AndroidTunConfigurationBuilderTest {
     }
 
     @Test
+    fun ipv4OnlyModeOmitsIpv6GatewayFromXrayTunInbound() {
+        val result = AndroidTunConfigurationBuilder.addAndroidTunInbound(
+            EngineConfiguration("""{"outbounds":[{"protocol":"vless"}]}"""),
+            enableIpv6 = false,
+        )
+
+        requireNotNull(result)
+        val gateway = JSONObject(result.json)
+            .getJSONArray("inbounds")
+            .getJSONObject(0)
+            .getJSONObject("settings")
+            .getJSONArray("gateway")
+        assertEquals(1, gateway.length())
+        assertEquals("10.64.0.1/30", gateway.getString(0))
+    }
+
+    @Test
     fun rejectsMalformedMissingOutboundAndExistingInboundConfigurations() {
         assertNull(AndroidTunConfigurationBuilder.addAndroidTunInbound(EngineConfiguration("no-json")))
         assertNull(AndroidTunConfigurationBuilder.addAndroidTunInbound(EngineConfiguration("""{"outbounds":[]}""")))
