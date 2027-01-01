@@ -1636,3 +1636,14 @@ PattNG در `AndroidLibXrayLite/go.mod` وابستگی رسمی Xray را با f
 - [ ] در صورت موفقیت job یکپارچه، APK debug artifact را دریافت و روی گوشی نصب می‌کنیم.
 - [ ] سپس تست واقعی اتصال با همان پروفایل VLESS/WS/TLS و بازشدن Google/HTTPS انجام می‌شود؛ این تست تنها مرحله‌ای است که فعلاً به کاربر نیاز دارد.
 
+
+
+## نصب جانبی PoC و آخرین CI — 2027-01-01
+
+- [x] در build آزمایشی PattNG، `applicationIdSuffix=".pattng"` فعال شد.
+- [x] `versionNameSuffix="-pattng"` و label برابر `M3vpn New Engine` تنظیم شد.
+- [x] package جدید `com.m3vpn.app.pattng` اجازه می‌دهد نسخه آزمایشی کنار `com.m3vpn.app` نصب شود؛ اطلاعات و دیتابیس نسخه اصلی دست‌نخورده می‌ماند.
+- [x] AARهای API26 و API29 در CI run `53119987510` با موفقیت build شدند.
+- [ ] job نهایی همان run برای build/test و upload APK جانبی هنوز در حال اجراست.
+- [ ] پس از artifact موفق، فقط آن زمان تست دستگاهی از کاربر درخواست می‌شود؛ هیچ نیازی به حذف نسخه فعلی نیست.
+
