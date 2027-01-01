@@ -1,0 +1,76 @@
+name: PattNG Xray engine PoC
+
+on:
+  push:
+    branches:
+      - V1_NewEngine
+    paths:
+      - ".github/workflows/pattng-engine-poc.yml"
+      - "docs/**"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build-wrapper:
+    name: Build AndroidLibXrayLite (min API ${{ matrix.android_api }})
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        android_api: [26, 29]
+    steps:
+      - name: Checkout pinned AndroidLibXrayLite source
+        uses: actions/checkout@v6
+        with:
+          repository: patterniha/AndroidLibXrayLite
+          ref: b20ccb2015c5856dd9e3c1b2c2718c84949e8179
+          path: AndroidLibXrayLite
+          persist-credentials: false
+
+      - name: Set up Go from pinned module
+        uses: actions/setup-go@v6
+        with:
+          go-version-file: AndroidLibXrayLite/go.mod
+          cache-dependency-path: AndroidLibXrayLite/go.sum
+
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v4
+        with:
+          log-accepted-android-sdk-licenses: false
+          cmdline-tools-version: "14742923"
+          packages: "platforms;android-37.0 build-tools;37.0.0 platform-tools"
+
+      - name: Install pinned Android NDK
+        run: |
+          yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --channel=0 --install "ndk;29.0.14206865"
+          echo "ANDROID_NDK_HOME=$ANDROID_HOME/ndk/29.0.14206865" >> "$GITHUB_ENV"
+
+      - name: Install gomobile
+        run: |
+          go install golang.org/x/mobile/cmd/gomobile@latest
+          echo "$(go env GOPATH)/bin" >> "$GITHUB_PATH"
+
+      - name: Build AAR
+        working-directory: AndroidLibXrayLite
+        env:
+          ANDROID_API: ${{ matrix.android_api }}
+        run: |
+          set -euo pipefail
+          mkdir -p assets data
+          bash gen_assets.sh download
+          cp -v data/*.dat assets/
+          gomobile init
+          go mod download
+          gomobile bind -v -androidapi "$ANDROID_API" -trimpath -ldflags='-s -w -buildid= -checklinkname=0' ./
+          test -s libv2ray.aar
+          sha256sum libv2ray.aar
+
+      - name: Upload AAR artifact
+        uses: actions/upload-artifact@v7
+        with:
+          name: pattng-libv2ray-api${{ matrix.android_api }}
+          path: AndroidLibXrayLite/libv2ray.aar
+          if-no-files-found: error
+          retention-days: 14
