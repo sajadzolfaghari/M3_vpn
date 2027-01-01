@@ -1605,7 +1605,7 @@ PattNG در `AndroidLibXrayLite/go.mod` وابستگی رسمی Xray را با f
 - [x] gomobile target به `android/arm,android/arm64` محدود شد؛ AAR فقط `armeabi-v7a` و `arm64-v8a` دارد.
 - [x] AAR manifest: `minSdkVersion=26`.
 - [x] SHA-256 AAR: `3d944eea7476a6fbeeae9b4343703d6f682f2759b46f011f41ec0d15bf3d1aed`.
-- [x] ZIP artifact size: 34,461,603 bytes (AAR uncompressed roughly 63 MB).
+- [x] ZIP artifact and AAR file size: 34,461,603 bytes; expanded AAR contents: 100,459,134 bytes.
 - [x] Geodata source pinned:
   - geoip.dat + geosite.dat: release `FDeghy/Iran-v2ray-rules` tag `202612311415`.
   - geoip-only-cn-private.dat: `Loyalsoldier/geoip` commit `5f9d62ce7792bc54d7ce7597baed6194d9519b3a`.
