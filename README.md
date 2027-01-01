@@ -434,3 +434,12 @@ edit41: کاربر build/unit/install موفق؛ protect بعد از bind 2ms، 
 - PattNG DNS داخل Xray را هم جداگانه می‌سازد: `configureDns` فهرست remote/domestic DNS و hosts را تنظیم می‌کند و routing ruleهای inboundTag=`dns` را به outbound proxy/direct می‌فرستد. بنابراین DNS صرفاً با `Builder.addDnsServer` حل نشده است.
 - M3vpn در حال حاضر Android TUN inbound را با gatewayهای IPv4/IPv6 و MTU می‌سازد، FD را از طریق env به libXray فعلی می‌دهد و Android DNS را روی VPN Builder ثبت می‌کند؛ اما factory فعلی outbound برای این PoC هنوز DNS/routing داخلی معادل PattNG را تولید نمی‌کند.
 - M3vpn در حال حاضر `minSdk=26`, `compileSdk=35`, `targetSdk=35` دارد. PattNG app در branch بررسی‌شده `minSdk=29` دارد؛ این به‌تنهایی ثابت نمی‌کند Go wrapper از نظر فنی API 26 را نمی‌تواند پشتیبانی کند، ولی build رسمی آن با `gomobile -androidapi 29` انجام می‌شود. کاربر اجازه داده در صورت نیاز سطح سازگاری بازنگری شود، اما تصمیم minSdk تا پایان build PoC و بررسی device matrix باز می‌ماند.
+
+
+### ساخت PoC اولیه bridge موتور PattNG — 2027-01-01
+- یک adapter مستقل `PattngXrayRuntimeBridge` اضافه شد؛ فعلاً به AndroidVpnService متصل نیست و هیچ رفتار نسخه فعلی را تغییر نمی‌دهد.
+- Bridge قراردادهای اصلی wrapper را مدل می‌کند: initialize، StartLoop(config, tunFd)، StopLoop، GetIsRunning و نسخه موتور. قبل از اجرا وجود outbound و inbound با protocol=tun را بررسی می‌کند و وضعیت شروع/توقف را verify می‌کند.
+- `ReflectivePattngXrayRuntimeInvoker` اضافه شد تا AAR بدون وابستگی compile-time در buildهای عادی قابل توسعه باشد؛ کلاس‌های gomobile در زمان اجرا resolve می‌شوند. callback lifecycle نگه داشته می‌شود تا proxy در طول عمر core جمع‌آوری نشود.
+- تست‌های واحد fake برای شروع، رد config فاقد TUN، جلوگیری از start تکراری و stop اضافه شد؛ این تست‌ها هنوز در این محیط اجرا نشده‌اند.
+- Workflow مستقل GitHub Actions در `.github/workflows/pattng-engine-poc.yml` اضافه شد تا سورس wrapper را در commit ثابت `b20ccb2015c5856dd9e3c1b2c2718c84949e8179` بگیرد و AAR را با حداقل APIهای 26 و 29 بسازد و artifact موقت ۱۴ روزه منتشر کند. workflow هیچ secret یا permission نوشتن repo نمی‌خواهد.
+- Build رسمی wrapper نیازمند Go 1.27، gomobile، Android SDK 37 و NDK 29 است. build API 26 فقط یک آزمایش سازگاری است؛ خروجی موفق به‌تنهایی تضمین runtime روی Android 8 نیست.
