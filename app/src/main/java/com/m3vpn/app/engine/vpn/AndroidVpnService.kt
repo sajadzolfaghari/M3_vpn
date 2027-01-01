@@ -14,11 +14,16 @@ import android.os.ParcelFileDescriptor
 import android.os.Process
 import android.util.Log
 import android.os.SystemClock
+import com.m3vpn.app.BuildConfig
 import com.m3vpn.app.MainActivity
 import com.m3vpn.app.R
 import com.m3vpn.app.domain.model.AppError
 import com.m3vpn.app.domain.engine.EngineConfiguration
 import com.m3vpn.app.domain.engine.LibXrayRuntimeBridge
+import com.m3vpn.app.domain.engine.PattngRuntimeStartResult
+import com.m3vpn.app.domain.engine.PattngRuntimeStopResult
+import com.m3vpn.app.domain.engine.PattngXrayRuntimeBridge
+import com.m3vpn.app.domain.engine.ReflectivePattngXrayRuntimeInvoker
 import com.m3vpn.app.domain.engine.ReflectiveLibXrayRuntimeInvoker
 import com.m3vpn.app.domain.engine.XrayRuntimeStartResult
 import com.m3vpn.app.domain.engine.XrayRuntimeStopResult
@@ -408,7 +413,7 @@ class AndroidVpnService : VpnService() {
                     Process.killProcess(Process.myPid())
                 }
             }, STOP_TIMEOUT_MS, TimeUnit.MILLISECONDS)
-            val result = runCatching { runtime.stop() }.getOrElse { XrayRuntimeStopResult.Failed }
+            val result = runCatching { stopRuntime() }.getOrElse { XrayRuntimeStopResult.Failed }
             if (!settled.compareAndSet(false, true)) return@execute
             deadline.cancel(false)
             if (result == XrayRuntimeStopResult.Stopped || result == XrayRuntimeStopResult.AlreadyStopped) {
