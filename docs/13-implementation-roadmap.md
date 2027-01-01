@@ -1481,3 +1481,34 @@ PattNG در `AndroidLibXrayLite/go.mod` وابستگی رسمی Xray را با f
 - [ ] تصمیم نهایی درباره minSdk 26 یا تغییر آن، پس از اثبات build و آزمایش دستگاه.
 
 **نتیجه:** PattNG صرفاً یک AAR قابل جایگزینی نیست؛ الگوی اتصال TUN و جلوگیری از loop ترافیک هم بخشی از integration است. هنوز هیچ تغییر runtime یا dependency در M3vpn انجام نشده است.
+
+
+## ممیزی تطبیقی TUN و DNS config و سطح Android — 2027-01-01
+
+### TUN config
+- PattNG asset `v2ray_config_with_tun.json` دارای inbound `tun` با protocol برابر `tun` و تنظیمات `name=xray0`, `MTU=1500` است.
+- CoreConfigManager هنگام نیاز به Xray TUN، inbound را پیدا و MTU را با تنظیم کاربر هماهنگ می‌کند؛ در custom JSON نیز در صورت نبود inbound، آن را از template تزریق می‌کند.
+- M3vpn در `AndroidTunConfigurationBuilder` inbound TUN را با `name=m3vpn0`, `mtu=1500`, gatewayهای IPv4/IPv6 می‌سازد. FD با env key `xray.tun.fd` تزریق می‌شود. از نظر قرارداد env key با wrapper PattNG هم‌نام است، اما سازگاری کامل schema و fork هنوز باید با تست build/runtime اثبات شود.
+
+### DNS config
+- PattNG `CoreConfigManager.configureDns` علاوه بر DNSهای remote/domestic، hosts map و ruleهای اختصاصی DNS را در config Xray تولید می‌کند. Queryهای DNS از inbound با tag مربوطه به outbound proxy یا balancer می‌روند و DNS داخلی در کنار DNS Builder اندروید کار می‌کند.
+- در M3vpn فعلی، Android Builder DNSهای Cloudflare IPv4/IPv6 را ثبت می‌کند و wrapper رسمی `SetDNS` را نیز با protect callback فراخوانی می‌کند. Factory فعلی outbound برای PoC، DNS/routing داخلی معادل PattNG را هنوز تولید نمی‌کند. پس اگر wrapper جدید صرفاً SetDNS نداشته باشد، باید طراحی DNS M3vpn را با resolver داخلی Xray و Android Builder بازطراحی کنیم؛ کپی کورکورانه تنظیمات PattNG مناسب نیست.
+- تست‌های DNS باید DNS system resolver، DNS module خود Xray، DNS-over-HTTPS/DoT در صورت پشتیبانی، IPv4/IPv6 و leak را جداگانه پوشش دهند.
+
+### سطح سازگاری Android
+- M3vpn فعلی: `minSdk=26`, `compileSdk=35`, `targetSdk=35`.
+- PattNG در branch مورد بررسی: `minSdk=29`; wrapper رسمی AndroidLibXrayLite در build مستندشده `gomobile bind -androidapi 29` دارد.
+- این دو مقدار به‌تنهایی ثابت نمی‌کنند API 26 از نظر فنی غیرممکن است؛ ممکن است minSdk 29 به علت APIهای خود اپ باشد. اما فعلاً تضمین API 26 وجود ندارد.
+- با اجازه کاربر، minSdk می‌تواند در صورت نیاز تغییر کند؛ ولی افزایش آن تصمیم محصولی است و فقط بعد از build PoC، بررسی APIهای واقعاً استفاده‌شده و تعیین device coverage پیشنهاد/اعمال می‌شود. تا آن زمان minSdk=26 حفظ می‌شود.
+
+### کارهای بعدی
+- [x] schema پایه TUN PattNG و M3vpn مقایسه شد.
+- [x] DNS داخلی Xray در PattNG بررسی شد.
+- [x] سطح minSdk دو پروژه و build API wrapper ثبت شد.
+- [ ] بررسی دقیق DNS module و outbound resolver behavior در fork.
+- [ ] بررسی requirements واقعی gomobile/Go/NDK و تلاش build androidapi 26/29.
+- [ ] ساخت config builder آزمایشی PattNG-style و unit tests برای DNS routing.
+- [ ] ساخت bridge CoreController در process اختصاصی و مدیریت TUN FD.
+- [ ] ارزیابی اثر exclude کردن package روی VPN permission, per-app routing و leak prevention.
+
+**وضعیت:** هنوز هیچ فایل اجرایی، minSdk، dependency یا AAR در M3vpn تغییر نکرده است. تمام تغییرات تا این مرحله مستندات ممیزی در شاخه `V1_NewEngine` بوده‌اند.
