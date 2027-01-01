@@ -126,4 +126,41 @@ class XrayProfileParserTest {
             XrayProfileParser.parse(ServerConfigParser.parse(jsonReality))
         )
     }
+
+    @Test fun usesWebSocketHostAsDefaultSniWhenExplicitSniIsMissing() {
+        val parsed = ServerConfigParser.parse(
+            "vless://00000000-0000-4000-8000-000000000001@example.test:8443?type=ws&security=tls&host=cdn.example.test&fp=chrome&path=%2Fedge"
+        )
+        val result = XrayProfileParser.parse(parsed)
+        assertTrue(result is XrayProfileParseResult.Success)
+        val profile = (result as XrayProfileParseResult.Success).profile
+        assertEquals("cdn.example.test", profile.serverName)
+        assertEquals("cdn.example.test", profile.wsHost)
+    }
+
+    @Test fun fallsBackToServerDomainWhenWebSocketHostIsMissing() {
+        val parsed = ServerConfigParser.parse(
+            "vless://00000000-0000-4000-8000-000000000001@example.test:8443?type=ws&security=tls&fp=chrome&path=%2Fedge"
+        )
+        val result = XrayProfileParser.parse(parsed)
+        assertTrue(result is XrayProfileParseResult.Success)
+        assertEquals("example.test", (result as XrayProfileParseResult.Success).profile.serverName)
+    }
+
+    @Test fun doesNotSynthesizeSniFromIpLiteral() {
+        val parsed = ServerConfigParser.parse(
+            "vless://00000000-0000-4000-8000-000000000001@192.0.2.10:8443?type=ws&security=tls&fp=chrome&path=%2Fedge"
+        )
+        val result = XrayProfileParser.parse(parsed)
+        assertTrue(result is XrayProfileParseResult.Success)
+        assertNull((result as XrayProfileParseResult.Success).profile.serverName)
+    }
+
+    @Test fun flatJsonUsesWebSocketHostAsDefaultSni() {
+        val json = """{"outbounds":[{"protocol":"vless","settings":{"address":"edge.example.test","port":443,"id":"00000000-0000-4000-8000-000000000001","encryption":"none"},"streamSettings":{"method":"websocket","security":"tls","tlsSettings":{"fingerprint":"chrome"},"wsSettings":{"path":"/edge","headers":{"Host":"cdn.example.test"}}}}]}"""
+        val result = XrayProfileParser.parse(ServerConfigParser.parse(json))
+        assertTrue(result is XrayProfileParseResult.Success)
+        assertEquals("cdn.example.test", (result as XrayProfileParseResult.Success).profile.serverName)
+    }
+
 }
