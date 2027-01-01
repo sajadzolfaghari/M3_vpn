@@ -37,6 +37,7 @@ class AndroidVpnService : VpnService() {
     private val worker = Executors.newSingleThreadExecutor()
     private val watchdog = Executors.newSingleThreadScheduledExecutor()
     private val runtime = LibXrayRuntimeBridge(ReflectiveLibXrayRuntimeInvoker())
+    private val pattngRuntime = PattngXrayRuntimeBridge(ReflectivePattngXrayRuntimeInvoker())
     private val starting = AtomicBoolean(false)
     private val stopping = AtomicBoolean(false)
 
@@ -206,14 +207,7 @@ class AndroidVpnService : VpnService() {
             }, START_TIMEOUT_MS, TimeUnit.MILLISECONDS)
             nativeRuntimeTouched = true
             val result = try {
-                runtime.start(
-                    configuration = tunConfiguration,
-                    tunFileDescriptor = descriptor.fd,
-                    protectFd = { fd ->
-                        fd in 0L..Int.MAX_VALUE.toLong() && protect(fd.toInt())
-                    },
-                    dnsEndpoint = "${AndroidVpnTunnelSpec.IPV4_DNS}:53",
-                )
+                startRuntime(tunConfiguration, descriptor.fd)
             } catch (_: Exception) {
                 XrayRuntimeStartResult.Failed
             } catch (_: LinkageError) {
@@ -237,7 +231,7 @@ class AndroidVpnService : VpnService() {
                     // An unexpected pre-existing native instance cannot own this
                     // newly-created TUN descriptor. Stop it before tearing down.
                     if (result == XrayRuntimeStartResult.AlreadyRunning) {
-                        val cleanup = runCatching { runtime.stop() }.getOrNull()
+                        val cleanup = runCatching { stopRuntime() }.getOrNull()
                         if (cleanup != XrayRuntimeStopResult.Stopped &&
                             cleanup != XrayRuntimeStopResult.AlreadyStopped
                         ) {
@@ -261,6 +255,39 @@ class AndroidVpnService : VpnService() {
         }
     }
 
+    private fun startRuntime(
+        configuration: EngineConfiguration,
+        tunFileDescriptor: Int,
+    ): XrayRuntimeStartResult {
+        if (!BuildConfig.PATTNG_ENGINE_ENABLED) {
+            return runtime.start(
+                configuration = configuration,
+                tunFileDescriptor = tunFileDescriptor,
+                protectFd = { fd ->
+                    fd in 0L..Int.MAX_VALUE.toLong() && protect(fd.toInt())
+                },
+                dnsEndpoint = "${AndroidVpnTunnelSpec.IPV4_DNS}:53",
+            )
+        }
+        return when (pattngRuntime.start(this, configuration, tunFileDescriptor)) {
+            PattngRuntimeStartResult.Started -> XrayRuntimeStartResult.Started
+            PattngRuntimeStartResult.AlreadyRunning -> XrayRuntimeStartResult.AlreadyRunning
+            PattngRuntimeStartResult.InvalidConfiguration -> XrayRuntimeStartResult.InvalidConfiguration
+            PattngRuntimeStartResult.Unavailable -> XrayRuntimeStartResult.Unavailable
+            PattngRuntimeStartResult.Failed -> XrayRuntimeStartResult.Failed
+        }
+    }
+
+    private fun stopRuntime(): XrayRuntimeStopResult {
+        if (!BuildConfig.PATTNG_ENGINE_ENABLED) return runtime.stop()
+        return when (pattngRuntime.stop()) {
+            PattngRuntimeStopResult.Stopped -> XrayRuntimeStopResult.Stopped
+            PattngRuntimeStopResult.AlreadyStopped -> XrayRuntimeStopResult.AlreadyStopped
+            PattngRuntimeStopResult.Unavailable -> XrayRuntimeStopResult.Unavailable
+            PattngRuntimeStopResult.Failed -> XrayRuntimeStopResult.Failed
+        }
+    }
+
     private fun stopTunnel(startId: Int?) {
         if (!stopping.compareAndSet(false, true)) return
         VpnConnectionEvents.publish(this, VpnConnectionEvents.STATE_DISCONNECTING, activeServerId)
@@ -280,7 +307,7 @@ class AndroidVpnService : VpnService() {
                     }
                 }, STOP_TIMEOUT_MS, TimeUnit.MILLISECONDS)
                 val result = try {
-                    runtime.stop()
+                    stopRuntime()
                 } catch (_: Exception) {
                     XrayRuntimeStopResult.Failed
                 } catch (_: LinkageError) {
@@ -411,7 +438,13 @@ class AndroidVpnService : VpnService() {
     }
 
     private fun createTunnelInterface(): ParcelFileDescriptor? {
-        return Builder()
+        val builder = Builder()
+        if (BuildConfig.PATTNG_ENGINE_ENABLED) {
+            // PattNG's wrapper has no public protectFd callback. Excluding this
+            // package keeps every process-owned core socket outside the VPN TUN.
+            builder.addDisallowedApplication(packageName)
+        }
+        return builder
             // The physical network is known before TUN establishment; Builder is the API
             // that declares it at this point (VpnService.setUnderlyingNetworks requires
             // an already-established VPN interface).
