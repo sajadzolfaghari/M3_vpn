@@ -470,3 +470,9 @@ edit41: کاربر build/unit/install موفق؛ protect بعد از bind 2ms، 
 - اجرای Android CI شماره 615 (commit `adf072705eb0cb8d15abbe5ff4408653acf019d8`) با `clean assembleDebug testDebugUnitTest` موفق شد؛ کد bridge، wiring سرویس و منطق handover در حالت پیش‌فرض موتور فعلی کامپایل و unit testها پاس شدند.
 - اجرای CI یکپارچه با AAR واقعی PattNG در run `53119394531`، پس از build موفق API26/API29، در مرحله `clean assembleDebug testDebugUnitTest -Pm3vpn.enablePattngXrayArtifact=true` قرار دارد؛ تا زمان ثبت این یادداشت هنوز نتیجه نهایی/ APK artifact اعلام نشده است.
 - پس از موفقیت این job، تنها تست باقی‌مانده برای مرحله بعد، نصب APK آزمایشی و بررسی اتصال واقعی/Google روی گوشی است.
+
+
+### آماده‌سازی نصب امن نسخه آزمایشی کنار نسخه پایدار — 2027-01-01
+- برای buildهای دارای `m3vpn.enablePattngXrayArtifact=true`، شناسه بسته به `com.m3vpn.app.pattng` تغییر می‌کند، version suffix برابر `-pattng` است و نام نمایشی `M3vpn New Engine` خواهد بود.
+- این جداسازی باعث می‌شود APK آزمایشی کنار نسخه فعلی M3vpn نصب شود و نیازی به حذف نسخه پایدار یا پاک‌شدن داده‌های آن نباشد. فقط می‌توان هم‌زمان یک VPN فعال داشت.
+- CI run `53119987510`: buildهای AAR برای API26 و API29 موفق‌اند؛ job نهایی ساخت APK با package جداگانه هنوز در حال اجراست. تا آماده‌شدن artifact، از کاربر تست گوشی درخواست نشده است.
