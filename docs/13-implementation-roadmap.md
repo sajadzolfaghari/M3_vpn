@@ -1342,3 +1342,16 @@ PattNG در `AndroidLibXrayLite/go.mod` وابستگی رسمی Xray را با f
 - [ ] اگر خطای WebSocket 1011 باقی ماند، بررسی upstream/fork و handshake ادامه می‌یابد؛ این اصلاح به‌تنهایی اثبات رفع کامل اتصال نیست.
 
 **وضعیت:** تغییر کد ثبت شده، اما Build/Test و تست دستگاه هنوز تأیید نشده‌اند. مرحله ۱۴ همچنان باز است.
+
+
+### سیاست عمومی TLS Fingerprint و نتیجه Build edit51 — 2027-01-01
+
+**تصمیم طراحی:** fingerprint ویژگی هر پروفایل است، نه تنظیم سراسری یا مقدار ثابت Chrome. DTO آن را به‌صورت رشته اختیاری نگه می‌دارد؛ Parser مقدار URI را می‌خواند و Mapper مقدار را بدون بازنویسی در `tlsSettings.fingerprint` صادر می‌کند. مقادیر شناخته‌شده مانند chrome، firefox، safari، edge، randomized و unsafe نباید به یکدیگر تبدیل شوند. پذیرش نهایی هر مقدار وابسته به نسخه موتور است؛ در صورت عدم پشتیبانی باید خطای روشن ثبت شود، نه fallback خاموش. برای unsafe باید رفتار ویژه و سازگاری آن با cipher suites مطابق قرارداد Xray بررسی شود.
+
+**نتیجه edit51:** کاربر اجرای `clean testDebugUnitTest assembleDebug -Pm3vpn.enableLibXrayArtifact=true` را با `BUILD SUCCESSFUL` گزارش کرد. بنابراین Build و task تست واحد موفق‌اند. هشدارهای deprecated و strip نشدن چند کتابخانه native صرفاً warning بودند. این نتیجه هنوز تست عملی روی گوشی و رفع خطای HTTPS/Google را اثبات نمی‌کند.
+
+**محدوده فعلی:** تست صریح موجود فقط chrome را بررسی می‌کند. URI مرجع شامل fp=chrome است و alpn/cs ندارد. تست پارامتری fingerprintهای متداول و unsafe، سپس آزمون واقعی همان کانفیگ روی گوشی در فهرست بعدی قرار گرفت. پشتیبانی ALPN/cipher suites باید مستقل و فقط در صورت نیاز کانفیگ‌ها اضافه شود.
+- [x] ثبت Build و Unit task موفق edit51 طبق گزارش کاربر.
+- [x] تأیید مسیر parse و mapping رشته fingerprint بدون hardcode.
+- [ ] تست پارامتری chrome/firefox/safari/edge/randomized و unsafe با انتظار مطابق موتور.
+- [ ] نصب و تست دستگاه edit51 برای HTTPS/Google و ثبت لاگ امن جدید.
