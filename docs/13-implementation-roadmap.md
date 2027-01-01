@@ -1627,3 +1627,12 @@ PattNG در `AndroidLibXrayLite/go.mod` وابستگی رسمی Xray را با f
 - [ ] Wait for current CI integration job and record exact build/test result.
 
 **Reminder:** No device test has been performed. The PattNG engine remains opt-in; default runtime is unchanged until user acceptance.
+
+
+## نتیجه CI برنامه و وضعیت تست یکپارچه — 2027-01-01
+
+- [x] Android CI run #615 روی commit `adf072705eb0cb8d15abbe5ff4408653acf019d8` با `clean assembleDebug testDebugUnitTest` موفق شد؛ تغییرات wiring و handover در حالت پیش‌فرض build شدند و unit testها موفق بودند.
+- [ ] CI یکپارچه با AAR واقعی PattNG در run `53119394531`: هر دو build wrapper برای API26 و API29 موفق شدند؛ job سوم در حال اجرای `clean assembleDebug testDebugUnitTest -Pm3vpn.enablePattngXrayArtifact=true` است و هنوز نتیجه نهایی ندارد.
+- [ ] در صورت موفقیت job یکپارچه، APK debug artifact را دریافت و روی گوشی نصب می‌کنیم.
+- [ ] سپس تست واقعی اتصال با همان پروفایل VLESS/WS/TLS و بازشدن Google/HTTPS انجام می‌شود؛ این تست تنها مرحله‌ای است که فعلاً به کاربر نیاز دارد.
+
