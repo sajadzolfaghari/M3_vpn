@@ -427,3 +427,10 @@ edit41: کاربر build/unit/install موفق؛ protect بعد از bind 2ms، 
 - DNS در سطح Android از طریق `Builder.addDnsServer` اضافه می‌شود؛ فهرست DNS قابل تنظیم است و کد در نبود DNS معتبر، fallback دارد. این به‌تنهایی ثابت نمی‌کند DNS داخل Xray چگونه resolve یا route می‌شود.
 - نکته مهم: خود سرویس PattNG از یک گزینه tun2socks مبتنی بر Hev نیز پشتیبانی می‌کند، اما در مسیر عادی، FD به Xray داده می‌شود. این دو مسیر باید از هم تفکیک شوند.
 
+
+
+### ممیزی تطبیقی DNS و TUN config — 2027-01-01
+- PattNG template `v2ray_config_with_tun.json` یک inbound با `protocol=tun`، `settings.name=xray0` و MTU دارد؛ CoreConfigManager آن را برای حالت Xray TUN انتخاب/تنظیم می‌کند.
+- PattNG DNS داخل Xray را هم جداگانه می‌سازد: `configureDns` فهرست remote/domestic DNS و hosts را تنظیم می‌کند و routing ruleهای inboundTag=`dns` را به outbound proxy/direct می‌فرستد. بنابراین DNS صرفاً با `Builder.addDnsServer` حل نشده است.
+- M3vpn در حال حاضر Android TUN inbound را با gatewayهای IPv4/IPv6 و MTU می‌سازد، FD را از طریق env به libXray فعلی می‌دهد و Android DNS را روی VPN Builder ثبت می‌کند؛ اما factory فعلی outbound برای این PoC هنوز DNS/routing داخلی معادل PattNG را تولید نمی‌کند.
+- M3vpn در حال حاضر `minSdk=26`, `compileSdk=35`, `targetSdk=35` دارد. PattNG app در branch بررسی‌شده `minSdk=29` دارد؛ این به‌تنهایی ثابت نمی‌کند Go wrapper از نظر فنی API 26 را نمی‌تواند پشتیبانی کند، ولی build رسمی آن با `gomobile -androidapi 29` انجام می‌شود. کاربر اجازه داده در صورت نیاز سطح سازگاری بازنگری شود، اما تصمیم minSdk تا پایان build PoC و بررسی device matrix باز می‌ماند.
