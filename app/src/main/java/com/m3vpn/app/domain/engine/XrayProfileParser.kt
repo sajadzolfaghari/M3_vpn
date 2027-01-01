@@ -103,9 +103,9 @@ object XrayProfileParser {
 
         val tlsSettings = stream.optJSONObject("tlsSettings") ?: JSONObject()
         if (tlsSettings.optBoolean("allowInsecure", false)) return XrayProfileParseResult.UnsupportedFeature
-        if (tlsSettings.optString("fingerprint").isNotBlank() ||
-            (tlsSettings.optJSONArray("alpn")?.length() ?: 0) > 0
-        ) return XrayProfileParseResult.UnsupportedFeature
+        if ((tlsSettings.optJSONArray("alpn")?.length() ?: 0) > 0) {
+            return XrayProfileParseResult.UnsupportedFeature
+        }
 
         val wsSettings = stream.optJSONObject("wsSettings") ?: JSONObject()
         val headers = wsSettings.optJSONObject("headers") ?: JSONObject()
@@ -119,6 +119,7 @@ object XrayProfileParser {
                 network = network,
                 tls = security == "tls",
                 serverName = tlsSettings.optString("serverName").ifBlank { null },
+                fingerprint = tlsSettings.optString("fingerprint").ifBlank { null },
                 wsPath = wsSettings.optString("path").ifBlank { null },
                 wsHost = headers.optString("Host").ifBlank { null },
             ).also {
@@ -137,6 +138,7 @@ object XrayProfileParser {
                 network = network,
                 tls = security == "tls",
                 serverName = tlsSettings.optString("serverName").ifBlank { null },
+                fingerprint = tlsSettings.optString("fingerprint").ifBlank { null },
                 wsPath = wsSettings.optString("path").ifBlank { null },
                 wsHost = headers.optString("Host").ifBlank { null },
             )
@@ -148,6 +150,7 @@ object XrayProfileParser {
                 network = network,
                 tls = security == "tls",
                 serverName = tlsSettings.optString("serverName").ifBlank { null },
+                fingerprint = tlsSettings.optString("fingerprint").ifBlank { null },
                 wsPath = wsSettings.optString("path").ifBlank { null },
                 wsHost = headers.optString("Host").ifBlank { null },
             )
@@ -160,6 +163,7 @@ object XrayProfileParser {
                 network = network,
                 tls = security == "tls",
                 serverName = tlsSettings.optString("serverName").ifBlank { null },
+                fingerprint = tlsSettings.optString("fingerprint").ifBlank { null },
                 wsPath = wsSettings.optString("path").ifBlank { null },
                 wsHost = headers.optString("Host").ifBlank { null },
             )
@@ -234,6 +238,7 @@ object XrayProfileParser {
             network = network,
             tls = security == "tls",
             serverName = (query["sni"] ?: query["servername"]).ifBlankToNull(),
+            fingerprint = query["fp"]?.let(::decode).ifBlankToNull(),
             wsPath = query["path"]?.let(::decode).ifBlankToNull(),
             wsHost = query["host"]?.let(::decode).ifBlankToNull(),
         )
