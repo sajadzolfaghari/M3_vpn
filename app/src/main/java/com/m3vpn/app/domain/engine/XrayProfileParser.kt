@@ -109,19 +109,26 @@ object XrayProfileParser {
 
         val wsSettings = stream.optJSONObject("wsSettings") ?: JSONObject()
         val headers = wsSettings.optJSONObject("headers") ?: JSONObject()
+        val serverAddress = server.optString("address")
+        val wsHost = headers.optString("Host").ifBlankToNull()
+        val serverName = resolveServerName(
+            tlsSettings.optString("serverName").ifBlankToNull(),
+            wsHost.takeIf { network == "ws" },
+            serverAddress,
+        )
         val profile = when (protocol) {
             XrayProtocol.VLESS -> XrayServerProfile(
                 protocol = protocol,
-                address = server.optString("address"),
+                address = serverAddress,
                 port = server.optString("port").toInt(),
                 id = user?.optString("id"),
                 flow = user?.optString("flow").orEmpty().ifBlank { null },
                 network = network,
                 tls = security == "tls",
-                serverName = tlsSettings.optString("serverName").ifBlank { null },
+                serverName = serverName,
                 fingerprint = tlsSettings.optString("fingerprint").ifBlank { null },
                 wsPath = wsSettings.optString("path").ifBlank { null },
-                wsHost = headers.optString("Host").ifBlank { null },
+                wsHost = wsHost,
             ).also {
                 val encryption = user?.optString("encryption").orEmpty()
                 if (encryption.isNotBlank() && encryption != "none") {
@@ -130,42 +137,42 @@ object XrayProfileParser {
             }
             XrayProtocol.VMESS -> XrayServerProfile(
                 protocol = protocol,
-                address = server.optString("address"),
+                address = serverAddress,
                 port = server.optString("port").toInt(),
                 id = user?.optString("id"),
                 alterId = user?.optString("alterId", "0")?.toInt() ?: 0,
                 userSecurity = user?.optString("security", "auto") ?: "auto",
                 network = network,
                 tls = security == "tls",
-                serverName = tlsSettings.optString("serverName").ifBlank { null },
+                serverName = serverName,
                 fingerprint = tlsSettings.optString("fingerprint").ifBlank { null },
                 wsPath = wsSettings.optString("path").ifBlank { null },
-                wsHost = headers.optString("Host").ifBlank { null },
+                wsHost = wsHost,
             )
             XrayProtocol.TROJAN -> XrayServerProfile(
                 protocol = protocol,
-                address = server.optString("address"),
+                address = serverAddress,
                 port = server.optString("port").toInt(),
                 password = server.optString("password"),
                 network = network,
                 tls = security == "tls",
-                serverName = tlsSettings.optString("serverName").ifBlank { null },
+                serverName = serverName,
                 fingerprint = tlsSettings.optString("fingerprint").ifBlank { null },
                 wsPath = wsSettings.optString("path").ifBlank { null },
-                wsHost = headers.optString("Host").ifBlank { null },
+                wsHost = wsHost,
             )
             XrayProtocol.SHADOWSOCKS -> XrayServerProfile(
                 protocol = protocol,
-                address = server.optString("address"),
+                address = serverAddress,
                 port = server.optString("port").toInt(),
                 password = server.optString("password"),
                 method = server.optString("method"),
                 network = network,
                 tls = security == "tls",
-                serverName = tlsSettings.optString("serverName").ifBlank { null },
+                serverName = serverName,
                 fingerprint = tlsSettings.optString("fingerprint").ifBlank { null },
                 wsPath = wsSettings.optString("path").ifBlank { null },
-                wsHost = headers.optString("Host").ifBlank { null },
+                wsHost = wsHost,
             )
         }
         return mapProfile(profile)
@@ -178,18 +185,25 @@ object XrayProfileParser {
         val security = json.optString("tls").lowercase()
         if (security.isNotEmpty() && security != "tls") return XrayProfileParseResult.UnsupportedFeature
         if (network !in setOf("tcp", "ws")) return XrayProfileParseResult.UnsupportedFeature
+        val serverAddress = json.optString("add")
+        val wsHost = json.optString("host").ifBlankToNull()
+        val serverName = resolveServerName(
+            json.optString("sni").ifBlankToNull(),
+            wsHost.takeIf { network == "ws" },
+            serverAddress,
+        )
         val profile = XrayServerProfile(
             protocol = XrayProtocol.VMESS,
-            address = json.optString("add"),
+            address = serverAddress,
             port = json.optString("port").toInt(),
             id = json.optString("id"),
             alterId = json.optString("aid", "0").toInt(),
             userSecurity = json.optString("scy", "auto").ifBlank { "auto" },
             network = network,
             tls = security == "tls",
-            serverName = json.optString("sni").ifBlank { json.optString("host") }.ifBlank { null },
+            serverName = serverName,
             wsPath = json.optString("path").ifBlank { null },
-            wsHost = json.optString("host").ifBlank { null },
+            wsHost = wsHost,
         )
         return mapProfile(profile)
     }
@@ -227,9 +241,17 @@ object XrayProfileParser {
             }
         }
 
+        val serverAddress = uri.host.orEmpty()
+        val wsHost = query["host"]?.let(::decode).ifBlankToNull()
+        val serverName = resolveServerName(
+            query["sni"]?.let(::decode).ifBlankToNull()
+                ?: query["servername"]?.let(::decode).ifBlankToNull(),
+            wsHost.takeIf { network == "ws" },
+            serverAddress,
+        )
         val profile = XrayServerProfile(
             protocol = protocol,
-            address = uri.host.orEmpty(),
+            address = serverAddress,
             port = uri.port,
             id = id,
             password = password,
@@ -237,10 +259,10 @@ object XrayProfileParser {
             flow = query["flow"],
             network = network,
             tls = security == "tls",
-            serverName = (query["sni"] ?: query["servername"]).ifBlankToNull(),
+            serverName = serverName,
             fingerprint = query["fp"]?.let(::decode).ifBlankToNull(),
             wsPath = query["path"]?.let(::decode).ifBlankToNull(),
-            wsHost = query["host"]?.let(::decode).ifBlankToNull(),
+            wsHost = wsHost,
         )
         return mapProfile(profile)
     }
@@ -266,6 +288,29 @@ object XrayProfileParser {
         val normalized = value.replace('-', '+').replace('_', '/')
         val padded = normalized + "=".repeat((4 - normalized.length % 4) % 4)
         return String(Base64.getDecoder().decode(padded), StandardCharsets.UTF_8)
+    }
+
+    /** Mirrors PattNG's WS TLS SNI fallback: explicit SNI, then WS Host, then server domain. */
+    private fun resolveServerName(
+        explicitSni: String?,
+        transportHost: String?,
+        serverAddress: String?,
+    ): String? {
+        explicitSni?.trim().ifBlankToNull()?.let { return it }
+        return transportHost?.takeIf(::isDomainName)
+            ?: serverAddress?.takeIf(::isDomainName)
+    }
+
+    /** Domain-only fallback; never send an IP literal as a synthesized SNI. */
+    private fun isDomainName(value: String): Boolean {
+        val host = value.trim().trimEnd('.')
+        if (host.isEmpty() || host.length > 253 || host.contains(':')) return false
+        if (host.matches(Regex("""\\d{1,3}(?:\\.\\d{1,3}){3}"""))) return false
+        return host.split('.').all { label ->
+            label.isNotEmpty() && label.length <= 63 &&
+                label.first().isLetterOrDigit() && label.last().isLetterOrDigit() &&
+                label.all { it.isLetterOrDigit() || it == '-' }
+        }
     }
 
     private fun String?.ifBlankToNull(): String? = this?.takeIf { it.isNotBlank() }
