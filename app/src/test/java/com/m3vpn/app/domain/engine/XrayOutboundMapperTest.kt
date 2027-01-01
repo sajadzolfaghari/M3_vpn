@@ -108,4 +108,16 @@ class XrayOutboundMapperTest {
         assertEquals("cdn.example.test", stream.getJSONObject("wsSettings")
             .getJSONObject("headers").getString("Host"))
     }
+
+    @Test fun allowsTlsWithoutSynthesizedSniAndOmitsServerName() {
+        val result = XrayOutboundMapper.map(
+            profile(XrayProtocol.VLESS).copy(serverName = null)
+        )
+        assertTrue(result is XrayMappingResult.Success)
+        val tls = JSONObject((result as XrayMappingResult.Success).configuration.json)
+            .getJSONArray("outbounds").getJSONObject(0)
+            .getJSONObject("streamSettings").getJSONObject("tlsSettings")
+        assertFalse(tls.has("serverName"))
+    }
+
 }
