@@ -558,3 +558,14 @@ edit41: کاربر build/unit/install موفق؛ protect بعد از bind 2ms، 
 - [x] در run `53124948474`، ساخت AAR برای min API 26 و min API 29 موفق شد.
 - [ ] job یکپارچه‌سازی M3vpn با AAR API26 در همان run، در حال اجرای `clean assembleDebug testDebugUnitTest -Pm3vpn.enablePattngXrayArtifact=true` است.
 - [ ] Android CI عادی در run `53124948728` نیز در حال اجرای build و unit tests است.
+
+
+### نتیجه نهایی CI اصلاح SNI — 2027-01-01
+- [x] run `53124948474` موفق: ساخت AAR برای API26 و API29 و یکپارچه‌سازی M3vpn با AAR API26.
+- [x] دستور CI با موفقیت کامل شد: `clean assembleDebug testDebugUnitTest -Pm3vpn.enablePattngXrayArtifact=true`؛ خروجی `BUILD SUCCESSFUL`.
+- [x] run عادی Android CI `53124948728` نیز موفق شد: `clean assembleDebug testDebugUnitTest`.
+- [x] APK آزمایشی API26 با نام `app-debug.apk` از artifact `m3vpn-pattng-api26-debug` (ID: `18395801787`) دریافت شد؛ SHA-256: `65ad330f4f6f15cb4e93bac4f5da9b05f4c09ceff9c433c11b90752a4afdbecf`.
+- [x] وجود کتابخانه native `libgojni.so` برای ABIهای `arm64-v8a` و `armeabi-v7a` در APK بررسی شد.
+- [ ] تست واقعی روی گوشی هنوز انجام نشده؛ Google و سپس Gemini Web، AI Studio و Gemini API باید با همین APK و همان پروفایل بررسی شوند.
+
+Artifact منقضی‌شونده GitHub: `m3vpn-pattng-api26-debug`، ID `18395801787`، اعتبار تا 2027-01-15. APK دریافت‌شده در محیط کاری: `/mnt/data/m3vpn-pattng-api26-debug/app-debug.apk`.
