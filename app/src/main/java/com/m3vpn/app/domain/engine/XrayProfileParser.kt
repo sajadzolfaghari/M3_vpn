@@ -305,7 +305,7 @@ object XrayProfileParser {
     private fun isDomainName(value: String): Boolean {
         val host = value.trim().trimEnd('.')
         if (host.isEmpty() || host.length > 253 || host.contains(':')) return false
-        if (host.matches(Regex("""\\d{1,3}(?:\\.\\d{1,3}){3}"""))) return false
+        if (host.matches(Regex("""\d{1,3}(?:\.\d{1,3}){3}"""))) return false
         return host.split('.').all { label ->
             label.isNotEmpty() && label.length <= 63 &&
                 label.first().isLetterOrDigit() && label.last().isLetterOrDigit() &&
