@@ -62,7 +62,18 @@ jobs:
         run: |
           set -euo pipefail
           mkdir -p assets data
-          bash gen_assets.sh download
+          curl --fail --silent --show-error --location --retry 3 \
+            "https://github.com/FDeghy/Iran-v2ray-rules/releases/download/202612311415/geoip.dat" \
+            --output data/geoip.dat
+          curl --fail --silent --show-error --location --retry 3 \
+            "https://github.com/FDeghy/Iran-v2ray-rules/releases/download/202612311415/geosite.dat" \
+            --output data/geosite.dat
+          curl --fail --silent --show-error --location --retry 3 \
+            "https://raw.githubusercontent.com/Loyalsoldier/geoip/5f9d62ce7792bc54d7ce7597baed6194d9519b3a/geoip-only-cn-private.dat" \
+            --output data/geoip-only-cn-private.dat
+          echo "a9581f53e92c67b28d20ae40ce68ade84f0e37b8564f52c74e19cc7344b20d4e  data/geoip.dat" | sha256sum --check
+          echo "b29e405f39b85a86f92f1990ef2352b12ed9e9041e532a55bcf31814435665f8  data/geosite.dat" | sha256sum --check
+          echo "556603e1daa00d5977cc2f8723efd22e7286b1e2a30bc3b0c08b35cc6bdbec8c  data/geoip-only-cn-private.dat" | sha256sum --check
           cp -v data/*.dat assets/
           gomobile init
           go mod download
