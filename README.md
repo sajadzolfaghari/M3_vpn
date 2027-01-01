@@ -352,3 +352,18 @@ edit41: کاربر build/unit/install موفق؛ protect بعد از bind 2ms، 
 - [ ] مقایسه همان کانفیگ و همان endpoint در یک کلاینت مرجع معتبر؛ بدون انتشار UUID/password یا کل URI.
 - [ ] بررسی تطابق WS path، Host، TLS/SNI و وضعیت upstream سرور با مقادیر کانفیگ.
 - [ ] پس از رفع/تأیید مسیر خروجی، تکرار HTTPS واقعی و سپس آزمون‌های مستقل Gemini Web/App، AI Studio و Gemini API.
+
+### بررسی تطبیقی PattNG و شکاف تنظیمات VLESS/WS/TLS — 2027-01-01
+
+مقایسه مستقیم سورس شاخه `my-releases` در PattNG با parser/mapper فعلی M3vpn انجام شد. نتیجه قطعی در سطح کد: M3vpn در ورودی URI و مدل/خروجی Xray هنوز چند گزینه اتصال را که PattNG حفظ و به هسته منتقل می‌کند، پشتیبانی نمی‌کند:
+- PattNG در `FmtBase.getItemFormQuery` پارامترهای `fp`، `cs`، `alpn`، `fm`، `dialMode`، `cp` و `esr` را می‌خواند؛ در `ProfileItem` نیز fingerprint، cipher suites، ALPN و finalMask را نگه می‌دارد.
+- PattNG در `CoreOutboundBuilder.populateTlsSettings` fingerprint، ALPN و cipher suites را به TLS settings می‌فرستد؛ finalMask را روی streamSettings قرار می‌دهد؛ `dialMode` نیز از طریق socket options اعمال می‌شود.
+- PattNG برای WebSocket/HTTPUpgrade، ALPN نامناسب را به `http/1.1` اصلاح می‌کند و برای cipher suites سفارشی، fingerprint برابر `unsafe` را الزام می‌کند.
+- در مقابل، `XrayProfileParser.parseUri` در M3vpn فقط type/network/security/flow/sni/path/host و اطلاعات هویتی را می‌خواند؛ کلیدهای بالا را نمی‌خواند. `XrayServerProfile` و `XrayOutboundMapper` نیز فقط serverName و تنظیمات پایه WS را صادر می‌کنند. در ورودی JSON نیز fingerprint و ALPN غیرخالی رد می‌شوند و cipherSuites/finalMask/dialMode به مدل منتقل نمی‌شوند.
+- بنابراین اگر URI این سرور یکی از گزینه‌های حذف‌شده را داشته باشد، M3vpn آن را بی‌صدا از دست می‌دهد و پروفایل اجرایی با PattNG یکسان نیست. این یک شکاف واقعی در کد است، اما تا بررسی پارامترهای همان لینک مشخص نشود، هنوز نمی‌توان گفت کدام گزینه علت اتصال ناموفق فعلی است.
+
+مقایسه موتور نیز تفاوت مهمی را نشان داد: PattNG از `AndroidLibXrayLite` با جایگزینی وابستگی `github.com/patterniha/xray-core` استفاده می‌کند؛ M3vpn از AAR رسمی libXray استفاده می‌کند. هر دو از یک پایه upstream مورخ 2026-12-22 مشتق‌اند، اما PattNG روی fork تغییر‌یافته‌ای در 2026-12-30 قرار دارد. این اختلاف موتور باید در بررسی نهایی لحاظ شود؛ جایگزینی موتور بدون اثبات ضرورت انجام نمی‌شود.
+
+شواهد شبکه موجود همچنان نشان می‌دهند Xray در M3vpn بالا می‌آید، جریان‌ها به outbound نوع VLESS/WS وارد می‌شوند و پاسخ WebSocket با 1011 `upstream failed` بسته می‌شود. کاربر همان سرور را در PattNG موفق آزمایش کرده است. این ترکیب، تفاوت پروفایل/رفتار TLS و WebSocket یا قابلیت‌های fork را به مظنون اصلی تبدیل می‌کند؛ مشکل DNS/TUN/IPv6 هنوز علت اصلی اثبات‌شده نیست.
+
+اقدام بعدی: فقط نام کلیدهای query لینک همان سرور (بدون ارسال URI، UUID، رمز یا مقادیر محرمانه) بررسی شود؛ به‌ویژه وجود `fp`، `cs`، `alpn`، `fm` و `dialMode`. سپس پشتیبانی امن و تست‌شده برای گزینه‌های واقعاً استفاده‌شده اضافه شود. هیچ تغییر runtime یا تعویض AAR تا آن زمان انجام نشود.
