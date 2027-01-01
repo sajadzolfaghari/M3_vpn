@@ -1,15 +1,18 @@
 package com.m3vpn.app.domain.engine
 
 import android.content.Context
-import androidx.test.core.app.ApplicationProvider
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.RuntimeEnvironment
+import org.junit.runner.RunWith
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
+@RunWith(RobolectricTestRunner::class)
 class PattngXrayRuntimeBridgeTest {
     private val context: Context
-        get() = ApplicationProvider.getApplicationContext()
+        get() = RuntimeEnvironment.getApplication()
 
     @Test
     fun startsCoreWithOriginalTunDescriptorAndKeepsLifecycleManaged() {
