@@ -416,3 +416,14 @@ edit41: کاربر build/unit/install موفق؛ protect بعد از bind 2ms، 
 - این API با AAR رسمی فعلی M3vpn یکسان نیست: قرارداد فعلی M3vpn متکی بر `LibXray`، `DialerController.protectFd`، `SetDNS` و run/stop API رسمی است. بنابراین adapter فعلی قابل استفاده مستقیم نیست و باید bridge جدید نوشته شود.
 - در فایل‌های wrapper بررسی‌شده API عمومی معادل `protectFd` یا `SetDNS` مشاهده نشد. پیش از طراحی bridge باید مشخص شود PattNG خود socket protection، DNS و دسترسی شبکه فیزیکی را در کدام لایه و با چه قرارداد Android انجام می‌دهد.
 - نتیجه: امکان ساخت با API 26 هنوز اثبات نشده؛ API wrapper هم ناسازگاری سطحی دارد. هیچ AAR یا کد اجرایی جایگزین نشده است.
+
+
+### بررسی مسیر VPN و محافظت سوکت در PattNG — 2027-01-01
+- فایل `CoreVpnService.kt` در PattNG بررسی شد. سرویس با `VpnService.Builder.establish()` رابط TUN را می‌سازد و همان `ParcelFileDescriptor` را به `CoreServiceManager.startCoreLoop(mInterface)` می‌دهد؛ سپس wrapper آن را به `CoreController.StartLoop(configContent, tunFd)` می‌رساند.
+- در Go wrapper، مقدار FD در متغیر محیطی `xray.tun.fd` قرار می‌گیرد و سپس Xray با `core.New(config)` و `instance.Start()` اجرا می‌شود. پس این fork از قرارداد TUN-FD اختصاصی خودش استفاده می‌کند و با الگوی فعلی M3vpn از نظر نقطه اتصال یکسان نیست.
+- PattNG در `configurePerAppProxy`، در حالت عادی package خود برنامه را با `addDisallowedApplication(selfPackageName)` از VPN خارج می‌کند. این توضیح محتملی برای عدم نیاز به protect callback مجزا برای سوکت‌های خروجی خود core است؛ این رفتار باید با تنظیمات per-app و مسیر واقعی dialer در runtime اعتبارسنجی شود.
+- `ServiceControl.vpnProtect(socket)` در PattNG به `VpnService.protect(socket)` وصل است، اما در مسیرهای بررسی‌شده‌ی `CoreController` هیچ callback عمومی معادل protect وجود نداشت. نباید فرض کنیم این متد به‌صورت مستقیم توسط Xray fork فراخوانی می‌شود.
+- PattNG شبکه‌های زیرین را با `VpnService.setUnderlyingNetworks(networks)` اعلام می‌کند و در صورت فعال بودن monitor، بعد از handover هسته را reload می‌کند.
+- DNS در سطح Android از طریق `Builder.addDnsServer` اضافه می‌شود؛ فهرست DNS قابل تنظیم است و کد در نبود DNS معتبر، fallback دارد. این به‌تنهایی ثابت نمی‌کند DNS داخل Xray چگونه resolve یا route می‌شود.
+- نکته مهم: خود سرویس PattNG از یک گزینه tun2socks مبتنی بر Hev نیز پشتیبانی می‌کند، اما در مسیر عادی، FD به Xray داده می‌شود. این دو مسیر باید از هم تفکیک شوند.
+
