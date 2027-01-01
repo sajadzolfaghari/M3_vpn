@@ -1760,3 +1760,26 @@ PattNG در `AndroidLibXrayLite/go.mod` وابستگی رسمی Xray را با f
 - مسیر بعدی: (۱) ثبت نسخه runtime و hash artifact در دو APK، (۲) ساخت گزارش ساختاری config بدون UUID/password، (۳) مقایسه تنظیمات WS/TLS مؤثر، (۴) افزودن تست رگرسیون برای اختلاف مشخص، (۵) build/test و سپس تست دستگاهی.
 
 **وضعیت:** کد runtime در این بررسی تغییر نکرده است؛ این تصمیم عمدی است تا از تغییرات حدسی و regression جلوگیری شود. شاخه `نسخه1.0` دست‌نخورده باقی می‌ماند.
+
+
+## اصلاح سازگاری SNI در WebSocket/TLS با PattNG — 2027-01-01
+
+### شاهد از سورس مرجع
+- [x] سورس `patterniha/PattNG`، فایل `CoreOutboundBuilder.kt` بررسی شد. در `populateTransportSettings` برای WS، `sni = host` تنظیم می‌شود.
+- [x] در `populateTlsSettings`، اولویت SNI صریح پروفایل است؛ در نبود آن، SNI دامنه‌ای transport (برای WS همان Host) و سپس آدرس دامنه‌ای سرور انتخاب می‌شود. برای IP literal، مقدار دامنه‌ای ساخته نمی‌شود.
+- [x] `TlsSettingsCheck` نیز تأیید می‌کند که برای WS/HTTPUpgrade، نبود ALPN پذیرفته است و fork خودش `http/1.1` را عرضه می‌کند؛ بنابراین در این اصلاح ALPN را بی‌دلیل hardcode نکردیم.
+
+### تغییرات در M3vpn — فقط V1_NewEngine
+- [x] `XrayProfileParser.kt`: fallback یکسان برای VLESS/VMess URI، single-outbound JSON و flat JSON.
+- [x] ترتیب SNI: مقدار صریح `sni/servername` یا `tlsSettings.serverName`، سپس Host دامنه‌ای در WS، سپس آدرس دامنه‌ای سرور.
+- [x] IP literal به‌عنوان fallback SNI رد می‌شود؛ نبود SNI دیگر به‌تنهایی باعث رد TLS profile نمی‌شود.
+- [x] `XrayOutboundMapper.kt`: serverName فقط در صورت وجود مقدار معتبر نوشته می‌شود؛ fingerprint و WS Host/path حفظ می‌شوند.
+- [x] پنج regression test جدید در Parser و Mapper افزوده شد.
+
+### اعتبارسنجی باقی‌مانده
+- [ ] اجرای `clean assembleDebug testDebugUnitTest -Pm3vpn.enablePattngXrayArtifact=true` در CI یا محیط محلی.
+- [ ] بررسی خروجی تست‌ها و اصلاح هر شکست قبل از ساخت APK.
+- [ ] نصب APK جدید روی دستگاه و A/B با همان پروفایل: Google، سپس HTTPS عمومی و سرویس‌های Gemini.
+- [ ] تست‌های Gemini Web، Google AI Studio و Gemini API باید جداگانه ثبت شوند.
+
+**وضعیت:** اصلاح کد و تست‌های رگرسیون commit شده‌اند، اما هنوز build/test یا تست گوشی موفق اعلام نمی‌شود. همه تغییرات در `V1_NewEngine` هستند و `نسخه1.0` دست‌نخورده است.
