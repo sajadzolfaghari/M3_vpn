@@ -1316,3 +1316,29 @@ PattNG در `AndroidLibXrayLite/go.mod` وابستگی رسمی Xray را با f
 - [ ] پس از Build/Unit Test، تست دستگاهی با همان سرور انجام شود؛ سپس در صورت باقی‌ماندن خطا، تفاوت fork/core و WebSocket handshake جداگانه بررسی شود.
 
 **تصمیم:** در این مرحله هیچ کد اجرایی، AAR، DNS، مسیر TUN یا تنظیم امنیتی تغییر نکرده است. علت نهایی هنوز تأیید نشده و وضعیت Stage 14 همچنان در حال انجام است.
+
+## بررسی URI واقعی PattNG و اصلاح fingerprint در M3vpn — 2027-01-01
+
+### نتیجه بررسی کانفیگ (بدون نگهداری اطلاعات محرمانه)
+- کاربر URI واقعی VLESS را برای بررسی فرستاد. شناسه/credential داخل آن در مستندات یا کد تکرار نشده است؛ به‌دلیل افشای UUID در متن گفتگو، توصیه شد UUID آن کانفیگ در پنل ارائه‌دهنده تعویض شود.
+- پارامترهای مؤثر مشاهده‌شده: VLESS، WebSocket، TLS، fp=chrome، SNI و Host یکسان، و path رمزگذاری‌شده‌ای که query داخلی ed=2048 دارد. پارامترهای alpn، cs، fm، dialMode، cp و esr در URI ارائه‌شده وجود ندارند.
+- Parser فعلی M3vpn path، Host و SNI را می‌خواند؛ اما fp را نمی‌خواند. DTO نیز فیلد fingerprint نداشت و Mapper مقدار fingerprint را در tlsSettings صادر نمی‌کرد. این یک شکاف قطعی و مستقیم نسبت به همین URI است؛ در نتیجه M3vpn و PattNG پروفایل TLS یکسانی اجرا نمی‌کردند.
+- insecure=0 و allowInsecure=0 با سیاست اعتبارسنجی TLS امن M3vpn سازگارند؛ هیچ TLS verification bypass اضافه نمی‌شود.
+
+### اصلاح انجام‌شده در شاخه نسخه1.0
+- XrayServerProfile.fingerprint اضافه شد.
+- Parser در URI مقدار fp را می‌خواند و در JSON تک-outbound نیز tlsSettings.fingerprint را حفظ می‌کند؛ رد JSON صرفاً به‌دلیل fingerprint غیرخالی برداشته شد. ALPN غیرخالی همچنان تا پیاده‌سازی مستقل پشتیبانی نمی‌شود.
+- Mapper در صورت TLS، fingerprint غیرخالی را به streamSettings.tlsSettings.fingerprint منتقل می‌کند. fingerprint در پروفایل بدون TLS به‌جای نادیده‌گرفتن، UnsupportedFeature می‌دهد.
+- تست واحد Mapper برای صدور chrome و رد fingerprint بدون TLS افزوده شد.
+- تست Parser برای همین ترکیب VLESS/WS/TLS، fingerprint، path رمزگشایی‌شده، Host و خروجی JSON Mapper افزوده شد.
+- هیچ تغییر در AAR، نسخه Xray، DNS، TUN، مسیر شبکه، Host، SNI یا TLS verification انجام نشد.
+
+### وضعیت پذیرش
+- [x] URI واقعی از نظر نام پارامترها بررسی شد؛ هیچ مقدار credential در مخزن یا مستندات درج نشد.
+- [x] شکاف fp=chrome در parser/DTO/mapper تأیید شد.
+- [x] پشتیبانی fingerprint و تست‌های واحد به شاخه اضافه شدند.
+- [ ] اجرای clean testDebugUnitTest assembleDebug -Pm3vpn.enableLibXrayArtifact=true با AAR محلی معتبر.
+- [ ] نصب APK و آزمون همان سرور با HTTPS/Google؛ سپس ثبت logcat جدید و مقایسه با PattNG.
+- [ ] اگر خطای WebSocket 1011 باقی ماند، بررسی upstream/fork و handshake ادامه می‌یابد؛ این اصلاح به‌تنهایی اثبات رفع کامل اتصال نیست.
+
+**وضعیت:** تغییر کد ثبت شده، اما Build/Test و تست دستگاه هنوز تأیید نشده‌اند. مرحله ۱۴ همچنان باز است.
