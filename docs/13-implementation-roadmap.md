@@ -1418,3 +1418,33 @@ PattNG در `AndroidLibXrayLite/go.mod` وابستگی رسمی Xray را با f
 - [ ] ارزیابی مجوزها و پذیرش نهایی پیش از هرگونه تغییر شاخه اصلی.
 
 **تأکید:** در حال حاضر فقط شاخه آزمایشی ساخته و مستند شده است؛ هنوز هیچ مهاجرت موتور، جایگزینی AAR یا تغییر در رفتار برنامه انجام نشده است.
+
+
+## ممیزی API/ABI اولیه AndroidLibXrayLite — 2027-01-01
+
+منبع دقیق: `patterniha/AndroidLibXrayLite` commit `b20ccb2015c5856dd9e3c1b2c2718c84949e8179`.
+
+### یافته‌های قطعی از سورس
+- `go.mod` نیازمند Go 1.27 است و Xray را با replace به fork `patterniha/xray-core` در commit `0ede5d30e090` متصل می‌کند.
+- README و GitHub Actions رسمی wrapper دستور `gomobile bind -v -androidapi 29` را استفاده می‌کنند؛ workflow نیز Android SDK 37 و NDK 29 را نصب می‌کند. پس API 26 هنوز از سوی upstream این wrapper تضمین نشده است.
+- API lifecycle در `libv2ray_main.go`:
+  - `NewCoreController(callback)`
+  - `CoreController.StartLoop(configContent, tunFd int32)`
+  - `CoreController.StopLoop()`
+  - `CoreController.GetIsRunning()`
+  - callback از نوع `CoreCallbackHandler` با متدهای `Startup()`, `Shutdown()`, `OnEmitStatus(int, string)`.
+- `libv2ray_android.go` متد `RegisterProcessFinder` را برای routing مبتنی بر UID ارائه می‌کند.
+- `libv2ray_utils.go` متدهای اندازه‌گیری تأخیر و آمار outbound را اضافه می‌کند.
+- در فایل‌های wrapper بررسی‌شده API عمومی معادل `DialerController.protectFd` و `SetDNS(controller, endpoint)` دیده نشد. این تفاوت برای M3vpn حیاتی است: socket protection، DNS routing و اتصال از شبکه فیزیکی باید قبل از استفاده از wrapper روشن شوند.
+- بنابراین adapter فعلی M3vpn قابل reuse مستقیم نیست؛ bridge جدید و احتمالاً تغییر در lifecycle/service لازم است. هنوز معلوم نیست رفتار معادل protect/DNS در کد PattNG Android app پیاده شده یا در fork/core دیگری پنهان است.
+
+### تصمیم و کار بعدی
+- [x] commit ثابت wrapper و Go module بررسی شد.
+- [x] APIهای lifecycle و Android-specific عمومی استخراج شدند.
+- [x] ناسازگاری API با adapter فعلی ثبت شد.
+- [ ] بررسی VpnService و socket protection در خود PattNG و نحوه اتصال CoreController به TUN.
+- [ ] بررسی نیاز واقعی Android API 29 در کد wrapper و تلاش build آزمایشی با `-androidapi 26`، بدون تغییر شاخه پایدار.
+- [ ] طراحی bridge مجزا فقط پس از روشن‌شدن protect/DNS/underlying-network contract.
+- [ ] ساخت AAR PoC و اجرای تست دستگاهی.
+
+**محدودیت فعلی:** صرف تغییر عدد `-androidapi 29` به 26 کافی نیست و نباید فعلاً انجام‌شده یا سازگار فرض شود. همچنین Go 1.27 و NDK 29 ابزارهای ساخت جداگانه‌اند؛ موجودبودن JDK 17 فعلی کاربر برای ساخت wrapper به‌تنهایی کافی نیست.
