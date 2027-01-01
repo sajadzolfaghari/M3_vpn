@@ -464,3 +464,9 @@ edit41: کاربر build/unit/install موفق؛ protect بعد از bind 2ms، 
 - Gradle اکنون SHA-256 AAR PattNG را قبل از package شدن بررسی می‌کند؛ AAR اشتباه یا تغییرکرده رد می‌شود.
 - در حالت PattNG، هنگام تغییر شبکه فیزیکی (Wi-Fi/mobile) core با همان TUN FD و config به‌صورت کنترل‌شده stop/start می‌شود؛ اگر reload از timeout عبور کند یا شکست بخورد، process fail-closed خاتمه می‌یابد. این مسیر فقط در حالت opt-in فعال است.
 - CI جدید یک job یکپارچه‌سازی دارد که AAR API26 را به M3vpn می‌دهد، build و unit tests را اجرا می‌کند و در صورت موفقیت APK آزمایشی را artifact می‌کند.
+
+
+### نتیجه CI برنامه پس از wiring موتور — 2027-01-01
+- اجرای Android CI شماره 615 (commit `adf072705eb0cb8d15abbe5ff4408653acf019d8`) با `clean assembleDebug testDebugUnitTest` موفق شد؛ کد bridge، wiring سرویس و منطق handover در حالت پیش‌فرض موتور فعلی کامپایل و unit testها پاس شدند.
+- اجرای CI یکپارچه با AAR واقعی PattNG در run `53119394531`، پس از build موفق API26/API29، در مرحله `clean assembleDebug testDebugUnitTest -Pm3vpn.enablePattngXrayArtifact=true` قرار دارد؛ تا زمان ثبت این یادداشت هنوز نتیجه نهایی/ APK artifact اعلام نشده است.
+- پس از موفقیت این job، تنها تست باقی‌مانده برای مرحله بعد، نصب APK آزمایشی و بررسی اتصال واقعی/Google روی گوشی است.
